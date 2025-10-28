@@ -1,0 +1,349 @@
+{
+  "name": "x402-payment",
+  "version": "1.0.0",
+  "authors": ["X402 Team"],
+  "description": "X402支付系统智能合约，支持安全的点对点支付",
+  "storage": {
+    "payments": {
+      "key": "0x",
+      "value": "Payment"
+    },
+    "balances": {
+      "key": "0x",
+      "value": "u128"
+    },
+    "admin": {
+      "key": "0x",
+      "value": "AccountId"
+    },
+    "paused": {
+      "key": "0x",
+      "value": "bool"
+    },
+    "payment_count": {
+      "key": "0x",
+      "value": "u64"
+    },
+    "version": {
+      "key": "0x",
+      "value": "u32"
+    }
+  },
+  "constructors": [
+    {
+      "name": "new",
+      "args": [
+        {
+          "name": "admin",
+          "type": "AccountId"
+        }
+      ],
+      "docs": [
+        "创建新的X402支付合约实例",
+        "参数: admin - 管理员账户地址"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "name": "create_payment",
+      "args": [
+        {
+          "name": "recipient",
+          "type": "AccountId"
+        },
+        {
+          "name": "amount",
+          "type": "u128"
+        },
+        {
+          "name": "expiry",
+          "type": "u64"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        }
+      ],
+      "return_type": "Option<Hash>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "创建新的支付请求",
+        "参数: recipient - 收款方地址",
+        "参数: amount - 支付金额",
+        "参数: expiry - 过期时间戳",
+        "参数: description - 支付描述"
+      ]
+    },
+    {
+      "name": "execute_payment",
+      "args": [
+        {
+          "name": "payment_id",
+          "type": "Hash"
+        }
+      ],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "执行指定的支付",
+        "参数: payment_id - 支付ID"
+      ]
+    },
+    {
+      "name": "cancel_payment",
+      "args": [
+        {
+          "name": "payment_id",
+          "type": "Hash"
+        }
+      ],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "取消指定的支付",
+        "参数: payment_id - 支付ID"
+      ]
+    },
+    {
+      "name": "deposit",
+      "args": [],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": true,
+      "docs": [
+        "向合约充值余额",
+        "通过转账调用此函数"
+      ]
+    },
+    {
+      "name": "withdraw",
+      "args": [
+        {
+          "name": "amount",
+          "type": "u128"
+        }
+      ],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "从合约提现余额",
+        "参数: amount - 提现金额"
+      ]
+    },
+    {
+      "name": "get_payment",
+      "args": [
+        {
+          "name": "payment_id",
+          "type": "Hash"
+        }
+      ],
+      "return_type": "Option<Payment>",
+      "mutates": false,
+      "payable": false,
+      "docs": [
+        "获取支付信息",
+        "参数: payment_id - 支付ID"
+      ]
+    },
+    {
+      "name": "get_balance",
+      "args": [
+        {
+          "name": "account",
+          "type": "AccountId"
+        }
+      ],
+      "return_type": "u128",
+      "mutates": false,
+      "payable": false,
+      "docs": [
+        "获取用户余额",
+        "参数: account - 账户地址"
+      ]
+    },
+    {
+      "name": "get_contract_info",
+      "args": [],
+      "return_type": "(u32, AccountId, bool, u64)",
+      "mutates": false,
+      "payable": false,
+      "docs": [
+        "获取合约信息",
+        "返回: (版本, 管理员地址, 是否暂停, 支付计数)"
+      ]
+    },
+    {
+      "name": "pause_contract",
+      "args": [],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "暂停合约 (仅管理员)",
+        "需要管理员权限"
+      ]
+    },
+    {
+      "name": "unpause_contract",
+      "args": [],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "恢复合约 (仅管理员)",
+        "需要管理员权限"
+      ]
+    },
+    {
+      "name": "upgrade_contract",
+      "args": [
+        {
+          "name": "new_version",
+          "type": "u32"
+        }
+      ],
+      "return_type": "Result<(), Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "升级合约版本 (仅管理员)",
+        "参数: new_version - 新版本号"
+      ]
+    },
+    {
+      "name": "cleanup_expired_payments",
+      "args": [],
+      "return_type": "Result<u32, Error>",
+      "mutates": true,
+      "payable": false,
+      "docs": [
+        "清理过期支付记录 (仅管理员)",
+        "返回: 清理的记录数量"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "PaymentCreated",
+      "args": [
+        {
+          "name": "payment_id",
+          "type": "Hash",
+          "indexed": true
+        },
+        {
+          "name": "payer",
+          "type": "AccountId",
+          "indexed": true
+        },
+        {
+          "name": "recipient",
+          "type": "AccountId",
+          "indexed": true
+        },
+        {
+          "name": "amount",
+          "type": "u128",
+          "indexed": false
+        },
+        {
+          "name": "timestamp",
+          "type": "u64",
+          "indexed": false
+        }
+      ],
+      "docs": [
+        "支付创建事件",
+        "当新支付被创建时触发"
+      ]
+    },
+    {
+      "name": "PaymentCompleted",
+      "args": [
+        {
+          "name": "payment_id",
+          "type": "Hash",
+          "indexed": true
+        },
+        {
+          "name": "payer",
+          "type": "AccountId",
+          "indexed": true
+        },
+        {
+          "name": "recipient",
+          "type": "AccountId",
+          "indexed": true
+        },
+        {
+          "name": "amount",
+          "type": "u128",
+          "indexed": false
+        },
+        {
+          "name": "timestamp",
+          "type": "u64",
+          "indexed": false
+        }
+      ],
+      "docs": [
+        "支付完成事件",
+        "当支付成功完成时触发"
+      ]
+    },
+    {
+      "name": "PaymentCancelled",
+      "args": [
+        {
+          "name": "payment_id",
+          "type": "Hash",
+          "indexed": true
+        },
+        {
+          "name": "payer",
+          "type": "AccountId",
+          "indexed": true
+        },
+        {
+          "name": "timestamp",
+          "type": "u64",
+          "indexed": false
+        }
+      ],
+      "docs": [
+        "支付取消事件",
+        "当支付被取消时触发"
+      ]
+    },
+    {
+      "name": "BalanceUpdated",
+      "args": [
+        {
+          "name": "account",
+          "type": "AccountId",
+          "indexed": true
+        },
+        {
+          "name": "old_balance",
+          "type": "u128",
+          "indexed": false
+        },
+        {
+          "name": "new_balance",
+          "type": "u128",
+          "indexed": false
+        }
+      ],
+      "docs": [
+        "余额更新事件",
+        "当用户余额发生变化时触发"
+      ]
+    }
+  ]
+}

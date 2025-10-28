@@ -1,0 +1,67 @@
+# Ink!智能合约编译配置
+
+[package]
+name = "x402-payment"
+version = "1.0.0"
+edition = "2021"
+
+[dependencies]
+ink = { version = "4.0.0", default-features = false }
+scale = { package = "parity-scale-codec", version = "3", default-features = false, features = ["derive"] }
+scale-info = { version = "2", default-features = false, features = ["derive"] }
+ink_primitives = { version = "4.0.0", default-features = false }
+ink_env = { version = "4.0.0", default-features = false }
+ink_storage = { version = "4.0.0", default-features = false }
+ink_prelude = { version = "4.0.0", default-features = false }
+
+[dev-dependencies]
+ink_e2e = "4.0.0"
+
+[lib]
+name = "x402_payment"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = ["std"]
+std = [
+    "ink/std",
+    "scale/std",
+    "scale-info/std",
+    "ink_primitives/std",
+    "ink_env/std",
+    "ink_storage/std",
+    "ink_prelude/std",
+]
+e2e-tests = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+panic = "abort"
+codegen-units = 1
+debug = false
+strip = false
+
+[profile.release.opt-level-0]
+opt-level = 0
+lto = "thin"
+panic = "abort"
+codegen-units = 1
+
+[profile.release.opt-level-1]
+opt-level = 1
+lto = "thin"
+panic = "abort"
+codegen-units = 1
+
+[profile.release.opt-level-2]
+opt-level = 2
+lto = "thin"
+panic = "abort"
+codegen-units = 1
+
+[profile.release.opt-level-3]
+opt-level = 3
+lto = "fat"
+panic = "abort"
+codegen-units = 1

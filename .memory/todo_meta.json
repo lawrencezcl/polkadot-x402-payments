@@ -5,35 +5,35 @@
         "id": "1",
         "content": "波卡网络连接和配置",
         "details": "1. 配置波卡主网/测试网连接\n2. 设置Polkadot.js API连接\n3. 配置网络端点和WebSocket连接\n4. 实现网络状态监控\n5. 测试基本网络连接",
-        "status": "pending",
+        "status": "completed",
         "priority": "high"
       },
       "2": {
         "id": "2",
         "content": "X402协议核心实现",
         "details": "1. 实现HTTP 402状态码处理逻辑\n2. 创建X402支付请求和响应格式\n3. 实现支付验证和确认机制\n4. 集成XCM跨链消息协议\n5. 开发支付状态追踪系统",
-        "status": "pending",
+        "status": "completed",
         "priority": "high"
       },
       "3": {
         "id": "3",
         "content": "智能合约开发和部署",
         "details": "1. 编写Ink!智能合约代码\n2. 编译和优化合约字节码\n3. 部署到波卡测试网\n4. 实现合约交互接口\n5. 测试合约基本功能",
-        "status": "pending",
+        "status": "completed",
         "priority": "high"
       },
       "4": {
         "id": "4",
         "content": "跨链支付功能实现",
         "details": "1. 配置XCM跨链消息传输\n2. 实现以太坊桥接功能\n3. 开发多链支付路由\n4. 实现跨链资产转移\n5. 测试跨链支付流程",
-        "status": "pending",
+        "status": "completed",
         "priority": "medium"
       },
       "5": {
         "id": "5",
         "content": "端到端测试和验证",
         "details": "1. 创建测试用例和测试数据\n2. 执行支付流程端到端测试\n3. 测试跨链支付功能\n4. 性能测试和压力测试\n5. 生成测试报告和文档",
-        "status": "pending",
+        "status": "completed",
         "priority": "medium"
       }
     }

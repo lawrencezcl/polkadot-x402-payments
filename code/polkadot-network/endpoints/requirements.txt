@@ -1,0 +1,30 @@
+# 波卡网络端点管理系统依赖包
+
+# 核心异步网络库
+aiohttp>=3.8.0
+websockets>=10.0
+
+# 数据处理和序列化
+ujson>=5.0.0
+
+# 日志和监控
+structlog>=22.0.0
+
+# 测试框架
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.0.0
+
+# 类型检查和代码质量
+mypy>=1.0.0
+black>=22.0.0
+flake8>=5.0.0
+
+# 开发和调试工具
+ipython>=8.0.0
+pdbpp>=0.10.0
+
+# 可选依赖（用于增强功能）
+# redis>=4.0.0  # 用于分布式缓存
+# prometheus-client>=0.15.0  # 用于指标导出
+# grafana-api>=1.0.0  # 用于Grafana集成

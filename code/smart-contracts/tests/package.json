@@ -1,0 +1,133 @@
+{
+  "name": "ink-smart-contracts-test-suite",
+  "version": "1.0.0",
+  "description": "Comprehensive test suite for Ink! smart contracts including X402 payment contracts",
+  "main": "test-runner.ts",
+  "scripts": {
+    "test": "ts-node test-runner.ts",
+    "test:basic": "ts-node tests/basic-functionality.test.ts",
+    "test:multisig": "ts-node tests/multisig-timeout.test.ts",
+    "test:crosschain": "ts-node tests/cross-chain-payment.test.ts",
+    "test:performance": "ts-node tests/performance-analysis.test.ts",
+    "test:all": "ts-node tests/test-runner.ts",
+    "test:watch": "nodemon --exec ts-node tests/test-runner.ts",
+    "test:debug": "NODE_ENV=debug ts-node tests/test-runner.ts",
+    "test:coverage": "nyc --reporter=html --reporter=text ts-node tests/test-runner.ts",
+    "build": "tsc",
+    "clean": "rimraf dist",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write \"**/*.{ts,js,json,md}\"",
+    "generate-report": "ts-node tests/report-generator.ts",
+    "validate-config": "ts-node tests/validate-config.ts",
+    "setup": "npm install && npm run build"
+  },
+  "keywords": [
+    "ink",
+    "smart-contracts",
+    "substrate",
+    "polkadot",
+    "testing",
+    "x402",
+    "payment",
+    "multisig",
+    "cross-chain"
+  ],
+  "author": "Ink! Smart Contracts Team",
+  "license": "MIT",
+  "dependencies": {
+    "@polkadot/api": "^10.0.0",
+    "@polkadot/api-contract": "^10.0.0",
+    "@polkadot/util": "^12.0.0",
+    "@polkadot/util-crypto": "^12.0.0",
+    "@polkadot/types": "^10.0.0",
+    "@polkadot/keyring": "^12.0.0",
+    "typescript": "^5.0.0",
+    "ts-node": "^10.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-prettier": "^5.0.0",
+    "prettier": "^3.0.0",
+    "nodemon": "^3.0.0",
+    "nyc": "^15.1.0",
+    "rimraf": "^5.0.0",
+    "chalk": "^5.0.0",
+    "commander": "^11.0.0",
+    "fs-extra": "^11.0.0",
+    "moment": "^2.29.0"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/ink-smart-contracts-test-suite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/ink-smart-contracts-test-suite/issues"
+  },
+  "homepage": "https://github.com/your-org/ink-smart-contracts-test-suite#readme",
+  "nyc": {
+    "exclude": [
+      "tests/**/*.test.ts",
+      "dist/**/*.js"
+    ],
+    "include": [
+      "tests/**/*.ts"
+    ],
+    "extension": [
+      ".ts"
+    ],
+    "require": [
+      "ts-node/register"
+    ],
+    "reporter": [
+      "text",
+      "html",
+      "lcov"
+    ],
+    "sourceMap": true,
+    "instrument": true
+  },
+  "eslintConfig": {
+    "parser": "@typescript-eslint/parser",
+    "parserOptions": {
+      "ecmaVersion": 2022,
+      "sourceType": "module",
+      "project": "./tsconfig.json"
+    },
+    "plugins": [
+      "@typescript-eslint",
+      "prettier"
+    ],
+    "extends": [
+      "eslint:recommended",
+      "@typescript-eslint/recommended",
+      "prettier"
+    ],
+    "rules": {
+      "prettier/prettier": "error",
+      "@typescript-eslint/no-unused-vars": "error",
+      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/explicit-function-return-type": "off",
+      "@typescript-eslint/explicit-module-boundary-types": "off"
+    },
+    "env": {
+      "node": true,
+      "es2022": true
+    }
+  },
+  "prettier": {
+    "semi": true,
+    "trailingComma": "es5",
+    "singleQuote": true,
+    "printWidth": 100,
+    "tabWidth": 2
+  }
+}

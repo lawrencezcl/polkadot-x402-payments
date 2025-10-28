@@ -1,0 +1,46 @@
+{
+  "contracts": {
+    "x402-payment": {
+      "name": "X402支付合约",
+      "version": "1.0.0",
+      "description": "基于Ink!的X402支付智能合约，支持支付创建、执行、取消和管理功能",
+      "constructor_params": {
+        "admin": "AccountId"
+      },
+      "deployment_settings": {
+        "gas_limit": 1000000000,
+        "storage_deposit_limit": "100000000000",
+        "constructor_gas": 50000000,
+        "transfer_value": 0
+      },
+      "verification": {
+        "enabled": true,
+        "messages_to_test": [
+          "get_contract_info",
+          "get_balance"
+        ]
+      }
+    }
+  },
+  "networks": {
+    "rococo": {
+      "contract_address": null,
+      "deployment_status": "pending",
+      "deployment_time": null,
+      "block_number": null,
+      "transaction_hash": null,
+      "gas_used": null,
+      "storage_used": null
+    },
+    "westend": {
+      "contract_address": null,
+      "deployment_status": "pending",
+      "deployment_time": null,
+      "block_number": null,
+      "transaction_hash": null,
+      "gas_used": null,
+      "storage_used": null
+    }
+  },
+  "deployment_history": []
+}

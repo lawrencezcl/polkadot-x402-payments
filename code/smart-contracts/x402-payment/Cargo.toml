@@ -1,0 +1,31 @@
+[package]
+name = "x402-payment"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+ink = { version = "4.0", default-features = false }
+scale = { package = "parity-scale-codec", version = "3", default-features = false, features = ["derive"] }
+scale-info = { version = "2.3", default-features = false, features = ["derive"] }
+# XCM相关依赖
+xcm = { version = "0.9", package = "staging-xcm", default-features = false, optional = true }
+frame-system = { version = "4.0", package = "frame-system", default-features = false, optional = true }
+sp-std = { version = "4.0", package = "sp-std", default-features = false, optional = true }
+
+[features]
+default = ["std"]
+std = [
+    "ink/std",
+    "scale/std",
+    "scale-info/std",
+    "xcm/std",
+    "frame-system/std",
+    "sp-std/std",
+]
+# 启用XCM功能
+xcm-support = ["xcm", "frame-system", "sp-std"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1

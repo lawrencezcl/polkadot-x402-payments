@@ -1,0 +1,153 @@
+# X402支付系统配置文件
+# 
+# 这个文件包含了合约的各种配置参数
+
+# 合约基本信息
+[contract]
+name = "X402 Payment System"
+version = "1.0.0"
+description = "X402支付系统智能合约，支持多签名验证、跨链支付和自动退款"
+
+# 支付配置
+[payment]
+# 默认超时时间（区块数）
+default_timeout_blocks = 100
+# 最小支付金额
+min_payment_amount = 1000
+# 最大支付金额
+max_payment_amount = 1000000000
+# 默认所需签名数量
+default_required_signatures = 2
+# 最大签名者数量
+max_signers = 10
+
+# 多签名配置
+[multisig]
+# 最小签名数量
+min_required_signatures = 1
+# 最大签名数量
+max_required_signatures = 10
+# 钱包过期时间（区块数）
+wallet_expiry_blocks = 1000
+# 启用自动过期
+auto_expiry_enabled = true
+
+# 超时管理配置
+[timeout]
+# 默认自动退款启用
+default_auto_refund_enabled = true
+# 最大超时时间（区块数）
+max_timeout_blocks = 10000
+# 最小超时时间（区块数）
+min_timeout_blocks = 10
+# 延迟退款默认延迟（区块数）
+default_refund_delay_blocks = 50
+
+# XCM跨链配置
+[xcm]
+# 默认最大重试次数
+default_max_retries = 3
+# 消息超时时间（区块数）
+message_timeout_blocks = 200
+# 启用自动重试
+auto_retry_enabled = true
+# 最小转移金额
+min_transfer_amount = 1000
+# 支持的链列表
+supported_chains = [
+    { id = 1, name = "Polkadot", native_token = "DOT" },
+    { id = 2, name = "Kusama", native_token = "KSM" },
+    { id = 3, name = "Statemint", native_token = "DOT" }
+]
+
+# 事件配置
+[events]
+# 启用事件记录
+events_enabled = true
+# 最大事件历史数量
+max_event_history = 10000
+# 启用事件过滤
+event_filtering_enabled = true
+
+# 安全配置
+[security]
+# 启用速率限制
+rate_limiting_enabled = true
+# 每区块最大交易数
+max_transactions_per_block = 100
+# 启用访问控制
+access_control_enabled = true
+# 管理员账户列表
+admin_accounts = []
+
+# 性能配置
+[performance]
+# 启用性能监控
+performance_monitoring_enabled = true
+# 存储使用警告阈值（百分比）
+storage_warning_threshold = 80
+# 启用批量处理
+batch_processing_enabled = true
+# 批量处理大小
+batch_size = 10
+
+# 日志配置
+[logging]
+# 日志级别 (trace, debug, info, warn, error)
+log_level = "info"
+# 启用结构化日志
+structured_logging = true
+# 日志保留时间（天）
+log_retention_days = 30
+
+# 网络配置
+[network]
+# RPC端点
+rpc_endpoints = [
+    "ws://localhost:9944",
+    "wss://rococo-rpc.polkadot.io"
+]
+# 连接超时时间（秒）
+connection_timeout = 30
+# 请求超时时间（秒）
+request_timeout = 60
+
+# 监控配置
+[monitoring]
+# 启用健康检查
+health_check_enabled = true
+# 健康检查间隔（秒）
+health_check_interval = 300
+# 启用性能指标
+performance_metrics_enabled = true
+# 指标收集间隔（秒）
+metrics_collection_interval = 60
+
+# 升级配置
+[upgrade]
+# 启用合约升级
+contract_upgrade_enabled = false
+# 升级延迟（区块数）
+upgrade_delay_blocks = 100
+# 需要管理员批准
+admin_approval_required = true
+
+# 测试配置
+[testing]
+# 启用测试模式
+test_mode_enabled = false
+# 模拟网络延迟
+simulate_network_delay = false
+# 延迟时间（毫秒）
+delay_ms = 100
+# 启用详细日志
+verbose_logging = false
+
+# 开发配置
+[development]
+# 启用调试模式
+debug_mode = false
+# 启用详细错误信息
+verbose_errors = true
+# 启用开发工具
+dev_tools_enabled = true

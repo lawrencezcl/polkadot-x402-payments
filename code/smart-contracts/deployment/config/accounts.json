@@ -1,0 +1,34 @@
+{
+  "deployment_accounts": {
+    "rococo": {
+      "name": "Rococo部署账户",
+      "address": "",
+      "mnemonic": "",
+      "private_key": "",
+      "balance": "0",
+      "created": false,
+      "faucet_needed": true
+    },
+    "westend": {
+      "name": "Westend部署账户",
+      "address": "",
+      "mnemonic": "",
+      "private_key": "",
+      "balance": "0",
+      "created": false,
+      "faucet_needed": true
+    }
+  },
+  "admin_accounts": {
+    "contract_admin": {
+      "name": "合约管理员",
+      "address": "",
+      "description": "拥有合约管理权限的账户"
+    }
+  },
+  "settings": {
+    "auto_faucet": false,
+    "min_balance_required": "10000000000",
+    "deployment_timeout": 300000
+  }
+}

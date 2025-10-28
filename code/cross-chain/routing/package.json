@@ -1,0 +1,127 @@
+{
+  "name": "@x402/cross-chain-routing",
+  "version": "1.0.0",
+  "description": "Advanced multi-chain payment routing system supporting X402 cross-chain payments",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "keywords": [
+    "blockchain",
+    "cross-chain",
+    "routing",
+    "payment",
+    "x402",
+    "polkadot",
+    "ethereum",
+    "multi-chain"
+  ],
+  "author": "X402 Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/x402/cross-chain-routing.git"
+  },
+  "bugs": {
+    "url": "https://github.com/x402/cross-chain-routing/issues"
+  },
+  "homepage": "https://github.com/x402/cross-chain-routing#readme",
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node --esm src/index.ts",
+    "start": "node dist/index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "format": "prettier --write src/**/*.ts",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "examples": "ts-node --esm examples/routing-examples.ts",
+    "benchmark": "ts-node --esm examples/benchmark.ts",
+    "docs": "typedoc --out docs src",
+    "validate": "npm run lint && npm run test && npm run build"
+  },
+  "dependencies": {
+    "winston": "^3.11.0",
+    "eventemitter3": "^5.0.1",
+    "lodash": "^4.17.21",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/jest": "^29.5.8",
+    "@types/lodash": "^4.14.202",
+    "@types/uuid": "^9.0.7",
+    "@typescript-eslint/eslint-plugin": "^6.12.0",
+    "@typescript-eslint/parser": "^6.12.0",
+    "eslint": "^8.54.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-import": "^2.29.0",
+    "jest": "^29.7.0",
+    "prettier": "^3.1.0",
+    "rimraf": "^5.0.5",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.1",
+    "typedoc": "^0.25.4",
+    "typescript": "^5.3.2"
+  },
+  "peerDependencies": {
+    "ethers": "^6.0.0",
+    "@polkadot/api": "^10.0.0"
+  },
+  "optionalDependencies": {
+    "prom-client": "^15.0.0",
+    "prometheus-api-metrics": "^3.2.1"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./algorithms": {
+      "import": "./dist/algorithms/index.js",
+      "require": "./dist/algorithms/index.js",
+      "types": "./dist/algorithms/index.d.ts"
+    },
+    "./optimization": {
+      "import": "./dist/optimization/index.js",
+      "require": "./dist/optimization/index.js",
+      "types": "./dist/optimization/index.d.ts"
+    },
+    "./dynamic": {
+      "import": "./dist/dynamic/index.js",
+      "require": "./dist/dynamic/index.js",
+      "types": "./dist/dynamic/index.d.ts"
+    },
+    "./monitoring": {
+      "import": "./dist/monitoring/index.js",
+      "require": "./dist/monitoring/index.js",
+      "types": "./dist/monitoring/index.d.ts"
+    },
+    "./config": {
+      "import": "./dist/config/index.js",
+      "require": "./dist/config/index.js",
+      "types": "./dist/config/index.d.ts"
+    },
+    "./utils": {
+      "import": "./dist/utils/index.js",
+      "require": "./dist/utils/index.js",
+      "types": "./dist/utils/index.d.ts"
+    },
+    "./types": {
+      "import": "./dist/types/index.js",
+      "require": "./dist/types/index.js",
+      "types": "./dist/types/index.d.ts"
+    }
+  }
+}

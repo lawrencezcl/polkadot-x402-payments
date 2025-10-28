@@ -43,9 +43,16 @@
 
 1. **Polkadot 主网** - 完整的波卡生态
 2. **Kusama 金丝雀网络** - 实验性功能测试
-3. **Westend 测试网** - 开发和测试环境
-4. **Rococo 中继链测试网** - 平行链测试
-5. **Statemine 平行链** - 资产管理和NFT
+3. **Paseo 测试网** - 波卡官方测试网（取代Rococo）
+4. **Westend 测试网** - 核心开发测试环境
+5. **AssetHub 资产中心** - 多资产管理和智能合约平台
+
+### 网络配置特性
+- **多RPC端点**: 每个网络配置多个端点实现故障转移
+- **自动端点选择**: 根据延迟和可用性自动选择最佳端点
+- **实时健康监控**: 持续监控网络连接状态和性能
+- **智能重连**: 指数退避重连策略和自动故障恢复
+- **网络切换**: 便捷的API支持网络间切换
 
 ## 支持的钱包
 
@@ -80,12 +87,24 @@
 
 ### 快速开始
 ```typescript
-import { connectToPolkadot } from './src';
+import { connectToPolkadot, switchToPaseo, getNetworkConfigByName } from './src';
 
+// 初始化网络管理器
 const networkManager = await connectToPolkadot({
-  timeout: 10000,
-  retryAttempts: 3
+  defaultNetwork: 'polkadot',
+  autoConnect: true,
+  enableMonitoring: true
 });
+
+// 切换到测试网
+await switchToPaseo({
+  validateConnection: true,
+  notifyOnSwitch: true
+});
+
+// 获取网络配置
+const config = getNetworkConfigByName('paseo');
+console.log('Paseo配置:', config);
 
 // 获取账户余额
 const balance = await networkManager.getBalance('your-address');
@@ -131,28 +150,34 @@ const status = networkManager.getNetworkStatus();
 ```
 polkadot-network/
 ├── src/
-│   ├── index.ts              # 主入口文件
+│   ├── index.ts                    # 主入口文件
 │   ├── client/
-│   │   └── substrate-client.ts    # Substrate API 客户端
+│   │   └── substrate-client.ts     # Substrate API 客户端
 │   ├── config/
-│   │   └── networks.ts            # 网络配置
+│   │   ├── networks.ts             # 原有网络配置
+│   │   └── network-config.ts       # 新增网络配置文件
 │   ├── services/
-│   │   ├── network-monitor.ts     # 网络监控服务
-│   │   └── wallet-service.ts      # 钱包服务
+│   │   ├── network-monitor.ts      # 网络监控服务
+│   │   ├── network-switch.ts       # 网络切换服务
+│   │   ├── network-manager.ts      # 网络管理器
+│   │   └── wallet-service.ts       # 钱包服务
 │   ├── types/
-│   │   └── index.ts               # 类型定义
+│   │   └── index.ts                # 类型定义
 │   └── utils/
-│       └── cache.ts               # 缓存工具
+│       └── cache.ts                # 缓存工具
 ├── examples/
-│   └── usage.ts                   # 使用示例
+│   ├── usage.ts                    # 使用示例
+│   └── network-config-examples.ts  # 网络配置示例
 ├── tests/
-│   └── polkadot.test.ts           # 测试文件
-├── package.json                   # 项目配置
-├── tsconfig.json                  # TypeScript 配置
-├── .eslintrc.json                 # ESLint 配置
-├── .gitignore                     # Git 忽略文件
-├── README.md                      # 项目文档
-└── demo.js                        # 演示脚本
+│   ├── polkadot.test.ts            # 测试文件
+│   └── network-config.test.ts      # 网络配置测试
+├── package.json                    # 项目配置
+├── tsconfig.json                   # TypeScript 配置
+├── .eslintrc.json                  # ESLint 配置
+├── .gitignore                      # Git 忽略文件
+├── README.md                       # 项目文档
+├── demo.js                         # 演示脚本
+└── validate-config.js              # 配置验证脚本
 ```
 
 ## 开发指南

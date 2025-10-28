@@ -1,0 +1,662 @@
+{
+  "metadata": {
+    "timestamp": "2025-10-28T08:16:26.972Z",
+    "testSuite": "X402支付系统性能测试",
+    "version": "2.0",
+    "environment": "Production",
+    "duration": "447.01s"
+  },
+  "summary": {
+    "totalTests": 11,
+    "successfulTests": 11,
+    "failedTests": 0,
+    "successRate": "100.00%",
+    "overallScore": "40.00",
+    "categories": {
+      "loadTests": 3,
+      "stressTests": 2,
+      "enduranceTests": 1,
+      "spikeTests": 1,
+      "volumeTests": 2,
+      "pageLoadTests": 2
+    }
+  },
+  "results": {
+    "loadTests": {
+      "轻负载测试 (5并发)": {
+        "requests": {
+          "total": 1566,
+          "completed": 0,
+          "errors": 1566
+        },
+        "latency": {
+          "average": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "throughput": {
+          "average": 44.69519975592443,
+          "max": 0
+        },
+        "duration": 35.037319635033604,
+        "testData": {
+          "amount": 100,
+          "currency": "USD",
+          "merchantId": "load_test_light"
+        },
+        "performance": {
+          "score": "0.00",
+          "grade": "F",
+          "bottlenecks": [
+            "吞吐量不足"
+          ],
+          "recommendations": [
+            "增加服务器实例数量",
+            "启用负载均衡",
+            "优化代码执行效率"
+          ]
+        }
+      },
+      "中负载测试 (10并发)": {
+        "requests": {
+          "total": 11295,
+          "completed": 0,
+          "errors": 11295
+        },
+        "latency": {
+          "average": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "throughput": {
+          "average": 161.26686803482306,
+          "max": 0
+        },
+        "duration": 70.03918497109413,
+        "testData": {
+          "amount": 250,
+          "currency": "USD",
+          "merchantId": "load_test_medium"
+        },
+        "performance": {
+          "score": "0.00",
+          "grade": "F",
+          "bottlenecks": [
+            "吞吐量不足"
+          ],
+          "recommendations": [
+            "增加服务器实例数量",
+            "启用负载均衡",
+            "优化代码执行效率"
+          ]
+        }
+      },
+      "重负载测试 (20并发)": {
+        "requests": {
+          "total": 16649,
+          "completed": 0,
+          "errors": 16649
+        },
+        "latency": {
+          "average": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "throughput": {
+          "average": 237.66207804041832,
+          "max": 0
+        },
+        "duration": 70.05324592494965,
+        "testData": {
+          "amount": 500,
+          "currency": "USD",
+          "merchantId": "load_test_heavy"
+        },
+        "performance": {
+          "score": "0.00",
+          "grade": "F",
+          "bottlenecks": [
+            "吞吐量不足"
+          ],
+          "recommendations": [
+            "增加服务器实例数量",
+            "启用负载均衡",
+            "优化代码执行效率"
+          ]
+        }
+      }
+    },
+    "stressTests": {
+      "逐步增压测试": {
+        "0": {
+          "connections": 5,
+          "result": {
+            "requests": {
+              "total": 71,
+              "completed": 0,
+              "errors": 71
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 14.185353599680942,
+              "max": 0
+            },
+            "duration": 5.005162508010864
+          },
+          "timestamp": "2025-10-28T08:12:15.106Z"
+        },
+        "1": {
+          "connections": 10,
+          "result": {
+            "requests": {
+              "total": 120,
+              "completed": 0,
+              "errors": 120
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 23.969165586301806,
+              "max": 0
+            },
+            "duration": 5.006432099938393
+          },
+          "timestamp": "2025-10-28T08:12:20.112Z"
+        },
+        "2": {
+          "connections": 15,
+          "result": {
+            "requests": {
+              "total": 253,
+              "completed": 0,
+              "errors": 253
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 50.5083663275319,
+              "max": 0
+            },
+            "duration": 5.00907113802433
+          },
+          "timestamp": "2025-10-28T08:12:25.121Z"
+        },
+        "3": {
+          "connections": 20,
+          "result": {
+            "requests": {
+              "total": 436,
+              "completed": 0,
+              "errors": 436
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 86.99277997971319,
+              "max": 0
+            },
+            "duration": 5.011910184979439
+          },
+          "timestamp": "2025-10-28T08:12:30.133Z"
+        },
+        "4": {
+          "connections": 25,
+          "result": {
+            "requests": {
+              "total": 578,
+              "completed": 0,
+              "errors": 578
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 115.25954313410544,
+              "max": 0
+            },
+            "duration": 5.014769140005112
+          },
+          "timestamp": "2025-10-28T08:12:35.148Z"
+        },
+        "5": {
+          "connections": 30,
+          "result": {
+            "requests": {
+              "total": 653,
+              "completed": 0,
+              "errors": 653
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 130.20724741877714,
+              "max": 0
+            },
+            "duration": 5.0150818248987195
+          },
+          "timestamp": "2025-10-28T08:12:40.164Z"
+        },
+        "6": {
+          "connections": 35,
+          "result": {
+            "requests": {
+              "total": 744,
+              "completed": 0,
+              "errors": 744
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 148.25528358140468,
+              "max": 0
+            },
+            "duration": 5.018370893955231
+          },
+          "timestamp": "2025-10-28T08:12:45.182Z"
+        },
+        "7": {
+          "connections": 40,
+          "result": {
+            "requests": {
+              "total": 630,
+              "completed": 0,
+              "errors": 630
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 125.50276672309927,
+              "max": 0
+            },
+            "duration": 5.019809653997421
+          },
+          "timestamp": "2025-10-28T08:12:50.202Z"
+        },
+        "8": {
+          "connections": 45,
+          "result": {
+            "requests": {
+              "total": 922,
+              "completed": 0,
+              "errors": 922
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 183.55650126799532,
+              "max": 0
+            },
+            "duration": 5.022976541996003
+          },
+          "timestamp": "2025-10-28T08:12:55.225Z"
+        },
+        "9": {
+          "connections": 50,
+          "result": {
+            "requests": {
+              "total": 945,
+              "completed": 0,
+              "errors": 945
+            },
+            "latency": {
+              "average": 0,
+              "min": 0,
+              "max": 0,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0
+            },
+            "throughput": {
+              "average": 188.0964450544247,
+              "max": 0
+            },
+            "duration": 5.024018395066261
+          },
+          "timestamp": "2025-10-28T08:13:00.249Z"
+        },
+        "testData": {
+          "amount": 100,
+          "currency": "USD",
+          "merchantId": "stress_test"
+        },
+        "breakingPoint": null
+      },
+      "极限压力测试 (30并发)": {
+        "requests": {
+          "total": 885,
+          "completed": 0,
+          "errors": 885
+        },
+        "latency": {
+          "average": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "throughput": {
+          "average": 88.33274071026172,
+          "max": 0
+        },
+        "duration": 10.018935140967368,
+        "testData": {
+          "amount": 100,
+          "currency": "USD",
+          "merchantId": "extreme_test"
+        },
+        "breakingPoint": null
+      }
+    },
+    "enduranceTests": {
+      "长时间稳定性测试": {
+        "requests": {
+          "total": 4292,
+          "completed": 0,
+          "errors": 4292
+        },
+        "latency": {
+          "average": 0,
+          "min": 0,
+          "max": 0,
+          "p50": 0,
+          "p95": 0,
+          "p99": 0
+        },
+        "throughput": {
+          "average": 33.01117815991318,
+          "max": 0
+        },
+        "duration": 130.01656527400016,
+        "memoryUsage": {
+          "heapUsed": "12.33MB",
+          "heapTotal": "43.79MB",
+          "external": "2.43MB",
+          "rss": "115.74MB"
+        },
+        "systemMetrics": {
+          "memory": {
+            "heapUsed": "12.33MB",
+            "heapTotal": "43.79MB",
+            "external": "2.44MB",
+            "rss": "115.74MB"
+          },
+          "cpu": {
+            "user": 49871145,
+            "system": 9636078
+          },
+          "uptime": 400.421419875,
+          "timestamp": "2025-10-28T08:15:40.290Z"
+        },
+        "stability": {
+          "score": "100.00",
+          "latencyVariance": "0.00ms",
+          "consistency": "高"
+        }
+      }
+    },
+    "spikeTests": {
+      "突发流量测试": {
+        "normal": {
+          "requests": {
+            "total": 574,
+            "completed": 0,
+            "errors": 574
+          },
+          "latency": {
+            "average": 0,
+            "min": 0,
+            "max": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "throughput": {
+            "average": 57.36863957654018,
+            "max": 0
+          },
+          "duration": 10.005466475009918
+        },
+        "spike": {
+          "requests": {
+            "total": 2435,
+            "completed": 0,
+            "errors": 2435
+          },
+          "latency": {
+            "average": 0,
+            "min": 0,
+            "max": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "throughput": {
+            "average": 243.17512433279538,
+            "max": 0
+          },
+          "duration": 10.013359740972518
+        },
+        "recovery": {
+          "requests": {
+            "total": 600,
+            "completed": 0,
+            "errors": 600
+          },
+          "latency": {
+            "average": 0,
+            "min": 0,
+            "max": 0,
+            "p50": 0,
+            "p95": 0,
+            "p99": 0
+          },
+          "throughput": {
+            "average": 59.97233114733492,
+            "max": 0
+          },
+          "duration": 10.004613602995873
+        },
+        "spikeHandling": {
+          "score": "0.00",
+          "degradation": "-323.88%",
+          "recoveryRate": "75.34%",
+          "handling": "需要改进"
+        }
+      }
+    },
+    "volumeTests": {
+      "大支付金额测试": {
+        "duration": 143.8567351102829,
+        "totalRequests": 20,
+        "successCount": 0,
+        "errorCount": 20,
+        "successRate": "0.00%",
+        "averageResponseTime": "7.19ms",
+        "payloadSize": "72 bytes"
+      },
+      "长描述文本测试": {
+        "duration": 311.78603303432465,
+        "totalRequests": 20,
+        "successCount": 0,
+        "errorCount": 20,
+        "successRate": "0.00%",
+        "averageResponseTime": "15.59ms",
+        "payloadSize": "190 bytes"
+      }
+    },
+    "pageLoadTests": {
+      "首页": {
+        "url": "https://lwh7x14jvxze.space.minimaxi.com/",
+        "statusCode": 200,
+        "loadTime": "107.63",
+        "responseSize": 5680,
+        "headers": {
+          "server": "Tengine",
+          "content-type": "text/html",
+          "content-length": "5743",
+          "connection": "close",
+          "date": "Tue, 28 Oct 2025 08:16:20 GMT",
+          "vary": "Accept-Encoding",
+          "x-oss-request-id": "69007BD4D94FC9303264B26A",
+          "x-oss-cdn-auth": "success",
+          "accept-ranges": "bytes",
+          "etag": "\"85A48CBDBF616B960E5BFDF0E2948DF0\"",
+          "last-modified": "Tue, 28 Oct 2025 06:47:01 GMT",
+          "x-oss-object-type": "Normal",
+          "x-oss-hash-crc64ecma": "5073583536186936720",
+          "x-oss-storage-class": "Standard",
+          "content-md5": "haSMvb9ha5YOW/3w4pSN8A==",
+          "x-oss-server-time": "29",
+          "via": "cache41.l2cn8000[56,56,200-0,M], cache67.l2cn8000[57,0], ens-cache22.cn8685[60,60,200-0,M], ens-cache20.cn8685[63,0]",
+          "ali-swift-global-savetime": "1761639380",
+          "x-cache": "MISS TCP_MISS dirn:-2:-2",
+          "x-swift-savetime": "Tue, 28 Oct 2025 08:16:20 GMT",
+          "x-swift-cachetime": "2592000",
+          "cache-control": "no-store",
+          "access-control-allow-origin": "*",
+          "timing-allow-origin": "*",
+          "eagleid": "314fe51a17616393808132791e"
+        },
+        "timestamp": "2025-10-28T08:16:20.889Z",
+        "performance": {
+          "score": "100.00",
+          "grade": "A",
+          "loadTime": "107.63ms",
+          "rating": "优秀"
+        }
+      },
+      "支付页面": {
+        "url": "https://lwh7x14jvxze.space.minimaxi.com/payment",
+        "statusCode": 200,
+        "loadTime": "77.14",
+        "responseSize": 5680,
+        "headers": {
+          "server": "Tengine",
+          "content-type": "text/html",
+          "content-length": "5743",
+          "connection": "close",
+          "date": "Tue, 28 Oct 2025 08:16:20 GMT",
+          "vary": "Accept-Encoding",
+          "x-oss-request-id": "69007BD4D94FC9303264B26A",
+          "x-oss-cdn-auth": "success",
+          "accept-ranges": "bytes",
+          "etag": "\"85A48CBDBF616B960E5BFDF0E2948DF0\"",
+          "last-modified": "Tue, 28 Oct 2025 06:47:01 GMT",
+          "x-oss-object-type": "Normal",
+          "x-oss-hash-crc64ecma": "5073583536186936720",
+          "x-oss-storage-class": "Standard",
+          "content-md5": "haSMvb9ha5YOW/3w4pSN8A==",
+          "x-oss-server-time": "29",
+          "via": "cache41.l2cn8000[56,56,200-0,M], cache67.l2cn8000[57,0], ens-cache22.cn8685[0,0,200-0,H], ens-cache13.cn8685[3,0]",
+          "age": "3",
+          "ali-swift-global-savetime": "1761639380",
+          "x-cache": "HIT TCP_MEM_HIT dirn:-2:-2",
+          "x-swift-savetime": "Tue, 28 Oct 2025 08:16:20 GMT",
+          "x-swift-cachetime": "2592000",
+          "cache-control": "no-store",
+          "access-control-allow-origin": "*",
+          "timing-allow-origin": "*",
+          "eagleid": "314fe51317616393839414678e"
+        },
+        "timestamp": "2025-10-28T08:16:23.969Z",
+        "performance": {
+          "score": "100.00",
+          "grade": "A",
+          "loadTime": "77.14ms",
+          "rating": "优秀"
+        }
+      }
+    },
+    "systemMetrics": {}
+  },
+  "analysis": {
+    "strengths": [
+      "系统稳定性优秀"
+    ],
+    "weaknesses": [
+      "吞吐量不足"
+    ],
+    "criticalIssues": [
+      "错误率超过5%，需要立即修复",
+      "错误率超过5%，需要立即修复",
+      "错误率超过5%，需要立即修复"
+    ],
+    "performanceTrends": {
+      "throughputTrend": "上升",
+      "trendValue": "192.97 req/sec"
+    }
+  },
+  "recommendations": [
+    "增加服务器实例数量",
+    "启用负载均衡",
+    "优化代码执行效率",
+    "定期进行性能监控和测试",
+    "建立性能基准和告警机制",
+    "持续优化数据库查询和索引",
+    "考虑实施CDN加速静态资源"
+  ]
+}

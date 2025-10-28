@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "timestamp": "2025-10-28T08:17:55.100Z",
+    "testSuite": "X402支付系统快速性能测试",
+    "version": "1.0",
+    "environment": "Production"
+  },
+  "results": {
+    "轻负载": {
+      "throughput": 13.41429411425631,
+      "successRate": 0,
+      "totalRequests": 25,
+      "completed": 0,
+      "errors": 25,
+      "duration": 1.8636836040019988
+    },
+    "中负载": {
+      "throughput": 78.8750930100749,
+      "successRate": 0,
+      "totalRequests": 75,
+      "completed": 0,
+      "errors": 75,
+      "duration": 0.9508705110549927
+    },
+    "首页_load": {
+      "error": "console is not a function"
+    },
+    "支付页面_load": {
+      "error": "console is not a function"
+    },
+    "systemResources": {
+      "memory": {
+        "heapUsed": "3.99MB",
+        "heapTotal": "6.29MB",
+        "rss": "64.27MB"
+      },
+      "cpu": {
+        "user": 307450,
+        "system": 50843
+      },
+      "uptime": "9.44s"
+    }
+  },
+  "summary": {
+    "totalTests": 5,
+    "successfulTests": 3,
+    "failedTests": 2,
+    "successRate": "60.0%",
+    "averageThroughput": "46.14 req/sec",
+    "averageSuccessRate": "0.0%",
+    "overallScore": 40
+  },
+  "analysis": {
+    "strengths": [
+      "良好的吞吐量表现",
+      "内存使用合理"
+    ],
+    "weaknesses": [
+      "吞吐量偏低",
+      "成功率偏低",
+      "成功率偏低"
+    ],
+    "performance": {},
+    "issues": []
+  },
+  "recommendations": [
+    "考虑优化API性能或增加服务器资源以提高吞吐量",
+    "检查系统稳定性，修复导致请求失败的问题",
+    "建议定期进行性能监控和测试",
+    "建立性能基准和告警机制"
+  ]
+}

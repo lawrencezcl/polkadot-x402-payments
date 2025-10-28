@@ -1,8 +1,22 @@
 import { SubstrateClient } from './client/substrate-client';
 import { NetworkMonitor } from './services/network-monitor';
 import { WalletService } from './services/wallet-service';
+import { PolkadotNetworkManager } from './services/network-manager';
+import NetworkSwitchService from './services/network-switch';
 import { NetworkConfig, NetworkSwitchOptions, ConnectionOptions } from './types';
 import { NETWORKS, DEFAULT_NETWORK, NETWORK_ENDPOINTS } from './config/networks';
+import { 
+  POLKADOT_NETWORKS,
+  NETWORK_ENDPOINTS as NEW_NETWORK_ENDPOINTS,
+  getNetworkConfig,
+  getNetworkEndpoints,
+  isTestnet,
+  isMainnet,
+  getNetworkDisplayName,
+  getTokenSymbol,
+  getDecimals,
+  getNetworkGroup
+} from './config/network-config';
 
 export class PolkadotNetworkManager {
   private client: SubstrateClient;
@@ -282,6 +296,49 @@ export const getClient = () => polkadotNetworkManager.getClient();
 // 类型导出
 export * from './types';
 export * from './config/networks';
+export * from './config/network-config';
 export { SubstrateClient } from './client/substrate-client';
 export { NetworkMonitor } from './services/network-monitor';
 export { WalletService } from './services/wallet-service';
+export { PolkadotNetworkManager } from './services/network-manager';
+export NetworkSwitchService from './services/network-switch';
+
+// 新增网络管理便捷方法
+export const getNetworkManager = () => polkadotNetworkManager;
+
+export const getNetworkConfigByName = (networkName: string) => getNetworkConfig(networkName);
+
+export const getNetworkEndpointsByName = (networkName: string) => getNetworkEndpoints(networkName);
+
+export const isNetworkTestnet = (networkName: string) => isTestnet(networkName);
+
+export const isNetworkMainnet = (networkName: string) => isMainnet(networkName);
+
+export const getNetworkDisplayNameByName = (networkName: string) => getNetworkDisplayName(networkName);
+
+export const getTokenSymbolByNetwork = (networkName: string) => getTokenSymbol(networkName);
+
+export const getDecimalsByNetwork = (networkName: string) => getDecimals(networkName);
+
+export const getNetworkGroupByName = (networkName: string) => getNetworkGroup(networkName);
+
+// 网络切换便捷方法
+export const switchToPaseo = async (options?: NetworkSwitchOptions) => {
+  return polkadotNetworkManager.switchNetwork('paseo', options);
+};
+
+export const switchToWestend = async (options?: NetworkSwitchOptions) => {
+  return polkadotNetworkManager.switchNetwork('westend', options);
+};
+
+export const switchToAssetHub = async (options?: NetworkSwitchOptions) => {
+  return polkadotNetworkManager.switchNetwork('assethub', options);
+};
+
+export const switchToNextNetwork = async () => {
+  return polkadotNetworkManager.switchToNextNetwork();
+};
+
+export const switchToPreviousNetwork = async () => {
+  return polkadotNetworkManager.switchToPreviousNetwork();
+};

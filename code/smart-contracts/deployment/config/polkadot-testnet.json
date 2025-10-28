@@ -1,0 +1,48 @@
+{
+  "networks": {
+    "rococo": {
+      "name": "Rococo测试网",
+      "rpc_endpoint": "wss://rococo-rpc.polkadot.io",
+      "explorer": "https://rococo.subscan.io",
+      "chain_id": "rococo",
+      "native_currency": {
+        "symbol": "ROC",
+        "decimals": 10
+      },
+      "faucet": "https://matrix.to/#/#rococo_faucet:matrix.org",
+      "block_time": 6000,
+      "avg_block_time": 6000,
+      "contract_deployment": {
+        "gas_limit": 1000000000,
+        "storage_deposit_limit": "100000000000",
+        "constructor_gas": 50000000
+      }
+    },
+    "westend": {
+      "name": "Westend测试网",
+      "rpc_endpoint": "wss://westend-rpc.polkadot.io",
+      "explorer": "https://westend.subscan.io",
+      "chain_id": "westend",
+      "native_currency": {
+        "symbol": "WND",
+        "decimals": 12
+      },
+      "faucet": "https://matrix.to/#/#westend_faucet:matrix.org",
+      "block_time": 6000,
+      "avg_block_time": 6000,
+      "contract_deployment": {
+        "gas_limit": 1000000000,
+        "storage_deposit_limit": "100000000000",
+        "constructor_gas": 50000000
+      }
+    }
+  },
+  "default_network": "rococo",
+  "deployment_settings": {
+    "retry_attempts": 3,
+    "retry_delay": 5000,
+    "timeout": 300000,
+    "confirmations": 1,
+    "verification_enabled": true
+  }
+}

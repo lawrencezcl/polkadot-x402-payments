@@ -1,0 +1,109 @@
+{
+  "name": "x402-xcm-cross-chain",
+  "version": "1.0.0",
+  "description": "X402支付系统的XCM跨链消息传输解决方案",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "example": "ts-node examples/basic-usage.ts",
+    "clean": "rimraf dist",
+    "prebuild": "npm run clean",
+    "postbuild": "echo 'Build complete'"
+  },
+  "keywords": [
+    "xcm",
+    "cross-chain",
+    "polkadot",
+    "kusama",
+    "blockchain",
+    "interoperability",
+    "messaging",
+    "payment",
+    "x402"
+  ],
+  "author": "X402 Team",
+  "license": "MIT",
+  "dependencies": {
+    "@polkadot/api": "^10.0.0",
+    "@polkadot/types": "^10.0.0",
+    "@polkadot/util": "^12.0.0",
+    "@polkadot/util-crypto": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "jest": "^29.0.0",
+    "rimraf": "^5.0.0",
+    "ts-jest": "^29.0.0",
+    "ts-node": "^10.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/x402/xcm-cross-chain.git"
+  },
+  "bugs": {
+    "url": "https://github.com/x402/xcm-cross-chain/issues"
+  },
+  "homepage": "https://github.com/x402/xcm-cross-chain#readme",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "require": "./index.js",
+      "types": "./index.d.ts"
+    },
+    "./types": {
+      "import": "./types/index.js",
+      "require": "./types/index.js",
+      "types": "./types/index.d.ts"
+    },
+    "./config": {
+      "import": "./config/index.js",
+      "require": "./config/index.js",
+      "types": "./config/index.d.ts"
+    },
+    "./router": {
+      "import": "./router/index.js",
+      "require": "./router/index.js",
+      "types": "./router/index.d.ts"
+    },
+    "./security": {
+      "import": "./security/index.js",
+      "require": "./security/index.js",
+      "types": "./security/index.d.ts"
+    },
+    "./tracking": {
+      "import": "./tracking/index.js",
+      "require": "./tracking/index.js",
+      "types": "./tracking/index.d.ts"
+    },
+    "./monitoring": {
+      "import": "./monitoring/index.js",
+      "require": "./monitoring/index.js",
+      "types": "./monitoring/index.d.ts"
+    },
+    "./utils": {
+      "import": "./utils/index.js",
+      "require": "./utils/index.js",
+      "types": "./utils/index.d.ts"
+    }
+  }
+}
