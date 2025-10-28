@@ -1,0 +1,109 @@
+{
+  "appName": "X402支付系统",
+  "language": "语言",
+  "languageName": "中文",
+  "switchLanguage": "Switch to English",
+  
+  "auth": {
+    "login": "登录",
+    "register": "注册",
+    "email": "邮箱地址",
+    "password": "密码",
+    "emailPlaceholder": "your@email.com",
+    "passwordPlaceholder": "••••••••",
+    "loggingIn": "登录中...",
+    "registering": "注册中...",
+    "processing": "处理中...",
+    "registerSuccess": "注册成功！请检查您的邮箱以验证账户。",
+    "loginFailed": "登录失败，请重试",
+    "subtitle": "机器对机器支付管理平台",
+    "footer": "支持波卡区块链的X402协议支付系统"
+  },
+
+  "navigation": {
+    "dashboard": "仪表板",
+    "transactions": "交易记录",
+    "paymentSettings": "支付配置",
+    "developer": "开发者工具",
+    "permissions": "权限管理",
+    "monitoring": "实时监控",
+    "blockchain": "区块链集成"
+  },
+
+  "actions": {
+    "submit": "提交",
+    "cancel": "取消",
+    "save": "保存",
+    "delete": "删除",
+    "edit": "编辑",
+    "add": "添加",
+    "search": "搜索",
+    "filter": "筛选",
+    "export": "导出",
+    "import": "导入",
+    "close": "关闭",
+    "confirm": "确认",
+    "back": "返回",
+    "next": "下一步",
+    "refresh": "刷新",
+    "retry": "重试",
+    "loading": "加载中...",
+    "viewAll": "查看全部",
+    "viewDetails": "查看详情"
+  },
+
+  "status": {
+    "active": "活跃",
+    "inactive": "未激活",
+    "pending": "待处理",
+    "success": "成功",
+    "failed": "失败",
+    "processing": "处理中",
+    "completed": "已完成",
+    "cancelled": "已取消",
+    "expired": "已过期",
+    "online": "在线",
+    "offline": "离线"
+  },
+
+  "time": {
+    "today": "今天",
+    "yesterday": "昨天",
+    "thisWeek": "本周",
+    "thisMonth": "本月",
+    "last7Days": "最近7天",
+    "last30Days": "最近30天",
+    "custom": "自定义范围",
+    "lastSeen": "最后上线"
+  },
+
+  "validation": {
+    "required": "此字段为必填项",
+    "invalidEmail": "无效的邮箱地址",
+    "invalidFormat": "格式无效",
+    "tooShort": "太短",
+    "tooLong": "太长",
+    "mustBeNumber": "必须为数字",
+    "mustBePositive": "必须为正数"
+  },
+
+  "messages": {
+    "saveSuccess": "保存成功",
+    "saveFailed": "保存失败",
+    "deleteSuccess": "删除成功",
+    "deleteFailed": "删除失败",
+    "updateSuccess": "更新成功",
+    "updateFailed": "更新失败",
+    "loadFailed": "加载数据失败",
+    "noData": "暂无数据",
+    "confirmDelete": "确定要删除吗?"
+  },
+
+  "user": {
+    "profile": "个人资料",
+    "settings": "设置",
+    "logout": "退出登录",
+    "login": "登录",
+    "register": "注册"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "title": "Real-time Monitoring",
+  "subtitle": "Monitor payment status and system health",
+
+  "overview": {
+    "title": "System Overview",
+    "tps": "Transactions Per Second",
+    "successRate": "Success Rate",
+    "avgResponseTime": "Avg Response Time",
+    "activeConnections": "Active Connections"
+  },
+
+  "alerts": {
+    "title": "Alerts",
+    "critical": "Critical",
+    "warning": "Warning",
+    "info": "Info",
+    "resolved": "Resolved",
+    "viewAll": "View All Alerts",
+    "configure": "Configure Alerts"
+  },
+
+  "metrics": {
+    "title": "Performance Metrics",
+    "cpu": "CPU Usage",
+    "memory": "Memory Usage",
+    "disk": "Disk Usage",
+    "network": "Network Traffic",
+    "database": "Database Connections"
+  },
+
+  "transactions": {
+    "title": "Transaction Monitoring",
+    "pending": "Pending",
+    "processing": "Processing",
+    "completed": "Completed",
+    "failed": "Failed",
+    "totalVolume": "Total Volume"
+  },
+
+  "networks": {
+    "title": "Network Status",
+    "ethereum": "Ethereum",
+    "polygon": "Polygon",
+    "polkadot": "Polkadot",
+    "blockHeight": "Block Height",
+    "latency": "Latency",
+    "gasPrice": "Gas Price"
+  },
+
+  "logs": {
+    "title": "System Logs",
+    "level": "Level",
+    "message": "Message",
+    "timestamp": "Timestamp",
+    "source": "Source",
+    "export": "Export Logs"
+  }
+}

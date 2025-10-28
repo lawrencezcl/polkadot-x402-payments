@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { 
   LayoutDashboard, 
   Receipt, 
@@ -14,25 +15,27 @@ import {
   User
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 
 interface LayoutProps {
   children: React.ReactNode
 }
 
 export function Layout({ children }: LayoutProps) {
+  const { t } = useTranslation('common')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const { user, signOut } = useAuth()
 
   const navigation = [
-    { name: '仪表板', href: '/dashboard', icon: LayoutDashboard },
-    { name: '交易记录', href: '/transactions', icon: Receipt },
-    { name: '支付配置', href: '/settings/payment', icon: Settings },
-    { name: '开发者工具', href: '/developer', icon: Code },
-    { name: '权限管理', href: '/admin/permissions', icon: Shield },
-    { name: '监控告警', href: '/monitoring', icon: Activity },
-    { name: '区块链集成', href: '/blockchain', icon: Link2 },
+    { name: t('navigation.dashboard'), href: '/dashboard', icon: LayoutDashboard },
+    { name: t('navigation.transactions'), href: '/transactions', icon: Receipt },
+    { name: t('navigation.paymentSettings'), href: '/settings/payment', icon: Settings },
+    { name: t('navigation.developer'), href: '/developer', icon: Code },
+    { name: t('navigation.permissions'), href: '/admin/permissions', icon: Shield },
+    { name: t('navigation.monitoring'), href: '/monitoring', icon: Activity },
+    { name: t('navigation.blockchain'), href: '/blockchain', icon: Link2 },
   ]
 
   const handleSignOut = async () => {
@@ -52,7 +55,7 @@ export function Layout({ children }: LayoutProps) {
                 <div className="w-8 h-8 bg-primary-500 rounded-md flex items-center justify-center">
                   <span className="text-white font-bold">X</span>
                 </div>
-                <span className="text-xl font-semibold text-neutral-800">X402支付系统</span>
+                <span className="text-xl font-semibold text-neutral-800">{t('appName')}</span>
               </Link>
             </div>
 
@@ -84,12 +87,13 @@ export function Layout({ children }: LayoutProps) {
                 <User className="w-4 h-4" />
                 <span>{user?.email}</span>
               </div>
+              <LanguageSwitcher />
               <button
                 onClick={handleSignOut}
                 className="flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-neutral-600 hover:bg-neutral-200 transition-colors duration-base"
               >
                 <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">退出</span>
+                <span className="hidden sm:inline">{t('user.logout')}</span>
               </button>
 
               {/* Mobile menu button */}

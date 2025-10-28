@@ -1,0 +1,109 @@
+{
+  "appName": "X402 Payment System",
+  "language": "Language",
+  "languageName": "English",
+  "switchLanguage": "切换到中文",
+  
+  "auth": {
+    "login": "Login",
+    "register": "Register",
+    "email": "Email Address",
+    "password": "Password",
+    "emailPlaceholder": "your@email.com",
+    "passwordPlaceholder": "••••••••",
+    "loggingIn": "Logging in...",
+    "registering": "Registering...",
+    "processing": "Processing...",
+    "registerSuccess": "Registration successful! Please check your email to verify your account.",
+    "loginFailed": "Login failed, please try again",
+    "subtitle": "Machine-to-Machine Payment Management Platform",
+    "footer": "X402 Protocol Payment System Supporting Polkadot Blockchain"
+  },
+
+  "navigation": {
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "paymentSettings": "Payment Settings",
+    "developer": "Developer Tools",
+    "permissions": "Permissions",
+    "monitoring": "Monitoring",
+    "blockchain": "Blockchain"
+  },
+
+  "actions": {
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "filter": "Filter",
+    "export": "Export",
+    "import": "Import",
+    "close": "Close",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "loading": "Loading...",
+    "viewAll": "View All",
+    "viewDetails": "View Details"
+  },
+
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "pending": "Pending",
+    "success": "Success",
+    "failed": "Failed",
+    "processing": "Processing",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "expired": "Expired",
+    "online": "Online",
+    "offline": "Offline"
+  },
+
+  "time": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "thisWeek": "This Week",
+    "thisMonth": "This Month",
+    "last7Days": "Last 7 Days",
+    "last30Days": "Last 30 Days",
+    "custom": "Custom Range",
+    "lastSeen": "Last Seen"
+  },
+
+  "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Invalid email address",
+    "invalidFormat": "Invalid format",
+    "tooShort": "Too short",
+    "tooLong": "Too long",
+    "mustBeNumber": "Must be a number",
+    "mustBePositive": "Must be positive"
+  },
+
+  "messages": {
+    "saveSuccess": "Saved successfully",
+    "saveFailed": "Failed to save",
+    "deleteSuccess": "Deleted successfully",
+    "deleteFailed": "Failed to delete",
+    "updateSuccess": "Updated successfully",
+    "updateFailed": "Failed to update",
+    "loadFailed": "Failed to load data",
+    "noData": "No data available",
+    "confirmDelete": "Are you sure you want to delete?"
+  },
+
+  "user": {
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Logout",
+    "login": "Login",
+    "register": "Register"
+  }
+}

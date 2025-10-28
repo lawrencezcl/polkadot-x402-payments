@@ -1,0 +1,68 @@
+{
+  "title": "Transaction History",
+  "subtitle": "View and manage all X402 payment transactions",
+
+  "search": {
+    "placeholder": "Search transaction ID, asset type, or network...",
+    "byId": "By ID",
+    "byAddress": "By Address",
+    "byAmount": "By Amount"
+  },
+
+  "filters": {
+    "status": "Status",
+    "network": "Network",
+    "dateRange": "Date Range",
+    "asset": "Asset Type",
+    "clearAll": "Clear All"
+  },
+
+  "table": {
+    "id": "Transaction ID",
+    "time": "Time",
+    "amount": "Amount",
+    "asset": "Asset",
+    "network": "Network",
+    "from": "From",
+    "to": "To",
+    "status": "Status",
+    "blockchainHash": "Blockchain Hash",
+    "actions": "Actions",
+    "viewDetails": "View Details",
+    "copyId": "Copy ID"
+  },
+
+  "details": {
+    "title": "Transaction Details",
+    "basicInfo": "Basic Information",
+    "paymentInfo": "Payment Information",
+    "blockchainInfo": "Blockchain Information",
+    "transactionId": "Transaction ID",
+    "blockHash": "Block Hash",
+    "blockHeight": "Block Height",
+    "gasUsed": "Gas Used",
+    "gasPrice": "Gas Price",
+    "confirmations": "Confirmations",
+    "signature": "Signature",
+    "timestamp": "Timestamp"
+  },
+
+  "status": {
+    "all": "All Status",
+    "pending": "Pending",
+    "processing": "Processing",
+    "completed": "Completed",
+    "failed": "Failed",
+    "cancelled": "Cancelled"
+  },
+
+  "export": {
+    "button": "Export",
+    "csv": "Export as CSV",
+    "json": "Export as JSON",
+    "pdf": "Export as PDF"
+  },
+
+  "empty": "No transactions found",
+  "total": "Total: {{count}} transactions"
+}

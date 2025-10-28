@@ -1,0 +1,58 @@
+{
+  "title": "开发者工具",
+  "subtitle": "API文档和开发资源",
+
+  "apiKeys": {
+    "title": "API密钥管理",
+    "description": "创建和管理用于访问X402支付服务的API密钥",
+    "create": "创建新密钥",
+    "keyName": "密钥名称",
+    "keyValue": "API密钥",
+    "permissions": "权限",
+    "created": "创建时间",
+    "lastUsed": "最后使用",
+    "expiresAt": "过期时间",
+    "status": "状态",
+    "actions": "操作",
+    "revoke": "撤销",
+    "regenerate": "重新生成"
+  },
+
+  "documentation": {
+    "title": "API文档",
+    "quickStart": "快速开始",
+    "authentication": "身份认证",
+    "endpoints": "API端点",
+    "examples": "代码示例",
+    "sdks": "SDK",
+    "changelog": "更新日志"
+  },
+
+  "testing": {
+    "title": "测试工具",
+    "sandbox": "沙箱环境",
+    "testPayment": "测试支付",
+    "webhookTester": "Webhook测试器",
+    "requestBuilder": "请求构建器"
+  },
+
+  "sdks": {
+    "title": "SDK下载",
+    "javascript": "JavaScript SDK",
+    "python": "Python SDK",
+    "go": "Go SDK",
+    "rust": "Rust SDK",
+    "install": "安装",
+    "documentation": "文档",
+    "examples": "示例"
+  },
+
+  "usage": {
+    "title": "API使用量",
+    "today": "今天",
+    "thisMonth": "本月",
+    "requests": "请求数",
+    "rateLimit": "速率限制",
+    "quota": "配额"
+  }
+}

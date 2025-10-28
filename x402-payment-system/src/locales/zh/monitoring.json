@@ -1,0 +1,59 @@
+{
+  "title": "实时监控",
+  "subtitle": "监控支付状态和系统健康",
+
+  "overview": {
+    "title": "系统概览",
+    "tps": "每秒交易数",
+    "successRate": "成功率",
+    "avgResponseTime": "平均响应时间",
+    "activeConnections": "活跃连接"
+  },
+
+  "alerts": {
+    "title": "告警",
+    "critical": "严重",
+    "warning": "警告",
+    "info": "信息",
+    "resolved": "已解决",
+    "viewAll": "查看所有告警",
+    "configure": "配置告警"
+  },
+
+  "metrics": {
+    "title": "性能指标",
+    "cpu": "CPU使用率",
+    "memory": "内存使用率",
+    "disk": "磁盘使用率",
+    "network": "网络流量",
+    "database": "数据库连接"
+  },
+
+  "transactions": {
+    "title": "交易监控",
+    "pending": "待处理",
+    "processing": "处理中",
+    "completed": "已完成",
+    "failed": "失败",
+    "totalVolume": "总量"
+  },
+
+  "networks": {
+    "title": "网络状态",
+    "ethereum": "以太坊",
+    "polygon": "Polygon",
+    "polkadot": "波卡",
+    "blockHeight": "区块高度",
+    "latency": "延迟",
+    "gasPrice": "Gas价格"
+  },
+
+  "logs": {
+    "title": "系统日志",
+    "level": "级别",
+    "message": "消息",
+    "timestamp": "时间戳",
+    "source": "来源",
+    "export": "导出日志"
+  }
+}

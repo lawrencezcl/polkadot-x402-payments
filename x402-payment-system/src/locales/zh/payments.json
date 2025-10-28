@@ -1,0 +1,66 @@
+{
+  "title": "支付配置",
+  "subtitle": "配置X402支付参数",
+
+  "createPayment": {
+    "title": "创建X402支付",
+    "recipientAddress": "接收地址",
+    "amount": "支付金额",
+    "assetType": "资产类型",
+    "network": "区块链网络",
+    "description": "描述",
+    "descriptionPlaceholder": "支付用途说明...",
+    "submit": "创建并执行支付",
+    "processing": "处理支付中...",
+    "success": "支付成功！",
+    "failed": "支付失败",
+    "completedIn": "在{{time}}内完成",
+    "close": "关闭"
+  },
+
+  "paymentProcess": {
+    "step1": "创建支付要约...",
+    "step2": "生成授权签名...",
+    "step3": "验证签名...",
+    "step4": "链上结算..."
+  },
+
+  "paymentResult": {
+    "transactionId": "交易ID",
+    "amount": "金额",
+    "network": "网络",
+    "blockchainHash": "区块链哈希"
+  },
+
+  "networkSettings": {
+    "title": "网络配置",
+    "selectNetwork": "选择网络",
+    "networkName": "网络名称",
+    "chainId": "链ID",
+    "rpcEndpoint": "RPC端点",
+    "explorerUrl": "浏览器URL",
+    "gasLimit": "Gas限制",
+    "gasPrice": "Gas价格",
+    "confirmations": "确认数"
+  },
+
+  "apiKeys": {
+    "title": "API密钥管理",
+    "create": "创建API密钥",
+    "name": "密钥名称",
+    "permissions": "权限",
+    "expiresAt": "过期时间",
+    "lastUsed": "最后使用",
+    "revoke": "撤销",
+    "copyKey": "复制密钥"
+  },
+
+  "webhooks": {
+    "title": "Webhook配置",
+    "url": "Webhook URL",
+    "events": "订阅事件",
+    "secret": "密钥",
+    "active": "激活",
+    "testWebhook": "测试Webhook"
+  }
+}

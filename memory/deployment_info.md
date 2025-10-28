@@ -2,10 +2,12 @@
 
 ## 部署详情
 - **部署时间**: 2025-10-28
-- **生产URL**: https://uxrjvlxmj642.space.minimaxi.com
+- **生产URL**: https://yvtuqzx2vxfk.space.minimaxi.com (国际化V2)
+- **上一版本**: https://n8uhg97vvy8y.space.minimaxi.com (国际化V1)
+- **原版URL**: https://uxrjvlxmj642.space.minimaxi.com (V3)
 - **项目类型**: WebApps (MPA)
-- **技术栈**: React + TypeScript + Tailwind CSS + Supabase
-- **最新更新**: V3 - 添加支付接收地址字段,修复RLS递归错误
+- **技术栈**: React + TypeScript + Tailwind CSS + Supabase + i18next + date-fns
+- **最新更新**: V4.2 - 登录页国际化 + 本地化格式化工具
 
 ## 测试账户
 - **邮箱**: odyalezf@minimax.com

@@ -1,0 +1,58 @@
+{
+  "title": "Developer Tools",
+  "subtitle": "API documentation and development resources",
+
+  "apiKeys": {
+    "title": "API Key Management",
+    "description": "Create and manage API keys for accessing X402 payment services",
+    "create": "Create New Key",
+    "keyName": "Key Name",
+    "keyValue": "API Key",
+    "permissions": "Permissions",
+    "created": "Created",
+    "lastUsed": "Last Used",
+    "expiresAt": "Expires",
+    "status": "Status",
+    "actions": "Actions",
+    "revoke": "Revoke",
+    "regenerate": "Regenerate"
+  },
+
+  "documentation": {
+    "title": "API Documentation",
+    "quickStart": "Quick Start",
+    "authentication": "Authentication",
+    "endpoints": "API Endpoints",
+    "examples": "Code Examples",
+    "sdks": "SDKs",
+    "changelog": "Changelog"
+  },
+
+  "testing": {
+    "title": "Testing Tools",
+    "sandbox": "Sandbox Environment",
+    "testPayment": "Test Payment",
+    "webhookTester": "Webhook Tester",
+    "requestBuilder": "Request Builder"
+  },
+
+  "sdks": {
+    "title": "SDK Downloads",
+    "javascript": "JavaScript SDK",
+    "python": "Python SDK",
+    "go": "Go SDK",
+    "rust": "Rust SDK",
+    "install": "Installation",
+    "documentation": "Documentation",
+    "examples": "Examples"
+  },
+
+  "usage": {
+    "title": "API Usage",
+    "today": "Today",
+    "thisMonth": "This Month",
+    "requests": "Requests",
+    "rateLimit": "Rate Limit",
+    "quota": "Quota"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Permissions Management",
+  "subtitle": "Manage user roles and access control",
+
+  "roles": {
+    "title": "Roles",
+    "admin": "Administrator",
+    "developer": "Developer",
+    "operator": "Operator",
+    "viewer": "Viewer",
+    "create": "Create Role",
+    "edit": "Edit Role",
+    "delete": "Delete Role"
+  },
+
+  "users": {
+    "title": "Users",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "lastLogin": "Last Login",
+    "actions": "Actions",
+    "invite": "Invite User",
+    "edit": "Edit",
+    "deactivate": "Deactivate"
+  },
+
+  "permissions": {
+    "title": "Permissions",
+    "read": "Read",
+    "write": "Write",
+    "delete": "Delete",
+    "admin": "Admin",
+    "transactions": "Transactions",
+    "payments": "Payments",
+    "apiKeys": "API Keys",
+    "webhooks": "Webhooks",
+    "users": "Users",
+    "settings": "Settings"
+  },
+
+  "accessControl": {
+    "title": "Access Control",
+    "ipWhitelist": "IP Whitelist",
+    "apiRateLimit": "API Rate Limit",
+    "twoFactorAuth": "Two-Factor Authentication",
+    "sessionTimeout": "Session Timeout"
+  },
+
+  "auditLog": {
+    "title": "Audit Log",
+    "user": "User",
+    "action": "Action",
+    "resource": "Resource",
+    "timestamp": "Timestamp",
+    "ipAddress": "IP Address",
+    "result": "Result"
+  }
+}

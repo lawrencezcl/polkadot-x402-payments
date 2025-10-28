@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { 
@@ -23,6 +24,7 @@ interface KPIData {
 }
 
 export function DashboardPage() {
+  const { t } = useTranslation(['dashboard', 'common'])
   const [kpiData, setKpiData] = useState<KPIData>({
     avgSettlementTime: '2.1s',
     successRate: '98.7%',
@@ -99,28 +101,28 @@ export function DashboardPage() {
 
   const kpiCards = [
     {
-      title: '平均到账时间',
+      title: t('dashboard:kpi.settlementTime'),
       value: kpiData.avgSettlementTime,
       icon: TrendingUp,
       color: 'text-primary-500',
       bg: 'bg-primary-50',
     },
     {
-      title: '交易成功率',
+      title: t('dashboard:kpi.successRate'),
       value: kpiData.successRate,
       icon: CheckCircle,
       color: 'text-success-500',
       bg: 'bg-success-50',
     },
     {
-      title: '活跃设备数',
+      title: t('dashboard:kpi.deviceCount'),
       value: kpiData.activeDevices.toLocaleString(),
       icon: Smartphone,
       color: 'text-info-500',
       bg: 'bg-blue-50',
     },
     {
-      title: '今日交易量',
+      title: t('dashboard:kpi.todayTransactions'),
       value: kpiData.todayTransactions.toLocaleString(),
       icon: DollarSign,
       color: 'text-warning-500',
@@ -129,9 +131,9 @@ export function DashboardPage() {
   ]
 
   const quickActions = [
-    { name: '创建支付', action: () => setShowPaymentDialog(true), icon: Plus, primary: true },
-    { name: '查看报表', href: '/transactions', icon: FileText },
-    { name: 'API文档', href: '/developer', icon: Code },
+    { name: t('dashboard:quickActions.createPayment'), action: () => setShowPaymentDialog(true), icon: Plus, primary: true },
+    { name: t('dashboard:quickActions.viewTransactions'), href: '/transactions', icon: FileText },
+    { name: t('dashboard:quickActions.apiDocumentation'), href: '/developer', icon: Code },
   ]
 
   const getStatusBadge = (status: string) => {
@@ -146,10 +148,10 @@ export function DashboardPage() {
 
   const getStatusText = (status: string) => {
     const text = {
-      completed: '已完成',
-      pending: '待处理',
-      failed: '失败',
-      processing: '处理中',
+      completed: t('common:status.completed'),
+      pending: t('common:status.pending'),
+      failed: t('common:status.failed'),
+      processing: t('common:status.processing'),
     }
     return text[status as keyof typeof text] || status
   }
@@ -157,7 +159,7 @@ export function DashboardPage() {
   if (loading) {
     return (
       <div className="space-y-8">
-        <h1 className="text-3xl font-bold text-neutral-800">仪表板</h1>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('dashboard:title')}</h1>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="bg-white p-6 rounded-lg shadow-card animate-shimmer h-32" />
@@ -171,8 +173,8 @@ export function DashboardPage() {
     <div className="space-y-8">
       {/* Page Header */}
       <div>
-        <h1 className="text-3xl font-bold text-neutral-800">仪表板</h1>
-        <p className="text-neutral-600 mt-2">X402支付系统概览与关键指标</p>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('dashboard:title')}</h1>
+        <p className="text-neutral-600 mt-2">{t('dashboard:subtitle')}</p>
       </div>
 
       {/* KPI Cards */}
@@ -197,7 +199,7 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Transaction Trend Chart */}
         <div className="lg:col-span-2 bg-white p-6 rounded-lg shadow-card">
-          <h2 className="text-xl font-semibold text-neutral-800 mb-6">交易趋势（24小时）</h2>
+          <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('dashboard:charts.transactionTrend24h')}</h2>
           <ResponsiveContainer width="100%" height={300}>
             {/* @ts-ignore - Recharts types issue */}
             <LineChart data={chartData}>
@@ -237,7 +239,7 @@ export function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="bg-white p-6 rounded-lg shadow-card">
-          <h2 className="text-xl font-semibold text-neutral-800 mb-6">快速操作</h2>
+          <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('dashboard:quickActions.title')}</h2>
           <div className="space-y-3">
             {quickActions.map((action) => {
               const Icon = action.icon
@@ -278,27 +280,27 @@ export function DashboardPage() {
 
           {/* System Status */}
           <div className="mt-6 pt-6 border-t border-neutral-200">
-            <h3 className="text-sm font-medium text-neutral-700 mb-3">系统状态</h3>
+            <h3 className="text-sm font-medium text-neutral-700 mb-3">{t('dashboard:systemStatus.title')}</h3>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">促进器</span>
+                <span className="text-sm text-neutral-600">{t('dashboard:systemStatus.facilitator')}</span>
                 <span className="flex items-center space-x-2">
                   <Activity className="w-4 h-4 text-success-500" />
-                  <span className="text-sm font-medium text-success-500">正常</span>
+                  <span className="text-sm font-medium text-success-500">{t('dashboard:systemStatus.normal')}</span>
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">网络连接</span>
+                <span className="text-sm text-neutral-600">{t('dashboard:systemStatus.networkConnection')}</span>
                 <span className="flex items-center space-x-2">
                   <Activity className="w-4 h-4 text-success-500" />
-                  <span className="text-sm font-medium text-success-500">已连接</span>
+                  <span className="text-sm font-medium text-success-500">{t('dashboard:systemStatus.connected')}</span>
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">同步状态</span>
+                <span className="text-sm text-neutral-600">{t('dashboard:systemStatus.syncStatus')}</span>
                 <span className="flex items-center space-x-2">
                   <Activity className="w-4 h-4 text-success-500" />
-                  <span className="text-sm font-medium text-success-500">同步中</span>
+                  <span className="text-sm font-medium text-success-500">{t('dashboard:systemStatus.syncing')}</span>
                 </span>
               </div>
             </div>
@@ -310,12 +312,12 @@ export function DashboardPage() {
       <div className="bg-white rounded-lg shadow-card overflow-hidden">
         <div className="p-6 border-b border-neutral-200">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-neutral-800">最近交易</h2>
+            <h2 className="text-xl font-semibold text-neutral-800">{t('dashboard:recentTransactions.title')}</h2>
             <Link 
               to="/transactions" 
               className="text-sm font-medium text-primary-500 hover:text-primary-700 flex items-center space-x-1"
             >
-              <span>查看全部</span>
+              <span>{t('dashboard:recentTransactions.viewAll')}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -325,22 +327,22 @@ export function DashboardPage() {
             <thead className="bg-neutral-100">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase tracking-wider">
-                  交易ID
+                  {t('dashboard:recentTransactions.transactionId')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase tracking-wider">
-                  时间
+                  {t('dashboard:recentTransactions.time')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase tracking-wider">
-                  金额
+                  {t('dashboard:recentTransactions.amount')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase tracking-wider">
-                  资产
+                  {t('dashboard:recentTransactions.asset')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase tracking-wider">
-                  网络
+                  {t('dashboard:recentTransactions.network')}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase tracking-wider">
-                  状态
+                  {t('dashboard:recentTransactions.status')}
                 </th>
               </tr>
             </thead>
@@ -373,7 +375,7 @@ export function DashboardPage() {
               ) : (
                 <tr>
                   <td colSpan={6} className="px-6 py-8 text-center text-sm text-neutral-500">
-                    暂无交易记录
+                    {t('dashboard:recentTransactions.noTransactions')}
                   </td>
                 </tr>
               )}

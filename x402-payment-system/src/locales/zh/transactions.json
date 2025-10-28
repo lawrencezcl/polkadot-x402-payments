@@ -1,0 +1,68 @@
+{
+  "title": "交易记录",
+  "subtitle": "查看和管理所有X402支付交易",
+
+  "search": {
+    "placeholder": "搜索交易ID、资产类型或网络...",
+    "byId": "按ID",
+    "byAddress": "按地址",
+    "byAmount": "按金额"
+  },
+
+  "filters": {
+    "status": "状态",
+    "network": "网络",
+    "dateRange": "日期范围",
+    "asset": "资产类型",
+    "clearAll": "清除所有"
+  },
+
+  "table": {
+    "id": "交易ID",
+    "time": "时间",
+    "amount": "金额",
+    "asset": "资产",
+    "network": "网络",
+    "from": "发送方",
+    "to": "接收方",
+    "status": "状态",
+    "blockchainHash": "区块链哈希",
+    "actions": "操作",
+    "viewDetails": "查看详情",
+    "copyId": "复制ID"
+  },
+
+  "details": {
+    "title": "交易详情",
+    "basicInfo": "基本信息",
+    "paymentInfo": "支付信息",
+    "blockchainInfo": "区块链信息",
+    "transactionId": "交易ID",
+    "blockHash": "区块哈希",
+    "blockHeight": "区块高度",
+    "gasUsed": "消耗Gas",
+    "gasPrice": "Gas价格",
+    "confirmations": "确认数",
+    "signature": "签名",
+    "timestamp": "时间戳"
+  },
+
+  "status": {
+    "all": "所有状态",
+    "pending": "待处理",
+    "processing": "处理中",
+    "completed": "已完成",
+    "failed": "失败",
+    "cancelled": "已取消"
+  },
+
+  "export": {
+    "button": "导出",
+    "csv": "导出为CSV",
+    "json": "导出为JSON",
+    "pdf": "导出为PDF"
+  },
+
+  "empty": "暂无交易记录",
+  "total": "总计：{{count}}笔交易"
+}

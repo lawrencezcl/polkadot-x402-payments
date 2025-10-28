@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '@/contexts/AuthContext'
 
 export function LoginPage() {
+  const { t } = useTranslation('common')
   const [isLogin, setIsLogin] = useState(true)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,10 +26,10 @@ export function LoginPage() {
       } else {
         const { error } = await signUp(email, password, { role: 'developer' })
         if (error) throw error
-        setError('注册成功！请检查您的邮箱以验证账户。')
+        setError(t('auth.registerSuccess'))
       }
     } catch (err: any) {
-      setError(err.message || '操作失败，请重试')
+      setError(err.message || t('auth.loginFailed'))
     } finally {
       setLoading(false)
     }
@@ -40,8 +42,8 @@ export function LoginPage() {
           <div className="w-16 h-16 bg-primary-500 rounded-lg flex items-center justify-center mx-auto mb-4">
             <span className="text-white text-2xl font-bold">X</span>
           </div>
-          <h1 className="text-3xl font-bold text-neutral-800">X402支付系统</h1>
-          <p className="text-neutral-600 mt-2">机器对机器支付管理平台</p>
+          <h1 className="text-3xl font-bold text-neutral-800">{t('appName')}</h1>
+          <p className="text-neutral-600 mt-2">{t('auth.subtitle')}</p>
         </div>
 
         <div className="bg-white p-8 rounded-lg shadow-card">
@@ -54,7 +56,7 @@ export function LoginPage() {
                   : 'border-transparent text-neutral-600 hover:text-neutral-800'
               }`}
             >
-              登录
+              {t('auth.login')}
             </button>
             <button
               onClick={() => setIsLogin(false)}
@@ -64,14 +66,14 @@ export function LoginPage() {
                   : 'border-transparent text-neutral-600 hover:text-neutral-800'
               }`}
             >
-              注册
+              {t('auth.register')}
             </button>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-neutral-700 mb-2">
-                邮箱地址
+                {t('auth.email')}
               </label>
               <input
                 id="email"
@@ -80,13 +82,13 @@ export function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-3 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
-                placeholder="your@email.com"
+                placeholder={t('auth.emailPlaceholder')}
               />
             </div>
 
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-neutral-700 mb-2">
-                密码
+                {t('auth.password')}
               </label>
               <input
                 id="password"
@@ -95,13 +97,13 @@ export function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 className="w-full px-4 py-3 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
               />
             </div>
 
             {error && (
               <div className={`p-3 rounded-md text-sm ${
-                error.includes('成功') 
+                error.includes(t('common:messages.success')) || error.includes('successful')
                   ? 'bg-success-50 text-success-500' 
                   : 'bg-error-50 text-error-500'
               }`}>
@@ -114,13 +116,13 @@ export function LoginPage() {
               disabled={loading}
               className="w-full py-3 bg-primary-500 text-white font-semibold rounded-md hover:bg-primary-700 transition-colors disabled:bg-neutral-400 disabled:cursor-not-allowed"
             >
-              {loading ? '处理中...' : isLogin ? '登录' : '注册'}
+              {loading ? t('auth.processing') : isLogin ? t('auth.login') : t('auth.register')}
             </button>
           </form>
         </div>
 
         <p className="text-center text-sm text-neutral-600 mt-6">
-          支持波卡区块链的X402协议支付系统
+          {t('auth.footer')}
         </p>
       </div>
     </div>

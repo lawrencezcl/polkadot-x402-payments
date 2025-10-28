@@ -1,0 +1,66 @@
+{
+  "title": "Payment Settings",
+  "subtitle": "Configure X402 payment parameters",
+
+  "createPayment": {
+    "title": "Create X402 Payment",
+    "recipientAddress": "Recipient Address",
+    "amount": "Payment Amount",
+    "assetType": "Asset Type",
+    "network": "Blockchain Network",
+    "description": "Description",
+    "descriptionPlaceholder": "Payment purpose...",
+    "submit": "Create and Execute Payment",
+    "processing": "Processing payment...",
+    "success": "Payment successful!",
+    "failed": "Payment failed",
+    "completedIn": "Completed in {{time}}",
+    "close": "Close"
+  },
+
+  "paymentProcess": {
+    "step1": "Creating payment offer...",
+    "step2": "Generating authorization signature...",
+    "step3": "Verifying signature...",
+    "step4": "On-chain settlement..."
+  },
+
+  "paymentResult": {
+    "transactionId": "Transaction ID",
+    "amount": "Amount",
+    "network": "Network",
+    "blockchainHash": "Blockchain Hash"
+  },
+
+  "networkSettings": {
+    "title": "Network Configuration",
+    "selectNetwork": "Select Network",
+    "networkName": "Network Name",
+    "chainId": "Chain ID",
+    "rpcEndpoint": "RPC Endpoint",
+    "explorerUrl": "Explorer URL",
+    "gasLimit": "Gas Limit",
+    "gasPrice": "Gas Price",
+    "confirmations": "Confirmation Count"
+  },
+
+  "apiKeys": {
+    "title": "API Key Management",
+    "create": "Create API Key",
+    "name": "Key Name",
+    "permissions": "Permissions",
+    "expiresAt": "Expires At",
+    "lastUsed": "Last Used",
+    "revoke": "Revoke",
+    "copyKey": "Copy Key"
+  },
+
+  "webhooks": {
+    "title": "Webhook Configuration",
+    "url": "Webhook URL",
+    "events": "Subscribe Events",
+    "secret": "Secret Key",
+    "active": "Active",
+    "testWebhook": "Test Webhook"
+  }
+}

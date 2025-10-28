@@ -1,0 +1,58 @@
+{
+  "title": "仪表板",
+  "subtitle": "X402支付系统概览与关键指标",
+  "welcome": "欢迎",
+  
+  "kpi": {
+    "totalAmount": "总交易金额",
+    "transactionCount": "总交易数",
+    "deviceCount": "活跃设备",
+    "successRate": "成功率",
+    "settlementTime": "平均结算时间",
+    "todayTransactions": "今日交易量"
+  },
+
+  "charts": {
+    "transactionTrend": "交易趋势",
+    "transactionTrend24h": "交易趋势(24小时)",
+    "paymentDistribution": "支付分布",
+    "networkPerformance": "网络性能"
+  },
+
+  "quickActions": {
+    "title": "快速操作",
+    "createPayment": "创建支付",
+    "viewTransactions": "查看交易",
+    "apiDocumentation": "API文档",
+    "manageDevices": "管理设备"
+  },
+
+  "recentTransactions": {
+    "title": "最近交易",
+    "viewAll": "查看全部",
+    "transactionId": "交易ID",
+    "amount": "金额",
+    "asset": "资产类型",
+    "network": "网络",
+    "status": "状态",
+    "time": "时间",
+    "noTransactions": "暂无交易记录"
+  },
+
+  "systemStatus": {
+    "title": "系统状态",
+    "facilitator": "促进器",
+    "networkConnection": "网络连接",
+    "syncStatus": "同步状态",
+    "normal": "正常",
+    "connected": "已连接",
+    "syncing": "同步中"
+  },
+
+  "deviceStatus": {
+    "title": "设备状态",
+    "online": "在线",
+    "offline": "离线",
+    "lastSeen": "最后上线"
+  }
+}

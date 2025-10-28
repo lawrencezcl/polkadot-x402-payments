@@ -1,0 +1,58 @@
+{
+  "title": "Dashboard",
+  "subtitle": "X402 Payment System Overview and Key Metrics",
+  "welcome": "Welcome",
+  
+  "kpi": {
+    "totalAmount": "Total Transaction Amount",
+    "transactionCount": "Total Transactions",
+    "deviceCount": "Active Devices",
+    "successRate": "Success Rate",
+    "settlementTime": "Avg Settlement Time",
+    "todayTransactions": "Today's Transactions"
+  },
+
+  "charts": {
+    "transactionTrend": "Transaction Trend",
+    "transactionTrend24h": "Transaction Trend (24 Hours)",
+    "paymentDistribution": "Payment Distribution",
+    "networkPerformance": "Network Performance"
+  },
+
+  "quickActions": {
+    "title": "Quick Actions",
+    "createPayment": "Create Payment",
+    "viewTransactions": "View Transactions",
+    "apiDocumentation": "API Documentation",
+    "manageDevices": "Manage Devices"
+  },
+
+  "recentTransactions": {
+    "title": "Recent Transactions",
+    "viewAll": "View All",
+    "transactionId": "Transaction ID",
+    "amount": "Amount",
+    "asset": "Asset",
+    "network": "Network",
+    "status": "Status",
+    "time": "Time",
+    "noTransactions": "No transaction records"
+  },
+
+  "systemStatus": {
+    "title": "System Status",
+    "facilitator": "Facilitator",
+    "networkConnection": "Network Connection",
+    "syncStatus": "Sync Status",
+    "normal": "Normal",
+    "connected": "Connected",
+    "syncing": "Syncing"
+  },
+
+  "deviceStatus": {
+    "title": "Device Status",
+    "online": "Online",
+    "offline": "Offline",
+    "lastSeen": "Last Seen"
+  }
+}

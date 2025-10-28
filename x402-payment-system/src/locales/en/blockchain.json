@@ -1,0 +1,71 @@
+{
+  "title": "Blockchain Integration",
+  "subtitle": "Manage blockchain networks and cross-chain transactions",
+
+  "networks": {
+    "title": "Supported Networks",
+    "add": "Add Network",
+    "name": "Network Name",
+    "chainId": "Chain ID",
+    "type": "Type",
+    "rpcEndpoint": "RPC Endpoint",
+    "status": "Status",
+    "blockHeight": "Block Height",
+    "latency": "Latency",
+    "explorer": "Explorer",
+    "nativeToken": "Native Token"
+  },
+
+  "types": {
+    "evm": "EVM",
+    "substrate": "Substrate",
+    "cosmos": "Cosmos",
+    "solana": "Solana"
+  },
+
+  "polkadot": {
+    "title": "Polkadot Integration",
+    "parachains": "Parachains",
+    "xcm": "XCM Messages",
+    "staking": "Staking",
+    "governance": "Governance"
+  },
+
+  "crossChain": {
+    "title": "Cross-chain Transactions",
+    "sourceChain": "Source Chain",
+    "targetChain": "Target Chain",
+    "asset": "Asset",
+    "amount": "Amount",
+    "bridge": "Bridge",
+    "status": "Status",
+    "initiate": "Initiate Transfer"
+  },
+
+  "bridges": {
+    "title": "Bridges",
+    "name": "Bridge Name",
+    "chains": "Supported Chains",
+    "tvl": "Total Value Locked",
+    "volume24h": "24h Volume",
+    "status": "Status"
+  },
+
+  "smartContracts": {
+    "title": "Smart Contracts",
+    "address": "Contract Address",
+    "network": "Network",
+    "type": "Type",
+    "verified": "Verified",
+    "deploy": "Deploy Contract",
+    "interact": "Interact"
+  },
+
+  "analytics": {
+    "title": "Blockchain Analytics",
+    "transactionVolume": "Transaction Volume",
+    "activeAddresses": "Active Addresses",
+    "gasSpent": "Gas Spent",
+    "blockTime": "Block Time"
+  }
+}

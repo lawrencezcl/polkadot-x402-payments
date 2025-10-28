@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { supabase } from '@/lib/supabase'
 import { Search, Filter, Download } from 'lucide-react'
 
 export function TransactionsPage() {
+  const { t } = useTranslation(['transactions', 'common'])
   const [transactions, setTransactions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -46,13 +48,14 @@ export function TransactionsPage() {
   }
 
   const getStatusText = (status: string) => {
-    const text = {
-      completed: '已完成',
-      pending: '待处理',
-      failed: '失败',
-      processing: '处理中',
+    const statusKey = status as keyof typeof statusMap
+    const statusMap = {
+      completed: t('transactions:status.completed'),
+      pending: t('transactions:status.pending'),
+      failed: t('transactions:status.failed'),
+      processing: t('transactions:status.processing'),
     }
-    return text[status as keyof typeof text] || status
+    return statusMap[statusKey] || status
   }
 
   const filteredTransactions = transactions.filter(tx => 
@@ -64,8 +67,8 @@ export function TransactionsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-neutral-800">交易记录</h1>
-        <p className="text-neutral-600 mt-2">查看和管理所有X402支付交易</p>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('transactions:title')}</h1>
+        <p className="text-neutral-600 mt-2">{t('transactions:subtitle')}</p>
       </div>
 
       {/* Filters */}
@@ -75,7 +78,7 @@ export function TransactionsPage() {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-neutral-400" />
             <input
               type="text"
-              placeholder="搜索交易ID、资产类型或网络..."
+              placeholder={t('transactions:search.placeholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-3 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
@@ -87,16 +90,16 @@ export function TransactionsPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
             className="px-4 py-3 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
           >
-            <option value="all">所有状态</option>
-            <option value="completed">已完成</option>
-            <option value="pending">待处理</option>
-            <option value="processing">处理中</option>
-            <option value="failed">失败</option>
+            <option value="all">{t('transactions:status.all')}</option>
+            <option value="completed">{t('transactions:status.completed')}</option>
+            <option value="pending">{t('transactions:status.pending')}</option>
+            <option value="processing">{t('transactions:status.processing')}</option>
+            <option value="failed">{t('transactions:status.failed')}</option>
           </select>
 
           <button className="flex items-center justify-center space-x-2 px-4 py-3 bg-primary-500 text-white font-semibold rounded-md hover:bg-primary-700 transition-colors">
             <Download className="w-5 h-5" />
-            <span>导出数据</span>
+            <span>{t('transactions:export.button')}</span>
           </button>
         </div>
       </div>
@@ -107,20 +110,20 @@ export function TransactionsPage() {
           <table className="w-full">
             <thead className="bg-neutral-100">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">交易ID</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">时间</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">金额</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">资产</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">网络</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">状态</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">区块链哈希</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.id')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.time')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.amount')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.asset')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.network')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.status')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('transactions:table.blockchainHash')}</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-neutral-200">
               {loading ? (
                 <tr>
                   <td colSpan={7} className="px-6 py-8 text-center">
-                    <div className="animate-pulse">加载中...</div>
+                    <div className="animate-pulse">{t('common:actions.loading')}</div>
                   </td>
                 </tr>
               ) : filteredTransactions.length > 0 ? (
@@ -150,7 +153,7 @@ export function TransactionsPage() {
               ) : (
                 <tr>
                   <td colSpan={7} className="px-6 py-8 text-center text-sm text-neutral-500">
-                    暂无交易记录
+                    {t('transactions:empty')}
                   </td>
                 </tr>
               )}
