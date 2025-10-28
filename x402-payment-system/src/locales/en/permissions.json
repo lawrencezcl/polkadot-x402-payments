@@ -1,16 +1,59 @@
 {
   "title": "Permissions Management",
-  "subtitle": "Manage user roles and access control",
+  "subtitle": "Manage user roles and access permissions",
 
   "roles": {
     "title": "Roles",
     "admin": "Administrator",
     "developer": "Developer",
     "operator": "Operator",
-    "viewer": "Viewer",
+    "auditor": "Auditor",
+    "adminDesc": "Full access permissions",
+    "developerDesc": "API and development tools access",
+    "operatorDesc": "Transaction and monitoring access",
+    "auditorDesc": "Read-only access permissions",
     "create": "Create Role",
     "edit": "Edit Role",
     "delete": "Delete Role"
+  },
+
+  "permissionMatrix": {
+    "title": "Permission Matrix",
+    "resource": "Resource",
+    "admin": "Admin",
+    "developer": "Developer",
+    "operator": "Operator",
+    "auditor": "Auditor",
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "paymentSettings": "Payment Settings",
+    "developerTools": "Developer Tools",
+    "permissions": "Permissions",
+    "monitoring": "Monitoring",
+    "blockchain": "Blockchain",
+    "all": "All",
+    "view": "View",
+    "edit": "Edit",
+    "none": "None"
+  },
+
+  "userList": {
+    "title": "User List",
+    "email": "Email",
+    "role": "Role",
+    "lastLogin": "Last Login",
+    "actions": "Actions",
+    "noUsers": "No users"
+  },
+
+  "auditLog": {
+    "title": "Audit Log",
+    "user": "User",
+    "action": "Action",
+    "resource": "Resource",
+    "timestamp": "Timestamp",
+    "details": "Details",
+    "noLogs": "No audit logs"
   },
 
   "users": {

@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { Link2, Activity, CheckCircle, AlertCircle, TrendingUp } from 'lucide-react'
 
 export function BlockchainPage() {
+  const { t } = useTranslation(['blockchain', 'common'])
   const [networks, setNetworks] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -56,9 +57,9 @@ export function BlockchainPage() {
 
   const getStatusText = (status: string) => {
     const text = {
-      active: '正常',
-      maintenance: '维护中',
-      inactive: '不可用',
+      active: t('blockchain:status.active'),
+      maintenance: t('blockchain:status.maintenance'),
+      inactive: t('blockchain:status.inactive'),
     }
     return text[status as keyof typeof text] || status
   }
@@ -75,8 +76,8 @@ export function BlockchainPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-neutral-800">区块链集成</h1>
-        <p className="text-neutral-600 mt-2">波卡和多链网络配置与监控</p>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('blockchain:title')}</h1>
+        <p className="text-neutral-600 mt-2">{t('blockchain:subtitle')}</p>
       </div>
 
       {/* Network Overview */}
@@ -85,33 +86,33 @@ export function BlockchainPage() {
           <div className="flex items-center justify-between mb-4">
             <Link2 className="w-6 h-6 text-primary-500" />
           </div>
-          <h3 className="text-sm font-medium text-neutral-600 mb-2">支持网络</h3>
+          <h3 className="text-sm font-medium text-neutral-600 mb-2">{t('blockchain:overview.supportedNetworks')}</h3>
           <p className="text-3xl font-bold text-neutral-800">{networks.length}</p>
-          <p className="text-xs text-neutral-500 mt-2">已配置区块链</p>
+          <p className="text-xs text-neutral-500 mt-2">{t('blockchain:overview.configuredBlockchains')}</p>
         </div>
 
         <div className="bg-white p-6 rounded-lg shadow-card">
           <div className="flex items-center justify-between mb-4">
             <CheckCircle className="w-6 h-6 text-success-500" />
           </div>
-          <h3 className="text-sm font-medium text-neutral-600 mb-2">活跃网络</h3>
+          <h3 className="text-sm font-medium text-neutral-600 mb-2">{t('blockchain:overview.activeNetworks')}</h3>
           <p className="text-3xl font-bold text-neutral-800">
             {networks.filter(n => n.status === 'active').length}
           </p>
-          <p className="text-xs text-neutral-500 mt-2">正常运行中</p>
+          <p className="text-xs text-neutral-500 mt-2">{t('blockchain:overview.normalOperation')}</p>
         </div>
 
         <div className="bg-white p-6 rounded-lg shadow-card">
           <div className="flex items-center justify-between mb-4">
             <TrendingUp className="w-6 h-6 text-info-500" />
           </div>
-          <h3 className="text-sm font-medium text-neutral-600 mb-2">平均延迟</h3>
+          <h3 className="text-sm font-medium text-neutral-600 mb-2">{t('blockchain:overview.avgLatency')}</h3>
           <p className="text-3xl font-bold text-neutral-800">
             {networks.length > 0
               ? Math.round(networks.reduce((sum, n) => sum + (n.latency_ms || 0), 0) / networks.length)
               : 0}ms
           </p>
-          <p className="text-xs text-neutral-500 mt-2">网络响应时间</p>
+          <p className="text-xs text-neutral-500 mt-2">{t('blockchain:overview.networkResponseTime')}</p>
         </div>
       </div>
 
@@ -131,28 +132,28 @@ export function BlockchainPage() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">链ID</span>
+                <span className="text-sm text-neutral-600">{t('blockchain:networkCard.chainId')}</span>
                 <code className="text-sm font-mono text-neutral-800 bg-neutral-100 px-2 py-1 rounded">
                   {network.chain_id}
                 </code>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">状态</span>
+                <span className="text-sm text-neutral-600">{t('blockchain:networkCard.status')}</span>
                 <span className={`px-3 py-1 text-xs font-semibold rounded-full ${getStatusColor(network.status)}`}>
                   {getStatusText(network.status)}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">区块高度</span>
+                <span className="text-sm text-neutral-600">{t('blockchain:networkCard.blockHeight')}</span>
                 <span className="text-sm font-medium text-neutral-800">
                   {network.block_height?.toLocaleString() || '-'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-neutral-600">延迟</span>
+                <span className="text-sm text-neutral-600">{t('blockchain:networkCard.latency')}</span>
                 <span className="text-sm font-medium text-neutral-800">
                   {network.latency_ms || 0}ms
                 </span>
@@ -160,7 +161,7 @@ export function BlockchainPage() {
 
               <div className="pt-3 border-t border-neutral-200">
                 <span className="text-xs text-neutral-500">
-                  最后检查: {network.last_checked 
+                  {t('blockchain:networkCard.lastChecked')}: {network.last_checked 
                     ? new Date(network.last_checked).toLocaleString('zh-CN')
                     : '-'
                   }
@@ -170,7 +171,7 @@ export function BlockchainPage() {
               {network.metadata && (
                 <div className="pt-2">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-neutral-600">原生代币</span>
+                    <span className="text-neutral-600">{t('blockchain:networkCard.nativeToken')}</span>
                     <span className="font-medium text-neutral-800">
                       {network.metadata.native_token}
                     </span>
@@ -184,16 +185,16 @@ export function BlockchainPage() {
 
       {/* XCM Configuration */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">XCM跨链配置</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('blockchain:xcm.title')}</h2>
         <div className="space-y-4">
           <div className="p-4 bg-primary-50 border border-primary-200 rounded-lg">
-            <h3 className="text-sm font-semibold text-primary-700 mb-2">Polkadot XCM</h3>
+            <h3 className="text-sm font-semibold text-primary-700 mb-2">{t('blockchain:xcm.polkadotTitle')}</h3>
             <p className="text-sm text-neutral-700 mb-4">
-              跨链消息传递（XCM）允许在波卡生态系统中的不同平行链之间进行资产转移和通信。
+              {t('blockchain:xcm.description')}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-neutral-700 mb-2">资产转移模型</label>
+                <label className="block text-xs font-medium text-neutral-700 mb-2">{t('blockchain:xcm.assetTransferModel')}</label>
                 <select className="w-full px-3 py-2 border border-neutral-300 rounded-md text-sm">
                   <option>ReserveAssetDeposited</option>
                   <option>WithdrawAsset</option>
@@ -201,7 +202,7 @@ export function BlockchainPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-neutral-700 mb-2">权重管理</label>
+                <label className="block text-xs font-medium text-neutral-700 mb-2">{t('blockchain:xcm.weightManagement')}</label>
                 <input
                   type="number"
                   defaultValue={1000000000}
@@ -215,7 +216,7 @@ export function BlockchainPage() {
 
       {/* Wallet Integration */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">钱包集成状态</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('blockchain:wallet.title')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             { name: 'Polkadot.js', status: 'active', version: 'v0.44.1' },
@@ -227,9 +228,9 @@ export function BlockchainPage() {
                 <h3 className="text-sm font-semibold text-neutral-800">{wallet.name}</h3>
                 <CheckCircle className="w-5 h-5 text-success-500" />
               </div>
-              <p className="text-xs text-neutral-600">版本: {wallet.version}</p>
+              <p className="text-xs text-neutral-600">{t('blockchain:wallet.version')}: {wallet.version}</p>
               <span className="mt-2 inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-success-50 text-success-500">
-                已集成
+                {t('blockchain:wallet.integrated')}
               </span>
             </div>
           ))}

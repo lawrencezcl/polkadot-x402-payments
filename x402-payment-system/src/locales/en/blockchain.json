@@ -1,6 +1,44 @@
 {
   "title": "Blockchain Integration",
-  "subtitle": "Manage blockchain networks and cross-chain transactions",
+  "subtitle": "Polkadot and multi-chain network configuration and monitoring",
+
+  "overview": {
+    "supportedNetworks": "Supported Networks",
+    "configuredBlockchains": "Configured blockchains",
+    "activeNetworks": "Active Networks",
+    "normalOperation": "Normal operation",
+    "avgLatency": "Avg Latency",
+    "networkResponseTime": "Network response time"
+  },
+
+  "networkCard": {
+    "chainId": "Chain ID",
+    "status": "Status",
+    "blockHeight": "Block Height",
+    "latency": "Latency",
+    "lastChecked": "Last checked",
+    "nativeToken": "Native token"
+  },
+
+  "status": {
+    "active": "Normal",
+    "maintenance": "Maintenance",
+    "inactive": "Unavailable"
+  },
+
+  "xcm": {
+    "title": "XCM Cross-chain Configuration",
+    "polkadotTitle": "Polkadot XCM",
+    "description": "Cross-Consensus Message Format (XCM) enables asset transfers and communication between different parachains in the Polkadot ecosystem.",
+    "assetTransferModel": "Asset Transfer Model",
+    "weightManagement": "Weight Management"
+  },
+
+  "wallet": {
+    "title": "Wallet Integration Status",
+    "version": "Version",
+    "integrated": "Integrated"
+  },
 
   "networks": {
     "title": "Supported Networks",

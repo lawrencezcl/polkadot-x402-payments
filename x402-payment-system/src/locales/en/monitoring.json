@@ -1,6 +1,34 @@
 {
   "title": "Real-time Monitoring",
-  "subtitle": "Monitor payment status and system health",
+  "subtitle": "Real-time system monitoring and performance metrics",
+
+  "realtime": "Real-time",
+  "tps": "TPS",
+  "tpsUnit": "Transactions/sec",
+  "successRate": "Success Rate",
+  "recentHour": "Last 1 hour",
+  "avgLatency": "Avg Latency",
+  "queueLength": "Queue Length",
+  "pendingTransactions": "Pending transactions",
+  "tpsTrend": "TPS Trend",
+  "successRateTrend": "Success Rate Trend",
+
+  "activeAlerts": {
+    "title": "Active Alerts",
+    "acknowledge": "Acknowledge",
+    "noAlerts": "No active alerts"
+  },
+
+  "alertHistory": {
+    "title": "Alert History",
+    "time": "Time",
+    "type": "Type",
+    "severity": "Severity",
+    "message": "Message",
+    "status": "Status",
+    "acknowledged": "Acknowledged",
+    "pending": "Pending"
+  },
 
   "overview": {
     "title": "System Overview",

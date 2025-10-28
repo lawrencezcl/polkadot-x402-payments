@@ -50,13 +50,12 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    lng: 'zh', // 强制默认语言为中文
     fallbackLng: 'zh',
     defaultNS: 'common',
     ns: ['common', 'dashboard', 'transactions', 'payments', 'developer', 'permissions', 'monitoring', 'blockchain'],
     
     detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
+      order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
     },

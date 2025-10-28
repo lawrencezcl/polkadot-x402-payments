@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Copy, Plus, Trash2, Key } from 'lucide-react'
 
 export function DeveloperPage() {
+  const { t } = useTranslation(['developer', 'common'])
   const { user } = useAuth()
   const [apiKeys, setApiKeys] = useState<any[]>([])
   const [webhooks, setWebhooks] = useState<any[]>([])
@@ -85,20 +86,20 @@ export function DeveloperPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-neutral-800">开发者工具</h1>
-        <p className="text-neutral-600 mt-2">API密钥、SDK集成和测试工具</p>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('developer:title')}</h1>
+        <p className="text-neutral-600 mt-2">{t('developer:subtitle')}</p>
       </div>
 
       {/* API Keys */}
       <div className="bg-white p-6 rounded-lg shadow-card">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-semibold text-neutral-800">API密钥管理</h2>
+          <h2 className="text-xl font-semibold text-neutral-800">{t('developer:apiKeys.title')}</h2>
           <button
             onClick={() => setShowNewKeyForm(!showNewKeyForm)}
             className="flex items-center space-x-2 px-4 py-2 bg-primary-500 text-white font-semibold rounded-md hover:bg-primary-700 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>创建密钥</span>
+            <span>{t('developer:apiKeys.create')}</span>
           </button>
         </div>
 
@@ -109,20 +110,20 @@ export function DeveloperPage() {
                 type="text"
                 value={newKeyName}
                 onChange={(e) => setNewKeyName(e.target.value)}
-                placeholder="密钥名称"
+                placeholder={t('developer:apiKeys.keyNamePlaceholder')}
                 className="flex-1 px-4 py-2 border border-neutral-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               <button
                 onClick={createApiKey}
                 className="px-4 py-2 bg-primary-500 text-white font-semibold rounded-md hover:bg-primary-700"
               >
-                创建
+                {t('developer:apiKeys.createButton')}
               </button>
               <button
                 onClick={() => setShowNewKeyForm(false)}
                 className="px-4 py-2 border border-neutral-300 text-neutral-700 rounded-md hover:bg-neutral-100"
               >
-                取消
+                {t('developer:apiKeys.cancel')}
               </button>
             </div>
           </div>
@@ -145,7 +146,7 @@ export function DeveloperPage() {
                   </button>
                 </div>
                 <p className="text-xs text-neutral-500 mt-2">
-                  创建于 {new Date(key.created_at).toLocaleDateString('zh-CN')}
+                  {t('developer:apiKeys.created')} {new Date(key.created_at).toLocaleDateString()}
                 </p>
               </div>
               <button
@@ -153,13 +154,13 @@ export function DeveloperPage() {
                 className="flex items-center space-x-2 px-3 py-2 text-error-500 hover:bg-error-50 rounded-md transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
-                <span>撤销</span>
+                <span>{t('developer:apiKeys.revoke')}</span>
               </button>
             </div>
           ))}
           {apiKeys.filter(k => !k.revoked).length === 0 && (
             <div className="text-center py-8 text-neutral-500">
-              暂无API密钥，点击上方按钮创建
+              {t('developer:apiKeys.noKeys')}
             </div>
           )}
         </div>
@@ -167,11 +168,11 @@ export function DeveloperPage() {
 
       {/* SDK Quick Start */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">SDK快速开始</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('developer:sdkQuickStart.title')}</h2>
         <div className="space-y-6">
           {/* Python */}
           <div>
-            <h3 className="text-sm font-semibold text-neutral-700 mb-3">Python</h3>
+            <h3 className="text-sm font-semibold text-neutral-700 mb-3">{t('developer:sdkQuickStart.python')}</h3>
             <pre className="bg-neutral-900 text-neutral-100 p-4 rounded-md overflow-x-auto">
               <code>{`pip install x402-sdk
 
@@ -188,7 +189,7 @@ payment = client.create_payment(
 
           {/* Node.js */}
           <div>
-            <h3 className="text-sm font-semibold text-neutral-700 mb-3">Node.js</h3>
+            <h3 className="text-sm font-semibold text-neutral-700 mb-3">{t('developer:sdkQuickStart.nodejs')}</h3>
             <pre className="bg-neutral-900 text-neutral-100 p-4 rounded-md overflow-x-auto">
               <code>{`npm install @x402/sdk
 
@@ -207,14 +208,14 @@ const payment = await client.createPayment({
 
       {/* API Documentation */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">API端点文档</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('developer:apiEndpoints.title')}</h2>
         <div className="space-y-4">
           <div className="border-l-4 border-primary-500 pl-4">
             <div className="flex items-center space-x-2 mb-2">
               <span className="px-2 py-1 bg-success-100 text-success-700 text-xs font-semibold rounded">POST</span>
               <code className="text-sm font-mono">/api/v1/payments</code>
             </div>
-            <p className="text-sm text-neutral-600">创建新的支付交易</p>
+            <p className="text-sm text-neutral-600">{t('developer:apiEndpoints.createPayment')}</p>
           </div>
 
           <div className="border-l-4 border-info-500 pl-4">
@@ -222,7 +223,7 @@ const payment = await client.createPayment({
               <span className="px-2 py-1 bg-info-100 text-info-700 text-xs font-semibold rounded">GET</span>
               <code className="text-sm font-mono">/api/v1/payments/:id</code>
             </div>
-            <p className="text-sm text-neutral-600">查询支付交易状态</p>
+            <p className="text-sm text-neutral-600">{t('developer:apiEndpoints.queryPayment')}</p>
           </div>
 
           <div className="border-l-4 border-warning-500 pl-4">
@@ -230,14 +231,14 @@ const payment = await client.createPayment({
               <span className="px-2 py-1 bg-warning-100 text-warning-700 text-xs font-semibold rounded">PUT</span>
               <code className="text-sm font-mono">/api/v1/payments/:id</code>
             </div>
-            <p className="text-sm text-neutral-600">更新支付交易信息</p>
+            <p className="text-sm text-neutral-600">{t('developer:apiEndpoints.updatePayment')}</p>
           </div>
         </div>
       </div>
 
       {/* Webhook Configuration */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">Webhook配置</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('developer:webhooks.title')}</h2>
         <div className="space-y-4">
           {webhooks.filter(w => w.is_active).map((webhook) => (
             <div key={webhook.id} className="p-4 border border-neutral-200 rounded-lg">
@@ -253,14 +254,14 @@ const payment = await client.createPayment({
                   </div>
                 </div>
                 <span className="px-3 py-1 bg-success-50 text-success-500 text-xs font-semibold rounded-full">
-                  活跃
+                  {t('developer:webhooks.active')}
                 </span>
               </div>
             </div>
           ))}
           {webhooks.filter(w => w.is_active).length === 0 && (
             <div className="text-center py-8 text-neutral-500">
-              暂无Webhook配置
+              {t('developer:webhooks.noWebhooks')}
             </div>
           )}
         </div>

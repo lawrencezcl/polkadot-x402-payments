@@ -1,6 +1,6 @@
 {
   "title": "支付配置",
-  "subtitle": "配置X402支付参数",
+  "subtitle": "配置X402协议支付参数和网络设置",
 
   "createPayment": {
     "title": "创建X402支付",
@@ -41,8 +41,37 @@
     "explorerUrl": "浏览器URL",
     "gasLimit": "Gas限制",
     "gasPrice": "Gas价格",
-    "confirmations": "确认数"
+    "confirmations": "确认数",
+    "usdcAddress": "USDC合约地址"
   },
+
+  "authorizationSettings": {
+    "title": "授权方案设置",
+    "authMode": "授权模式",
+    "transferWithAuth": "TransferWithAuthorization（推荐）",
+    "permit": "Permit"
+  },
+
+  "paymentParameters": {
+    "title": "支付参数",
+    "timeout": "支付超时（秒）",
+    "gasLimit": "Gas限制"
+  },
+
+  "facilitatorConfig": {
+    "title": "促进器配置",
+    "endpoint": "促进器端点URL",
+    "apiKey": "促进器API密钥"
+  },
+
+  "actions": {
+    "save": "保存配置",
+    "saving": "保存中...",
+    "saveSuccess": "配置保存成功",
+    "saveFailed": "保存失败"
+  },
+
+  "loading": "加载中...",
 
   "apiKeys": {
     "title": "API密钥管理",

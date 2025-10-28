@@ -1,21 +1,44 @@
 {
   "title": "Developer Tools",
-  "subtitle": "API documentation and development resources",
+  "subtitle": "API keys, SDK integration and testing tools",
 
   "apiKeys": {
     "title": "API Key Management",
     "description": "Create and manage API keys for accessing X402 payment services",
-    "create": "Create New Key",
+    "create": "Create Key",
     "keyName": "Key Name",
     "keyValue": "API Key",
     "permissions": "Permissions",
-    "created": "Created",
+    "created": "Created at",
     "lastUsed": "Last Used",
     "expiresAt": "Expires",
     "status": "Status",
     "actions": "Actions",
     "revoke": "Revoke",
-    "regenerate": "Regenerate"
+    "regenerate": "Regenerate",
+    "createButton": "Create",
+    "cancel": "Cancel",
+    "noKeys": "No API keys, click above button to create",
+    "keyNamePlaceholder": "Key Name"
+  },
+
+  "sdkQuickStart": {
+    "title": "SDK Quick Start",
+    "python": "Python",
+    "nodejs": "Node.js"
+  },
+
+  "apiEndpoints": {
+    "title": "API Endpoint Documentation",
+    "createPayment": "Create new payment transaction",
+    "queryPayment": "Query payment transaction status",
+    "updatePayment": "Update payment transaction info"
+  },
+
+  "webhooks": {
+    "title": "Webhook Configuration",
+    "active": "Active",
+    "noWebhooks": "No webhook configuration"
   },
 
   "documentation": {

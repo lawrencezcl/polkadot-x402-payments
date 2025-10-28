@@ -1,6 +1,34 @@
 {
-  "title": "实时监控",
-  "subtitle": "监控支付状态和系统健康",
+  "title": "监控告警",
+  "subtitle": "实时系统监控与性能指标",
+
+  "realtime": "实时",
+  "tps": "TPS",
+  "tpsUnit": "交易/秒",
+  "successRate": "成功率",
+  "recentHour": "最近1小时",
+  "avgLatency": "平均延迟",
+  "queueLength": "队列长度",
+  "pendingTransactions": "待处理交易",
+  "tpsTrend": "TPS趋势",
+  "successRateTrend": "成功率趋势",
+
+  "activeAlerts": {
+    "title": "活动告警",
+    "acknowledge": "确认",
+    "noAlerts": "暂无活动告警"
+  },
+
+  "alertHistory": {
+    "title": "告警历史",
+    "time": "时间",
+    "type": "类型",
+    "severity": "严重程度",
+    "message": "消息",
+    "status": "状态",
+    "acknowledged": "已确认",
+    "pending": "待处理"
+  },
 
   "overview": {
     "title": "系统概览",

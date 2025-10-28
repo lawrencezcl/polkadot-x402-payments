@@ -6,11 +6,46 @@
     "title": "角色",
     "admin": "管理员",
     "developer": "开发者",
-    "operator": "操作员",
-    "viewer": "查看者",
+    "operator": "运营",
+    "auditor": "审计员",
+    "adminDesc": "完全访问权限",
+    "developerDesc": "API和开发工具访问",
+    "operatorDesc": "交易和监控访问",
+    "auditorDesc": "只读访问权限",
     "create": "创建角色",
     "edit": "编辑角色",
     "delete": "删除角色"
+  },
+
+  "permissionMatrix": {
+    "title": "权限矩阵",
+    "resource": "资源",
+    "admin": "管理员",
+    "developer": "开发者",
+    "operator": "运营",
+    "auditor": "审计员",
+    "dashboard": "仪表板",
+    "transactions": "交易记录",
+    "paymentSettings": "支付配置",
+    "developerTools": "开发者工具",
+    "permissions": "权限管理",
+    "monitoring": "监控告警",
+    "blockchain": "区块链集成",
+    "all": "全部",
+    "view": "查看",
+    "edit": "编辑",
+    "none": "无"
+  },
+
+  "userList": {
+    "title": "用户分配",
+    "email": "用户",
+    "role": "角色",
+    "lastLogin": "创建时间",
+    "actions": "操作",
+    "noUsers": "暂无用户",
+    "organization": "组织",
+    "notSet": "未设置"
   },
 
   "users": {
@@ -55,6 +90,9 @@
     "resource": "资源",
     "timestamp": "时间戳",
     "ipAddress": "IP地址",
-    "result": "结果"
+    "result": "结果",
+    "details": "详情",
+    "noLogs": "暂无审计日志",
+    "resourceType": "资源类型"
   }
 }

@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { Save } from 'lucide-react'
 
 export function PaymentSettingsPage() {
+  const { t } = useTranslation(['payments', 'common'])
   const { user } = useAuth()
   const [settings, setSettings] = useState({
     chain_id: 'ethereum-1',
@@ -72,32 +73,32 @@ export function PaymentSettingsPage() {
           .insert([{ ...settings, user_id: user.id }])
       }
 
-      setMessage('配置保存成功')
+      setMessage(t('payments:actions.saveSuccess'))
     } catch (error: any) {
-      setMessage('保存失败: ' + error.message)
+      setMessage(t('payments:actions.saveFailed') + ': ' + error.message)
     } finally {
       setSaving(false)
     }
   }
 
   if (loading) {
-    return <div className="text-center py-8">加载中...</div>
+    return <div className="text-center py-8">{t('payments:loading')}</div>
   }
 
   return (
     <div className="max-w-4xl space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-neutral-800">支付配置</h1>
-        <p className="text-neutral-600 mt-2">配置X402协议支付参数和网络设置</p>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('payments:title')}</h1>
+        <p className="text-neutral-600 mt-2">{t('payments:subtitle')}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Network Configuration */}
         <div className="bg-white p-6 rounded-lg shadow-card">
-          <h2 className="text-xl font-semibold text-neutral-800 mb-6">网络配置</h2>
+          <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('payments:networkSettings.title')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">链ID</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:networkSettings.chainId')}</label>
               <input
                 type="text"
                 value={settings.chain_id}
@@ -106,7 +107,7 @@ export function PaymentSettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">USDC合约地址</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:networkSettings.usdcAddress')}</label>
               <input
                 type="text"
                 value={settings.usdc_address}
@@ -116,7 +117,7 @@ export function PaymentSettingsPage() {
               />
             </div>
             <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-neutral-700 mb-2">RPC端点</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:networkSettings.rpcEndpoint')}</label>
               <input
                 type="text"
                 value={settings.rpc_endpoint}
@@ -130,10 +131,10 @@ export function PaymentSettingsPage() {
 
         {/* Authorization Configuration */}
         <div className="bg-white p-6 rounded-lg shadow-card">
-          <h2 className="text-xl font-semibold text-neutral-800 mb-6">授权方案设置</h2>
+          <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('payments:authorizationSettings.title')}</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">授权模式</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:authorizationSettings.authMode')}</label>
               <div className="space-y-2">
                 <label className="flex items-center space-x-3">
                   <input
@@ -143,7 +144,7 @@ export function PaymentSettingsPage() {
                     onChange={(e) => setSettings({ ...settings, authorization_mode: e.target.value })}
                     className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                   />
-                  <span className="text-sm text-neutral-700">TransferWithAuthorization（推荐）</span>
+                  <span className="text-sm text-neutral-700">{t('payments:authorizationSettings.transferWithAuth')}</span>
                 </label>
                 <label className="flex items-center space-x-3">
                   <input
@@ -153,7 +154,7 @@ export function PaymentSettingsPage() {
                     onChange={(e) => setSettings({ ...settings, authorization_mode: e.target.value })}
                     className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                   />
-                  <span className="text-sm text-neutral-700">Permit</span>
+                  <span className="text-sm text-neutral-700">{t('payments:authorizationSettings.permit')}</span>
                 </label>
               </div>
             </div>
@@ -162,10 +163,10 @@ export function PaymentSettingsPage() {
 
         {/* Payment Parameters */}
         <div className="bg-white p-6 rounded-lg shadow-card">
-          <h2 className="text-xl font-semibold text-neutral-800 mb-6">支付参数</h2>
+          <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('payments:paymentParameters.title')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">支付超时（秒）</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:paymentParameters.timeout')}</label>
               <input
                 type="number"
                 value={settings.payment_timeout}
@@ -174,7 +175,7 @@ export function PaymentSettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">Gas限制</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:paymentParameters.gasLimit')}</label>
               <input
                 type="number"
                 value={settings.gas_limit}
@@ -187,10 +188,10 @@ export function PaymentSettingsPage() {
 
         {/* Facilitator Configuration */}
         <div className="bg-white p-6 rounded-lg shadow-card">
-          <h2 className="text-xl font-semibold text-neutral-800 mb-6">促进器配置</h2>
+          <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('payments:facilitatorConfig.title')}</h2>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">促进器端点URL</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:facilitatorConfig.endpoint')}</label>
               <input
                 type="text"
                 value={settings.facilitator_endpoint}
@@ -200,7 +201,7 @@ export function PaymentSettingsPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">促进器API密钥</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">{t('payments:facilitatorConfig.apiKey')}</label>
               <input
                 type="password"
                 value={settings.facilitator_api_key}
@@ -213,7 +214,11 @@ export function PaymentSettingsPage() {
         </div>
 
         {message && (
-          <div className={`p-4 rounded-md ${message.includes('成功') ? 'bg-success-50 text-success-500' : 'bg-error-50 text-error-500'}`}>
+          <div className={`p-4 rounded-md ${
+            message.includes(t('payments:actions.saveSuccess').substring(0, 3)) 
+              ? 'bg-success-50 text-success-500' 
+              : 'bg-error-50 text-error-500'
+          }`}>
             {message}
           </div>
         )}
@@ -224,7 +229,7 @@ export function PaymentSettingsPage() {
           className="flex items-center space-x-2 px-6 py-3 bg-primary-500 text-white font-semibold rounded-md hover:bg-primary-700 transition-colors disabled:bg-neutral-400"
         >
           <Save className="w-5 h-5" />
-          <span>{saving ? '保存中...' : '保存配置'}</span>
+          <span>{saving ? t('payments:actions.saving') : t('payments:actions.save')}</span>
         </button>
       </form>
     </div>

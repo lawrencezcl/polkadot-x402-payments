@@ -1,6 +1,44 @@
 {
   "title": "区块链集成",
-  "subtitle": "管理区块链网络和跨链交易",
+  "subtitle": "波卡和多链网络配置与监控",
+
+  "overview": {
+    "supportedNetworks": "支持网络",
+    "configuredBlockchains": "已配置区块链",
+    "activeNetworks": "活跃网络",
+    "normalOperation": "正常运行中",
+    "avgLatency": "平均延迟",
+    "networkResponseTime": "网络响应时间"
+  },
+
+  "networkCard": {
+    "chainId": "链ID",
+    "status": "状态",
+    "blockHeight": "区块高度",
+    "latency": "延迟",
+    "lastChecked": "最后检查",
+    "nativeToken": "原生代币"
+  },
+
+  "status": {
+    "active": "正常",
+    "maintenance": "维护中",
+    "inactive": "不可用"
+  },
+
+  "xcm": {
+    "title": "XCM跨链配置",
+    "polkadotTitle": "Polkadot XCM",
+    "description": "跨链消息传递（XCM）允许在波卡生态系统中的不同平行链之间进行资产转移和通信。",
+    "assetTransferModel": "资产转移模型",
+    "weightManagement": "权重管理"
+  },
+
+  "wallet": {
+    "title": "钱包集成状态",
+    "version": "版本",
+    "integrated": "已集成"
+  },
 
   "networks": {
     "title": "支持的网络",

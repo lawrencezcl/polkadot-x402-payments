@@ -1,6 +1,6 @@
 {
   "title": "Payment Settings",
-  "subtitle": "Configure X402 payment parameters",
+  "subtitle": "Configure X402 protocol payment parameters and network settings",
 
   "createPayment": {
     "title": "Create X402 Payment",
@@ -41,8 +41,37 @@
     "explorerUrl": "Explorer URL",
     "gasLimit": "Gas Limit",
     "gasPrice": "Gas Price",
-    "confirmations": "Confirmation Count"
+    "confirmations": "Confirmation Count",
+    "usdcAddress": "USDC Contract Address"
   },
+
+  "authorizationSettings": {
+    "title": "Authorization Scheme Settings",
+    "authMode": "Authorization Mode",
+    "transferWithAuth": "TransferWithAuthorization (Recommended)",
+    "permit": "Permit"
+  },
+
+  "paymentParameters": {
+    "title": "Payment Parameters",
+    "timeout": "Payment Timeout (seconds)",
+    "gasLimit": "Gas Limit"
+  },
+
+  "facilitatorConfig": {
+    "title": "Facilitator Configuration",
+    "endpoint": "Facilitator Endpoint URL",
+    "apiKey": "Facilitator API Key"
+  },
+
+  "actions": {
+    "save": "Save Configuration",
+    "saving": "Saving...",
+    "saveSuccess": "Configuration saved successfully",
+    "saveFailed": "Save failed"
+  },
+
+  "loading": "Loading...",
 
   "apiKeys": {
     "title": "API Key Management",

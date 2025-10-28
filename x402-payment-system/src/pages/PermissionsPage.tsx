@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase'
 import { Users, Shield, Eye, Edit, Trash } from 'lucide-react'
 
 export function PermissionsPage() {
+  const { t } = useTranslation(['permissions', 'common'])
   const [profiles, setProfiles] = useState<any[]>([])
   const [auditLogs, setAuditLogs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -36,10 +37,10 @@ export function PermissionsPage() {
   }
 
   const roles = [
-    { name: '管理员', value: 'admin', color: 'bg-error-50 text-error-500', description: '完全访问权限' },
-    { name: '开发者', value: 'developer', color: 'bg-primary-50 text-primary-500', description: 'API和开发工具访问' },
-    { name: '运营', value: 'operator', color: 'bg-warning-50 text-warning-500', description: '交易和监控访问' },
-    { name: '审计员', value: 'auditor', color: 'bg-info-50 text-info-500', description: '只读访问权限' },
+    { name: t('permissions:roles.admin'), value: 'admin', color: 'bg-error-50 text-error-500', description: t('permissions:roles.adminDesc') },
+    { name: t('permissions:roles.developer'), value: 'developer', color: 'bg-primary-50 text-primary-500', description: t('permissions:roles.developerDesc') },
+    { name: t('permissions:roles.operator'), value: 'operator', color: 'bg-warning-50 text-warning-500', description: t('permissions:roles.operatorDesc') },
+    { name: t('permissions:roles.auditor'), value: 'auditor', color: 'bg-info-50 text-info-500', description: t('permissions:roles.auditorDesc') },
   ]
 
   const getRoleBadge = (role: string) => {
@@ -55,8 +56,8 @@ export function PermissionsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-neutral-800">权限管理</h1>
-        <p className="text-neutral-600 mt-2">管理用户角色和访问权限</p>
+        <h1 className="text-3xl font-bold text-neutral-800">{t('permissions:title')}</h1>
+        <p className="text-neutral-600 mt-2">{t('permissions:subtitle')}</p>
       </div>
 
       {/* Roles Overview */}
@@ -79,27 +80,27 @@ export function PermissionsPage() {
 
       {/* Permission Matrix */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">权限矩阵</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('permissions:permissionMatrix.title')}</h2>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-neutral-100">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">资源</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">管理员</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">开发者</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">运营</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">审计员</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('permissions:permissionMatrix.resource')}</th>
+                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">{t('permissions:permissionMatrix.admin')}</th>
+                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">{t('permissions:permissionMatrix.developer')}</th>
+                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">{t('permissions:permissionMatrix.operator')}</th>
+                <th className="px-6 py-3 text-center text-xs font-medium text-neutral-600 uppercase">{t('permissions:permissionMatrix.auditor')}</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-neutral-200">
               {[
-                { resource: '仪表板', admin: '全部', developer: '查看', operator: '查看', auditor: '查看' },
-                { resource: '交易记录', admin: '全部', developer: '查看', operator: '全部', auditor: '查看' },
-                { resource: '支付配置', admin: '全部', developer: '编辑', operator: '查看', auditor: '查看' },
-                { resource: '开发者工具', admin: '全部', developer: '全部', operator: '无', auditor: '无' },
-                { resource: '权限管理', admin: '全部', developer: '无', operator: '无', auditor: '查看' },
-                { resource: '监控告警', admin: '全部', developer: '查看', operator: '全部', auditor: '查看' },
-                { resource: '区块链集成', admin: '全部', developer: '编辑', operator: '查看', auditor: '查看' },
+                { resource: t('permissions:permissionMatrix.dashboard'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.view'), operator: t('permissions:permissionMatrix.view'), auditor: t('permissions:permissionMatrix.view') },
+                { resource: t('permissions:permissionMatrix.transactions'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.view'), operator: t('permissions:permissionMatrix.all'), auditor: t('permissions:permissionMatrix.view') },
+                { resource: t('permissions:permissionMatrix.paymentSettings'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.edit'), operator: t('permissions:permissionMatrix.view'), auditor: t('permissions:permissionMatrix.view') },
+                { resource: t('permissions:permissionMatrix.developerTools'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.all'), operator: t('permissions:permissionMatrix.none'), auditor: t('permissions:permissionMatrix.none') },
+                { resource: t('permissions:permissionMatrix.permissions'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.none'), operator: t('permissions:permissionMatrix.none'), auditor: t('permissions:permissionMatrix.view') },
+                { resource: t('permissions:permissionMatrix.monitoring'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.view'), operator: t('permissions:permissionMatrix.all'), auditor: t('permissions:permissionMatrix.view') },
+                { resource: t('permissions:permissionMatrix.blockchain'), admin: t('permissions:permissionMatrix.all'), developer: t('permissions:permissionMatrix.edit'), operator: t('permissions:permissionMatrix.view'), auditor: t('permissions:permissionMatrix.view') },
               ].map((row) => (
                 <tr key={row.resource} className="hover:bg-neutral-50">
                   <td className="px-6 py-4 text-sm font-medium text-neutral-800">{row.resource}</td>
@@ -116,16 +117,16 @@ export function PermissionsPage() {
 
       {/* User Assignment */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">用户分配</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('permissions:userList.title')}</h2>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-neutral-100">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">用户</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">组织</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">角色</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">创建时间</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-neutral-600 uppercase">操作</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('permissions:userList.email')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('permissions:userList.organization')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('permissions:userList.role')}</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-600 uppercase">{t('permissions:userList.lastLogin')}</th>
+                <th className="px-6 py-3 text-right text-xs font-medium text-neutral-600 uppercase">{t('permissions:userList.actions')}</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-neutral-200">
@@ -135,7 +136,7 @@ export function PermissionsPage() {
                     <div className="flex items-center space-x-3">
                       <Users className="w-5 h-5 text-neutral-400" />
                       <span className="text-sm font-medium text-neutral-800">
-                        {profile.full_name || '未设置'}
+                        {profile.full_name || t('permissions:userList.notSet')}
                       </span>
                     </div>
                   </td>
@@ -164,7 +165,7 @@ export function PermissionsPage() {
 
       {/* Audit Logs */}
       <div className="bg-white p-6 rounded-lg shadow-card">
-        <h2 className="text-xl font-semibold text-neutral-800 mb-6">审计日志</h2>
+        <h2 className="text-xl font-semibold text-neutral-800 mb-6">{t('permissions:auditLog.title')}</h2>
         <div className="space-y-4">
           {auditLogs.map((log) => (
             <div key={log.id} className="flex items-start space-x-4 p-4 border border-neutral-200 rounded-lg">
@@ -177,14 +178,14 @@ export function PermissionsPage() {
                   </span>
                 </div>
                 <p className="text-sm text-neutral-600">
-                  资源类型: {log.resource_type || '-'} | IP: {log.ip_address || '-'}
+                  {t('permissions:auditLog.resourceType')}: {log.resource_type || '-'} | IP: {log.ip_address || '-'}
                 </p>
               </div>
             </div>
           ))}
           {auditLogs.length === 0 && (
             <div className="text-center py-8 text-neutral-500">
-              暂无审计日志
+              {t('permissions:auditLog.noLogs')}
             </div>
           )}
         </div>

@@ -1,21 +1,44 @@
 {
   "title": "开发者工具",
-  "subtitle": "API文档和开发资源",
+  "subtitle": "API密钥、SDK集成和测试工具",
 
   "apiKeys": {
     "title": "API密钥管理",
     "description": "创建和管理用于访问X402支付服务的API密钥",
-    "create": "创建新密钥",
+    "create": "创建密钥",
     "keyName": "密钥名称",
     "keyValue": "API密钥",
     "permissions": "权限",
-    "created": "创建时间",
+    "created": "创建于",
     "lastUsed": "最后使用",
     "expiresAt": "过期时间",
     "status": "状态",
     "actions": "操作",
     "revoke": "撤销",
-    "regenerate": "重新生成"
+    "regenerate": "重新生成",
+    "createButton": "创建",
+    "cancel": "取消",
+    "noKeys": "暂无API密钥，点击上方按钮创建",
+    "keyNamePlaceholder": "密钥名称"
+  },
+
+  "sdkQuickStart": {
+    "title": "SDK快速开始",
+    "python": "Python",
+    "nodejs": "Node.js"
+  },
+
+  "apiEndpoints": {
+    "title": "API端点文档",
+    "createPayment": "创建新的支付交易",
+    "queryPayment": "查询支付交易状态",
+    "updatePayment": "更新支付交易信息"
+  },
+
+  "webhooks": {
+    "title": "Webhook配置",
+    "active": "活跃",
+    "noWebhooks": "暂无Webhook配置"
   },
 
   "documentation": {
