@@ -3,52 +3,38 @@
     "Coordinator": {
       "1": {
         "id": "1",
-        "content": "生产环境基础设施准备",
-        "details": "1. 服务器环境检查和配置\n2. 域名DNS配置和SSL证书获取\n3. 防火墙和安全组配置\n4. 基础软件依赖安装",
-        "status": "completed",
+        "content": "Set up Supabase backend infrastructure for X402 payments",
+        "details": "1. Configure Supabase database schema for payment records, user accounts, and transaction logs. 2. Set up authentication system for machine-to-machine payments. 3. Create storage buckets for payment proofs and receipts. 4. Deploy edge functions for payment processing and validation.",
+        "status": "pending",
         "priority": "high"
       },
       "2": {
         "id": "2",
-        "content": "波卡主网智能合约部署",
-        "details": "1. 主网环境连接配置\n2. X402支付合约主网部署\n3. 跨链桥合约主网部署\n4. 资产管理合约主网部署\n5. 合约权限和治理配置",
-        "status": "completed",
+        "content": "Develop X402 payment protocol implementation",
+        "details": "1. Create HTTP 402 status code handling middleware. 2. Implement payment verification and validation logic. 3. Build payment gateway API for processing transactions. 4. Integrate with Polkadot/Substrate for blockchain operations.",
+        "status": "pending",
         "priority": "high"
       },
       "3": {
         "id": "3",
-        "content": "生产环境应用程序部署",
-        "details": "1. Supabase生产环境配置\n2. Docker容器化部署\n3. 前端应用构建和部署\n4. 后端API服务部署\n5. 数据库迁移和配置",
-        "status": "completed",
-        "priority": "high"
+        "content": "Build machine payment frontend interface",
+        "details": "1. Create React-based dashboard for payment monitoring. 2. Implement IoT device payment interface. 3. Build AI agent payment integration UI. 4. Add real-time payment status tracking.",
+        "status": "pending",
+        "priority": "medium"
       },
       "4": {
         "id": "4",
-        "content": "生产环境监控和安全配置",
-        "details": "1. Prometheus/Grafana监控部署\n2. 安全策略配置\n3. 访问控制和权限设置\n4. 审计日志和告警配置\n5. 备份策略实施",
-        "status": "completed",
+        "content": "Implement cross-chain payment bridging",
+        "details": "1. Set up XCM (Cross-Consensus Messaging) for Polkadot ecosystem. 2. Create bridge contracts for multi-chain payments. 3. Implement USDC stablecoin integration. 4. Add support for Ethereum and other EVM chains.",
+        "status": "pending",
         "priority": "medium"
       },
       "5": {
         "id": "5",
-        "content": "生产环境性能优化",
-        "details": "1. 数据库性能优化\n2. 缓存策略优化\n3. 前端性能优化\n4. API响应时间优化\n5. 负载均衡配置",
-        "status": "completed",
-        "priority": "medium"
-      },
-      "6": {
-        "id": "6",
-        "content": "生产环境端到端测试验证",
-        "details": "1. 功能完整性测试\n2. 支付流程端到端测试\n3. 跨链功能验证\n4. 性能压力测试\n5. 安全渗透测试",
-        "status": "completed",
+        "content": "Deploy and test the complete X402 payment system",
+        "details": "1. Deploy all components to production environment. 2. Run comprehensive testing including load testing. 3. Set up monitoring and alerting systems. 4. Create deployment documentation and user guides.",
+        "status": "pending",
         "priority": "high"
-      },
-      "7": {
-        "id": "7",
-        "content": "生产环境上线和文档更新",
-        "details": "1. 生产环境URL配置\n2. 运维文档更新\n3. API文档更新\n4. 用户手册更新\n5. 应急响应计划制定",
-        "status": "completed",
-        "priority": "medium"
       }
     }
   }
