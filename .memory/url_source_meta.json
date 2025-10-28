@@ -1,0 +1,188 @@
+{
+  "_source_id": 25,
+  "sources": {
+    "X402协议技术分析报告": {
+      "https://www.x402.org/": {
+        "id": 1,
+        "publisher": "x402.org",
+        "url": "https://www.x402.org/",
+        "title": "X402协议官方网站",
+        "info": "X402协议的核心概念、特性（零费用、即时结算、区块链无关）和基本技术实现方式"
+      },
+      "https://x402.gitbook.io/x402": {
+        "id": 2,
+        "publisher": "X402 GitBook",
+        "url": "https://x402.gitbook.io/x402",
+        "title": "X402协议技术文档",
+        "info": "完整的协议规范、5步支付流程、架构组件、集成指南和路线图"
+      },
+      "https://docs.base.org/base-app/agents/x402-agents": {
+        "id": 3,
+        "publisher": "Base.org",
+        "url": "https://docs.base.org/base-app/agents/x402-agents",
+        "title": "X402在Base链上的实现",
+        "info": "AI代理支付机制、实时链上验证、USDC支付和30秒超时设置"
+      },
+      "https://deepwiki.com/coinbase/x402/3.2-python-implementation": {
+        "id": 4,
+        "publisher": "DeepWiki",
+        "url": "https://deepwiki.com/coinbase/x402/3.2-python-implementation",
+        "title": "X402 Python实现",
+        "info": "FastAPI中间件集成、HTTP客户端适配器、支持的网络和代币地址"
+      },
+      "https://learnblockchain.cn/article/15590": {
+        "id": 5,
+        "publisher": "登链社区",
+        "url": "https://learnblockchain.cn/article/15590",
+        "title": "X402协议ERC-3009 TransferWithAuthorization",
+        "info": "无Gas费用转账机制、签名授权和第三方委托实现"
+      },
+      "https://iq.wiki/zh/wiki/x402": {
+        "id": 6,
+        "publisher": "IQ.wiki",
+        "url": "https://iq.wiki/zh/wiki/x402",
+        "title": "X402多链支持",
+        "info": "EVM和SVM网络支持、Solana集成（2025年8月30日）和稳定币支付"
+      },
+      "https://blog.cloudflare.com/zh-cn/x402/": {
+        "id": 7,
+        "publisher": "Cloudflare",
+        "url": "https://blog.cloudflare.com/zh-cn/x402/",
+        "title": "Cloudflare X402集成",
+        "info": "Agents SDK集成、延迟支付方案、HTTP消息签名验证和批量结算"
+      }
+    },
+    "波卡区块链集成技术方案研究": {
+      "https://use.ink/": {
+        "id": 8,
+        "publisher": "use.ink",
+        "url": "https://use.ink/",
+        "title": "ink! 智能合约开发框架",
+        "info": "基于Rust语言的智能合约开发框架，支持Polkadot、Kusama和Substrate生态系统，提供Solidity兼容性和PolkaVM RISC-V引擎支持"
+      },
+      "https://docs.moonbeam.network/learn/features/xchain-plans/": {
+        "id": 9,
+        "publisher": "Moonbeam",
+        "url": "https://docs.moonbeam.network/learn/features/xchain-plans/",
+        "title": "Polkadot XCM跨链通信协议",
+        "info": "详细介绍XCM跨链消息传递架构，包括VMP、HRMP、XCMP等传输协议和消息传递机制"
+      },
+      "https://polkadotecosystem.com/tools/dev/": {
+        "id": 10,
+        "publisher": "Polkadot Ecosystem",
+        "url": "https://polkadotecosystem.com/tools/dev/",
+        "title": "Polkadot开发者工具生态系统",
+        "info": "2025年最新的开发工具、框架和资源综合指南，涵盖PAPI、ReactiveDOT、POP CLI等开发工具"
+      },
+      "https://news.polkadotecosystem.com/guides/introduction-guide-to-polkadot-elastic-scaling-new-feature/": {
+        "id": 11,
+        "publisher": "Polkadot Ecosystem",
+        "url": "https://news.polkadotecosystem.com/guides/introduction-guide-to-polkadot-elastic-scaling-new-feature/",
+        "title": "Polkadot弹性扩展功能指南",
+        "info": "弹性扩展技术原理，多核并行处理机制，性能提升50%的详细技术实现"
+      },
+      "https://docs.reown.com/advanced/multichain/polkadot/wallet-integration-guide": {
+        "id": 12,
+        "publisher": "Reown",
+        "url": "https://docs.reown.com/advanced/multichain/polkadot/wallet-integration-guide",
+        "title": "Polkadot钱包集成指南",
+        "info": "WalletConnect 2.0完整实现方案，包括多链认证、会话管理和安全策略"
+      },
+      "https://www.gate.com/post/status/12761491": {
+        "id": 13,
+        "publisher": "Gate.com",
+        "url": "https://www.gate.com/post/status/12761491",
+        "title": "Polkadot弹性扩展技术发布",
+        "info": "弹性扩展功能发布细节，支持多达300个平行链，核心分配灵活性和二级市场计划"
+      },
+      "https://learnblockchain.cn/docs/substrate/docs/knowledgebase/integrate/polkadot-js/": {
+        "id": 14,
+        "publisher": "登链社区",
+        "url": "https://learnblockchain.cn/docs/substrate/docs/knowledgebase/integrate/polkadot-js/",
+        "title": "Polkadot-JS开发接口",
+        "info": "JavaScript/TypeScript开发接口、预构建UI应用和浏览器扩展，用于与Substrate区块链节点交互"
+      }
+    },
+    "开发者工具和SDK设计模式分析": {
+      "https://docs.stripe.com/sdks": {
+        "id": 15,
+        "publisher": "Stripe Inc.",
+        "url": "https://docs.stripe.com/sdks",
+        "title": "Stripe SDK官方文档",
+        "info": "Stripe SDK的架构设计、功能特性、开发体验设计原则和最佳实践，包括跨平台统一的分层设计、清晰的分类体系（服务器端/Web/移动端）、安全优先的设计理念"
+      },
+      "https://www.twilio.com/en-us/blog/developers/tutorials/building-blocks/understanding-apis-sdks-guide": {
+        "id": 16,
+        "publisher": "Twilio Inc.",
+        "url": "https://www.twilio.com/en-us/blog/developers/tutorials/building-blocks/understanding-apis-sdks-guide",
+        "title": "Twilio API和SDK设计理念指南",
+        "info": "Twilio对API和SDK设计理念的理解，包括API作为messenger的设计哲学、SDK作为预写代码资源集合的概念、多语言支持策略和开发者体验优先的设计原则"
+      },
+      "https://strapi.io/blog/tools-for-api-testing": {
+        "id": 17,
+        "publisher": "Strapi",
+        "url": "https://strapi.io/blog/tools-for-api-testing",
+        "title": "API测试和调试工具最佳实践",
+        "info": "详细的API测试工具分析，包括Postman、SoapUI、Katalon Studio、JMeter、REST-assured等工具的功能特性、设计模式和选择指南，涵盖分层设计模式和架构模式"
+      },
+      "https://www.cnblogs.com/papering/p/9525782.html": {
+        "id": 18,
+        "publisher": "博客园",
+        "url": "https://www.cnblogs.com/papering/p/9525782.html",
+        "title": "外观模式Facade门面模式Adapter及Proxy设计模式",
+        "info": "SDK设计中常用的设计模式详解，包括外观模式、适配器模式和代理模式的定义、应用场景和实现方式，为SDK架构设计提供理论基础"
+      },
+      "https://github.com/blog/changelog/2022-02-10-discussions-support-in-the-github-app-for-microsoft-teams-and-slack/": {
+        "id": 19,
+        "publisher": "GitHub",
+        "url": "https://github.com/blog/changelog/2022-02-10-discussions-support-in-the-github-app-for-microsoft-teams-and-slack/",
+        "title": "GitHub开发者社区支持功能",
+        "info": "GitHub在Microsoft Teams和Slack中支持 Discussions 功能，为开发者社区提供更好的协作和支持渠道"
+      },
+      "https://www.geeksforgeeks.org/system-design/difference-between-the-facade-proxy-adapter-and-decorator-design-patterns/": {
+        "id": 20,
+        "publisher": "GeeksForGeeks",
+        "url": "https://www.geeksforgeeks.org/system-design/difference-between-the-facade-proxy-adapter-and-decorator-design-patterns/",
+        "title": "外观模式、代理模式、适配器模式和装饰器模式的区别",
+        "info": "详细对比SDK设计中常用的四种设计模式的特点、应用场景和设计原则，为SDK架构选择提供参考"
+      }
+    },
+    "现代支付系统管理界面设计模式研究": {
+      "https://docs.stripe.com/stripe-apps/components": {
+        "id": 21,
+        "publisher": "Stripe Inc.",
+        "url": "https://docs.stripe.com/stripe-apps/components",
+        "title": "Stripe UI Components Documentation",
+        "info": "Stripe官方UI组件文档，详细介绍了预构建的UI组件库，包括视图组件、布局组件、导航组件、内容组件、表单组件和图表组件，为开发者提供了快速构建支付应用的标准化组件"
+      },
+      "https://wordsmiths.blog/user-interface-design-for-payment-apps/": {
+        "id": 22,
+        "publisher": "Word Smiths",
+        "url": "https://wordsmiths.blog/user-interface-design-for-payment-apps/",
+        "title": "User Interface Design for Payment Apps: Best Practices and Trends",
+        "info": "支付应用界面设计最佳实践指南，涵盖设计原则、安全性考虑、用户体验优化，包括多因素认证、加密技术、清晰布局、一致性设计、反馈机制等关键要素"
+      },
+      "https://www.interaction-design.org/literature/topics/ui-design-patterns": {
+        "id": 23,
+        "publisher": "Interaction Design Foundation",
+        "url": "https://www.interaction-design.org/literature/topics/ui-design-patterns",
+        "title": "UI Design Patterns: A Comprehensive Guide",
+        "info": "UI设计模式综合指南，详细介绍了10种核心设计模式，包括面包屑导航、延迟注册、宽容格式、清晰主要操作、渐进式披露等，以及设计模式的优缺点和实施指导"
+      },
+      "https://www.shaheermalik.com/blog/dashboard-design-15-best-practices-of-dashboard-design": {
+        "id": 24,
+        "publisher": "Shaheer Malik",
+        "url": "https://www.shaheermalik.com/blog/dashboard-design-15-best-practices-of-dashboard-design",
+        "title": "Dashboard Design: 15 Best Practices & Examples 2024",
+        "info": "2024年仪表板设计最佳实践指南，涵盖简洁性、清晰性、一致性、相关性、视觉层次等核心原则，以及数据可视化技巧、关键指标选择、响应式设计、AI集成等实施策略"
+      },
+      "https://www.bing.com/ck/a?!&&p=013818a9add76029d1275fa8ecbeb0090728e0afdcc37c69d0cacfe52effc75aJmltdHM9MTc2MTUyMzIwMA&ptn=3&ver=2&hsh=4&fclid=0214a652-3b16-62e3-36c0-b0dc3af163da&u=a1aHR0cHM6Ly93d3cuZWxla2VuLmNvL2Jsb2ctcG9zdHMvZmlsdGVyLXV4LWFuZC11aS1mb3Itc2Fhcw": {
+        "id": 25,
+        "publisher": "Eleken",
+        "url": "https://www.bing.com/ck/a?!&&p=013818a9add76029d1275fa8ecbeb0090728e0afdcc37c69d0cacfe52effc75aJmltdHM9MTc2MTUyMzIwMA&ptn=3&ver=2&hsh=4&fclid=0214a652-3b16-62e3-36c0-b0dc3af163da&u=a1aHR0cHM6Ly93d3cuZWxla2VuLmNvL2Jsb2ctcG9zdHMvZmlsdGVyLXV4LWFuZC11aS1mb3Itc2Fhcw",
+        "title": "19+ Filter UI Examples for SaaS: Design Patterns & Best Practices",
+        "info": "SaaS应用筛选器UI设计模式和最佳实践详细指南，包含19个真实案例分析，涵盖筛选器类型、元素设计、复杂条件处理、设计原则等，为金融科技应用的复杂数据筛选提供参考"
+      }
+    }
+  }
+}

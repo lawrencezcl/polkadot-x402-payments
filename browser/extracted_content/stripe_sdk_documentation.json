@@ -1,0 +1,41 @@
+📄 Extracted from page: Stripe SDKs | Stripe Documentation
+URL: https://docs.stripe.com/sdks
+
+Extracted content:
+```json
+{
+    "title": "Stripe SDKs | Stripe Documentation",
+    "url": "https://docs.stripe.com/sdks",
+    "summary": "Stripe SDK文档页面介绍了Stripe提供的各种软件开发工具包（SDK）和库，旨在帮助开发者安全地集成Stripe的API。页面展示了支持的服务器端SDK、Web SDK、移动SDK以及社区SDK，遵循语义版本控制标准，支持跨平台开发，减少样板代码并提供最新功能访问。",
+    "key_points": [
+        "SDK设计架构和理念：提供跨平台和语言的官方SDK库，帮助安全交互Stripe APIs，支持服务器端、Web前端和移动应用开发",
+        "功能特性和能力：安全与Stripe交互、减少样板代码、访问最新功能、支持多种开发场景",
+        "开发体验设计原则：官方库提供安全保证、持续功能更新、版本化管理、降低开发复杂度",
+        "最佳实践建议：使用官方SDK而非自建、遵循语义版本控制标准、关注API版本升级、使用官方工具和集合",
+        "支持的编程语言和平台：服务器端(Ruby/Python/Go/Java/Node.js/PHP/.NET)、Web(React/ES Module)、移动端(iOS/Android/React Native)、社区SDK",
+        "SDK的核心优势：跨平台支持、安全性保证、减少开发工作量、持续功能更新、官方支持和维护"
+    ],
+    "relevant_links": [
+        "https://docs.stripe.com/sdks/server-side",
+        "https://docs.stripe.com/payments/elements",
+        "https://docs.stripe.com/sdks/stripejs-react",
+        "https://docs.stripe.com/sdks/stripejs-esmodule",
+        "https://docs.stripe.com/sdks/ios",
+        "https://docs.stripe.com/sdks/android",
+        "https://docs.stripe.com/sdks/react-native",
+        "https://docs.stripe.com/sdks/community",
+        "https://docs.stripe.com/sdks/versioning",
+        "https://docs.stripe.com/sdks/set-version",
+        "https://www.postman.com/stripedev/workspace/stripe-developers/overview",
+        "https://github.com/stripe/openapi",
+        "https://github.com/stripe/stripe-ruby",
+        "https://github.com/stripe/stripe-python",
+        "https://github.com/stripe/stripe-go",
+        "https://github.com/stripe/stripe-java",
+        "https://github.com/stripe/stripe-node",
+        "https://github.com/stripe/stripe-php",
+        "https://github.com/stripe/stripe-dotnet"
+    ],
+    "file_name": "stripe_sdk_documentation.json"
+}
+```
