@@ -1,0 +1,84 @@
+{
+  "metadata": {
+    "timestamp": "2025-10-28T10-16-56-805Z",
+    "testDate": "2025/10/28 10:20:10",
+    "targetUrl": "https://lwh7x14jvxze.space.minimaxi.com",
+    "testSuite": "X402快速性能基准测试 v1.0"
+  },
+  "summary": {
+    "overallScore": "61.5",
+    "performanceGrade": "C",
+    "testStatus": "completed"
+  },
+  "results": {
+    "basicPerformance": {
+      "https://lwh7x14jvxze.space.minimaxi.com": {
+        "totalRequests": 5337,
+        "successfulRequests": 5337,
+        "failedRequests": 0,
+        "successRate": "100.00",
+        "avgResponseTime": "63.57",
+        "throughput": "176.13",
+        "p95ResponseTime": "80.17"
+      },
+      "https://lwh7x14jvxze.space.minimaxi.com/api/health": {
+        "totalRequests": 5431,
+        "successfulRequests": 5431,
+        "failedRequests": 0,
+        "successRate": "100.00",
+        "avgResponseTime": "62.08",
+        "throughput": "174.45",
+        "p95ResponseTime": "80.61"
+      },
+      "https://lwh7x14jvxze.space.minimaxi.com/api/status": {
+        "totalRequests": 5374,
+        "successfulRequests": 5374,
+        "failedRequests": 0,
+        "successRate": "100.00",
+        "avgResponseTime": "62.20",
+        "throughput": "176.92",
+        "p95ResponseTime": "81.28"
+      }
+    },
+    "concurrencyTest": {
+      "10_users": {
+        "error": "metrics.throughput.toFixed is not a function"
+      },
+      "50_users": {
+        "error": "metrics.throughput.toFixed is not a function"
+      },
+      "100_users": {
+        "error": "metrics.throughput.toFixed is not a function"
+      }
+    },
+    "networkTest": {
+      "latency": {
+        "min": "29.76",
+        "max": "913.86",
+        "avg": "76.93",
+        "p50": "51.51",
+        "p95": "277.69"
+      },
+      "bandwidth": {
+        "totalBytes": 454400,
+        "totalRequests": 80,
+        "duration": "20.15",
+        "throughputBps": "22548.63",
+        "throughputMbps": "0.17",
+        "requestsPerSecond": "3.97"
+      }
+    },
+    "overallScore": "61.5"
+  },
+  "recommendations": {
+    "immediate": [
+      "部署实时性能监控"
+    ],
+    "shortTerm": [
+      "实施负载均衡和缓存策略"
+    ],
+    "longTerm": [
+      "考虑架构升级和扩展"
+    ]
+  }
+}

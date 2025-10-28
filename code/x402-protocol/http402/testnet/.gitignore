@@ -1,0 +1,158 @@
+# 依赖目录
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 日志文件
+logs/
+*.log
+lerna-debug.log*
+
+# 运行时数据
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# 覆盖率目录
+coverage/
+*.lcov
+
+# nyc测试覆盖率
+.nyc_output
+
+# Grunt中间存储和缓存
+.grunt
+bower_components
+
+# node-waf配置
+.lock-wscript
+
+# 编译的二进制插件
+build/Release
+
+# 依赖目录
+node_modules/
+jspm_packages/
+
+# TypeScript v1声明文件
+typings/
+
+# 可选的npm缓存目录
+.npm
+
+# 可选的eslint缓存
+.eslintcache
+
+# 可选的REPL历史
+.node_repl_history
+
+# 输出目录
+out/
+dist/
+build/
+
+# 临时文件
+temp/
+tmp/
+.tmp/
+
+# 报告文件
+reports/
+*.report.json
+*.report.html
+*.report.csv
+
+# 测试输出
+test-results/
+test-output/
+
+# IDE和编辑器文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统生成的文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 配置文件（如果包含敏感信息）
+config.local.js
+config.production.js
+
+# 备份文件
+*.backup
+*.bak
+*.orig
+
+# 锁文件（根据包管理器选择）
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# 调试日志
+debug.log
+error.log
+access.log
+
+# 性能分析文件
+*.prof
+*.profile
+
+# 压缩文件
+*.zip
+*.tar.gz
+*.rar
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# 缓存文件
+.cache/
+.parcel-cache/
+
+# Next.js构建输出
+.next/
+
+# Nuxt.js构建输出
+.nuxt/
+
+# Gatsby文件
+.cache/
+public/
+
+# Vuepress构建输出
+.vuepress/dist/
+
+# Serverless目录
+.serverless/
+
+# FuseBox缓存
+.fusebox/
+
+# DynamoDB Local文件
+.dynamodb/
+
+# TernJS端口文件
+.tern-port
+
+# 状态文件
+.appstate/
+.userstate/

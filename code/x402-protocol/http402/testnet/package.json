@@ -1,0 +1,57 @@
+{
+  "name": "http402-test-suite",
+  "version": "1.0.0",
+  "description": "HTTP 402 Payment Required 完整测试套件和验证工具",
+  "main": "index.js",
+  "scripts": {
+    "test": "node index.js",
+    "test:quick": "node index.js quick",
+    "test:validation": "node index.js validation",
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "lint": "eslint *.js",
+    "clean": "rm -rf reports/*.json"
+  },
+  "keywords": [
+    "http",
+    "402",
+    "payment-required",
+    "testing",
+    "validation",
+    "http-status-code",
+    "payment",
+    "error-handling",
+    "retry-mechanism"
+  ],
+  "author": "HTTP 402 Test Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/http402-test-suite.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/http402-test-suite/issues"
+  },
+  "homepage": "https://github.com/your-org/http402-test-suite#readme",
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0"
+  },
+  "dependencies": {},
+  "files": [
+    "index.js",
+    "server.js",
+    "client.js",
+    "error-handler.js",
+    "test-suite.js",
+    "validator.js",
+    "README.md"
+  ],
+  "bin": {
+    "http402-test": "./index.js"
+  }
+}

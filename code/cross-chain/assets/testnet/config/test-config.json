@@ -1,0 +1,157 @@
+{
+  "testnet": {
+    "networks": {
+      "polkadot": {
+        "chainId": 0,
+        "name": "Polkadot Testnet",
+        "rpcUrl": "wss://westend-rpc.polkadot.io",
+        "wsUrl": "wss://westend-rpc.polkadot.io",
+        "bridgeContract": "0x1234567890123456789012345678901234567890",
+        "tokenContract": "0x0987654321098765432109876543210987654321",
+        "confirmations": 6,
+        "blockTime": 6000,
+        "nativeCurrency": "DOT",
+        "explorerUrl": "https://westend.subscan.io",
+        "gasPrice": "1000000000",
+        "gasLimit": 21000
+      },
+      "rococo": {
+        "chainId": 1,
+        "name": "Rococo Testnet",
+        "rpcUrl": "wss://rococo-rpc.polkadot.io",
+        "wsUrl": "wss://rococo-rpc.polkadot.io",
+        "bridgeContract": "0x1234567890123456789012345678901234567891",
+        "tokenContract": "0x0987654321098765432109876543210987654322",
+        "confirmations": 6,
+        "blockTime": 6000,
+        "nativeCurrency": "ROC",
+        "explorerUrl": "https://rococo.subscan.io",
+        "gasPrice": "1000000000",
+        "gasLimit": 21000
+      },
+      "ethereum": {
+        "chainId": 5,
+        "name": "Goerli Testnet",
+        "rpcUrl": "https://goerli.infura.io/v3/YOUR_INFURA_KEY",
+        "wsUrl": "wss://goerli.infura.io/ws/v3/YOUR_INFURA_KEY",
+        "bridgeContract": "0x1234567890123456789012345678901234567892",
+        "tokenContract": "0x0987654321098765432109876543210987654323",
+        "confirmations": 12,
+        "blockTime": 12000,
+        "nativeCurrency": "ETH",
+        "explorerUrl": "https://goerli.etherscan.io",
+        "gasPrice": "20000000000",
+        "gasLimit": 21000
+      }
+    },
+    "assets": {
+      "DOT": {
+        "symbol": "DOT",
+        "name": "Polkadot",
+        "decimals": 10,
+        "contractAddress": "0x1234567890123456789012345678901234567890",
+        "chainId": 0,
+        "minAmount": "1000000000",
+        "maxAmount": "1000000000000000000",
+        "feeRate": 0.001,
+        "exchangeRate": "1.0"
+      },
+      "ROC": {
+        "symbol": "ROC",
+        "name": "Rococo",
+        "decimals": 18,
+        "contractAddress": "0x0987654321098765432109876543210987654321",
+        "chainId": 1,
+        "minAmount": "100000000000000000",
+        "maxAmount": "1000000000000000000000",
+        "feeRate": 0.001,
+        "exchangeRate": "1.0"
+      },
+      "USDT": {
+        "symbol": "USDT",
+        "name": "Tether USD",
+        "decimals": 6,
+        "contractAddress": "0x1234567890123456789012345678901234567893",
+        "chainId": 5,
+        "minAmount": "1000000",
+        "maxAmount": "1000000000000",
+        "feeRate": 0.0005,
+        "exchangeRate": "1.0"
+      },
+      "ETH": {
+        "symbol": "ETH",
+        "name": "Ethereum",
+        "decimals": 18,
+        "contractAddress": null,
+        "chainId": 5,
+        "minAmount": "100000000000000000",
+        "maxAmount": "100000000000000000000",
+        "feeRate": 0.002,
+        "exchangeRate": "3000.0"
+      }
+    },
+    "routes": [
+      {
+        "fromChain": 0,
+        "toChain": 1,
+        "supportedAssets": ["DOT", "ROC"],
+        "fee": "0.001",
+        "estimatedTime": 300
+      },
+      {
+        "fromChain": 0,
+        "toChain": 5,
+        "supportedAssets": ["DOT", "USDT"],
+        "fee": "0.002",
+        "estimatedTime": 600
+      },
+      {
+        "fromChain": 1,
+        "toChain": 5,
+        "supportedAssets": ["ROC", "USDT"],
+        "fee": "0.0015",
+        "estimatedTime": 450
+      }
+    ],
+    "limits": {
+      "maxTransferAmount": "1000000000000000000000",
+      "minTransferAmount": "1000000000000000",
+      "maxTransfersPerDay": 1000,
+      "maxTransfersPerHour": 100,
+      "maxTransfersPerMinute": 10,
+      "dailyVolumeLimit": "10000000000000000000000",
+      "hourlyVolumeLimit": "1000000000000000000000",
+      "minuteVolumeLimit": "100000000000000000000"
+    },
+    "timeouts": {
+      "transferLockTimeout": 1800000,
+      "transferUnlockTimeout": 3600000,
+      "transferCompletionTimeout": 7200000,
+      "verificationTimeout": 300000,
+      "bridgeTimeout": 900000
+    },
+    "monitoring": {
+      "alertThresholds": {
+        "failedTransfersPercentage": 5,
+        "averageTransferTime": 600000,
+        "networkLatency": 5000,
+        "gasPriceSpike": 2.0
+      },
+      "metricsRetention": 604800000,
+      "healthCheckInterval": 30000,
+      "monitoringInterval": 60000
+    },
+    "testing": {
+      "parallelTransfers": 50,
+      "testDuration": 300000,
+      "retryAttempts": 3,
+      "retryDelay": 5000,
+      "successRateThreshold": 95,
+      "performanceThresholds": {
+        "maxResponseTime": 100,
+        "minThroughput": 10,
+        "maxMemoryUsage": 80
+      }
+    }
+  }
+}

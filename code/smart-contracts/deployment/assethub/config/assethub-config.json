@@ -1,0 +1,95 @@
+{
+  "network": {
+    "name": "AssetHub Testnet",
+    "chain_id": "assethub-rococo",
+    "rpc_endpoint": "wss://rococo-asset-hub-rpc.polkadot.io",
+    "explorer_url": "https://assethub-rococo.subscan.io",
+    "ws_endpoint": "wss://rococo-asset-hub-rpc.polkadot.io"
+  },
+  "deployment": {
+    "contract_name": "AssetManagement",
+    "contract_path": "./contracts/asset_management.rs",
+    "wasm_path": "./artifacts/asset_management.wasm",
+    "metadata_path": "./artifacts/asset_management.json",
+    "gas_limit": 1000000000,
+    "storage_deposit_limit": "1000000000000",
+    "deployment_wait_blocks": 5
+  },
+  "accounts": {
+    "deployer": {
+      "mnemonic": "your_deployer_mnemonic_here",
+      "ss58_format": 42
+    },
+    "admin": {
+      "mnemonic": "your_admin_mnemonic_here",
+      "ss58_format": 42
+    },
+    "test_users": [
+      {
+        "name": "user1",
+        "mnemonic": "user1_mnemonic_here",
+        "ss58_format": 42
+      },
+      {
+        "name": "user2", 
+        "mnemonic": "user2_mnemonic_here",
+        "ss58_format": 42
+      }
+    ]
+  },
+  "asset_config": {
+    "max_assets": 10000,
+    "max_metadata_length": 100,
+    "asset_hub_fee": 1000000000000,
+    "initial_supply": 1000000000000000000,
+    "supported_decimals": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+  },
+  "features": {
+    "minting": true,
+    "burning": true,
+    "freezing": true,
+    "metadata_updates": true,
+    "cross_chain": true,
+    "batch_operations": true
+  },
+  "security": {
+    "require_approval_for_transfers": false,
+    "enable_pause_mechanism": true,
+    "rate_limiting": {
+      "enabled": true,
+      "max_transactions_per_hour": 1000
+    }
+  },
+  "monitoring": {
+    "event_listening": true,
+    "metrics_collection": true,
+    "alert_thresholds": {
+      "gas_usage_warning": 800000000,
+      "storage_growth_alert": 10000000000
+    }
+  },
+  "testing": {
+    "test_assets": [
+      {
+        "name": "TestToken",
+        "symbol": "TEST",
+        "decimals": 18,
+        "initial_supply": "1000000000000000000000000"
+      },
+      {
+        "name": "SampleCoin",
+        "symbol": "SAMPLE",
+        "decimals": 8,
+        "initial_supply": "100000000000"
+      }
+    ],
+    "test_scenarios": [
+      "asset_creation",
+      "transfer_operations",
+      "approval_mechanism",
+      "minting_burning",
+      "metadata_updates",
+      "freeze_unfreeze"
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "x402-payment-tracker",
+  "version": "1.0.0",
+  "description": "X402 Protocol Payment Status Tracking System for Testnet",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js config/payment-tracker-config.json",
+    "test": "node tests/payment-tracker-tests.js",
+    "test:watch": "nodemon tests/payment-tracker-tests.js",
+    "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
+    "docs": "jsdoc -c jsdoc.conf.json",
+    "clean": "rm -rf data/* logs/*",
+    "backup": "node -e \"require('./src/server.js');\"",
+    "health": "curl http://localhost:3000/health"
+  },
+  "keywords": [
+    "payment",
+    "tracking",
+    "x402",
+    "blockchain",
+    "testnet",
+    "monitoring",
+    "real-time",
+    "api"
+  ],
+  "author": "X402 Protocol Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "ws": "^8.14.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "morgan": "^1.10.0",
+    "express-rate-limit": "^6.10.0",
+    "node-cron": "^3.0.2",
+    "axios": "^1.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1",
+    "eslint": "^8.49.0",
+    "jsdoc": "^4.0.2"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/x402-protocol/payment-tracker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/x402-protocol/payment-tracker/issues"
+  },
+  "homepage": "https://github.com/x402-protocol/payment-tracker#readme",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "files": [
+    "src/",
+    "config/",
+    "docs/",
+    "README.md",
+    "LICENSE"
+  ]
+}

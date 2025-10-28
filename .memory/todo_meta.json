@@ -3,36 +3,36 @@
     "Coordinator": {
       "1": {
         "id": "1",
-        "content": "波卡网络连接和配置",
-        "details": "1. 配置波卡主网/测试网连接\n2. 设置Polkadot.js API连接\n3. 配置网络端点和WebSocket连接\n4. 实现网络状态监控\n5. 测试基本网络连接",
+        "content": "波卡测试网基础设施连接",
+        "details": "1. 配置Westend测试网连接 2. 设置Rococo测试网连接 3. 配置AssetHub测试网连接 4. 实现多测试网切换功能 5. 测试网络连接稳定性",
         "status": "completed",
         "priority": "high"
       },
       "2": {
         "id": "2",
-        "content": "X402协议核心实现",
-        "details": "1. 实现HTTP 402状态码处理逻辑\n2. 创建X402支付请求和响应格式\n3. 实现支付验证和确认机制\n4. 集成XCM跨链消息协议\n5. 开发支付状态追踪系统",
+        "content": "智能合约测试网部署",
+        "details": "1. 在Westend测试网部署X402支付合约 2. 在Rococo测试网部署跨链桥合约 3. 在AssetHub测试网部署资产合约 4. 配置合约权限和治理 5. 测试合约基本功能",
         "status": "completed",
         "priority": "high"
       },
       "3": {
         "id": "3",
-        "content": "智能合约开发和部署",
-        "details": "1. 编写Ink!智能合约代码\n2. 编译和优化合约字节码\n3. 部署到波卡测试网\n4. 实现合约交互接口\n5. 测试合约基本功能",
+        "content": "XCM跨链消息测试网配置",
+        "details": "1. 配置测试网间XCM通道 2. 设置跨链消息路由 3. 实现消息签名和验证 4. 测试跨链资产转移 5. 监控跨链交易状态",
         "status": "completed",
         "priority": "high"
       },
       "4": {
         "id": "4",
-        "content": "跨链支付功能实现",
-        "details": "1. 配置XCM跨链消息传输\n2. 实现以太坊桥接功能\n3. 开发多链支付路由\n4. 实现跨链资产转移\n5. 测试跨链支付流程",
+        "content": "X402支付协议测试网集成",
+        "details": "1. 在测试网环境运行X402协议 2. 测试HTTP 402状态码处理 3. 验证支付确认机制 4. 测试支付状态追踪 5. 性能测试和优化",
         "status": "completed",
         "priority": "medium"
       },
       "5": {
         "id": "5",
-        "content": "端到端测试和验证",
-        "details": "1. 创建测试用例和测试数据\n2. 执行支付流程端到端测试\n3. 测试跨链支付功能\n4. 性能测试和压力测试\n5. 生成测试报告和文档",
+        "content": "端到端测试网验证",
+        "details": "1. 创建测试网测试用例 2. 执行完整支付流程测试 3. 验证跨链支付功能 4. 生成测试网集成报告 5. 性能基准测试",
         "status": "completed",
         "priority": "medium"
       }

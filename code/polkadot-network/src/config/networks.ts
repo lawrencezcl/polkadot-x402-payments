@@ -109,6 +109,30 @@ export const NETWORKS: Record<string, NetworkConfig> = {
       tokenSymbol: ['KSM'],
       prefix: 2
     }
+  },
+
+  assethub: {
+    name: 'assethub',
+    displayName: 'AssetHub Testnet',
+    network: 'assethub',
+    endpoint: 'https://assethub-tnet-rpc.polkadot.io',
+    wsEndpoint: 'wss://assethub-tnet-rpc.polkadot.io',
+    decimals: 12,
+    token: 'DOT',
+    tokenSymbol: 'DOT',
+    prefix: 42,
+    genesisHash: '0x46ee89cc65e40c3ec5d070b9c3eb239753dc5b11c32c077bdf784a469ccf3a6e',
+    blockExplorerUrl: 'https://assethub.subscan.io',
+    metadata: {
+      networkId: 42,
+      chainType: 'Test',
+      ss58Format: 42,
+      tokenDecimals: 12,
+      tokenSymbol: ['DOT'],
+      prefix: 42,
+      paraId: 1000,
+      relayChain: 'westend'
+    }
   }
 };
 
@@ -139,6 +163,12 @@ export const NETWORK_ENDPOINTS = {
   statemine: [
     'wss://statemine-rpc.polkadot.io',
     'wss://statemine-rpc.dwellir.com'
+  ],
+  assethub: [
+    'wss://assethub-tnet-rpc.polkadot.io',
+    'wss://westend-assethub-rpc.polkadot.io',
+    'wss://assethub.api.onfinality.io/public-ws',
+    'wss://assethub-rpc.dwellir.com'
   ]
 };
 

@@ -1,0 +1,53 @@
+{
+  "name": "payment-flow-tests",
+  "version": "1.0.0",
+  "description": "X402支付系统完整流程测试套件",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:performance": "node scripts/performance-test.js",
+    "test:integration": "node scripts/integration-test.js",
+    "test:report": "node scripts/generate-report.js",
+    "test:full": "npm run test && npm run test:performance && npm run test:integration",
+    "setup": "node scripts/setup.js",
+    "cleanup": "node scripts/cleanup.js"
+  },
+  "dependencies": {
+    "jest": "^29.7.0",
+    "axios": "^1.6.0",
+    "web3": "^4.2.0",
+    "@polkadot/api": "^10.11.0",
+    "ws": "^8.14.0",
+    "uuid": "^9.0.0",
+    "lodash": "^4.17.21",
+    "moment": "^2.29.4",
+    "winston": "^3.11.0",
+    "prom-client": "^15.0.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "@types/lodash": "^4.14.0",
+    "@types/ws": "^8.5.0",
+    "typescript": "^5.0.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/**/*.{ts,js}",
+      "!src/**/*.d.ts",
+      "!src/tests/**"
+    ],
+    "coverageDirectory": "reports/coverage",
+    "testMatch": [
+      "**/tests/**/*.test.{ts,js}"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/setup.js"
+    ]
+  }
+}

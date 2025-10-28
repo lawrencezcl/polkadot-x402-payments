@@ -18,6 +18,9 @@
     "test:help": "node tests/run-tests.js --help",
     "test:network-config": "ts-node tests/network-config.test.ts",
     "test:network-examples": "ts-node examples/network-config-examples.ts",
+    "test:westend": "ts-node tests/westend-connection-test.ts",
+    "test:westend:quick": "ts-node tests/westend-connection-test.ts --quick",
+    "demo:westend": "ts-node examples/westend-demo.ts",
     "lint": "eslint src/**/*.ts",
     "clean": "rm -rf dist"
   },

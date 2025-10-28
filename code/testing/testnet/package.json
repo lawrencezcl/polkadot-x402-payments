@@ -1,0 +1,105 @@
+{
+  "name": "testnet-testing-framework",
+  "version": "1.0.0",
+  "description": "全面测试网测试用例框架",
+  "main": "index.js",
+  "scripts": {
+    "test": "jest",
+    "test:unit": "jest --testPathPattern=unit-tests",
+    "test:integration": "jest --testPathPattern=integration-tests",
+    "test:e2e": "jest --testPathPattern=e2e-tests",
+    "test:all": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:automation": "node test-scripts/run-automation-tests.js",
+    "test:validation": "node validation-tools/run-validation.js",
+    "test:report": "node test-scripts/generate-report.js",
+    "setup": "node test-scripts/setup-test-environment.js",
+    "cleanup": "node test-scripts/cleanup-test-environment.js",
+    "test:performance": "node test-scripts/performance-test.js",
+    "test:security": "node test-scripts/security-test.js"
+  },
+  "keywords": [
+    "testnet",
+    "testing",
+    "blockchain",
+    "x402",
+    "polkadot",
+    "cross-chain"
+  ],
+  "author": "TestNet Team",
+  "license": "MIT",
+  "dependencies": {
+    "jest": "^29.7.0",
+    "jest-junit": "^16.0.0",
+    "jest-html-reporters": "^3.1.5",
+    "supertest": "^6.3.3",
+    "axios": "^1.6.0",
+    "ws": "^8.14.2",
+    "@polkadot/api": "^10.9.1",
+    "@polkadot/api-derive": "^10.9.1",
+    "@polkadot/types": "^10.9.1",
+    "web3": "^4.2.2",
+    "ethers": "^6.8.1",
+    "chalk": "^4.1.2",
+    "moment": "^2.29.4",
+    "lodash": "^4.17.21",
+    "uuid": "^9.0.1",
+    "csv-writer": "^1.6.0",
+    "node-cron": "^3.0.3",
+    "puppeteer": "^21.4.1",
+    "playwright": "^1.39.0",
+    "selenium-webdriver": "^4.15.0",
+    "mocha": "^10.2.0",
+    "chai": "^4.3.10",
+    "sinon": "^16.1.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.8",
+    "@types/node": "^20.8.10",
+    "typescript": "^5.2.2",
+    "eslint": "^8.53.0",
+    "prettier": "^3.0.3",
+    "nodemon": "^3.0.1"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/**/*.{js,ts}",
+      "!src/**/*.d.ts",
+      "!src/**/*.test.{js,ts}"
+    ],
+    "coverageDirectory": "test-reports/coverage",
+    "coverageReporters": [
+      "text",
+      "lcov",
+      "html"
+    ],
+    "reporters": [
+      "default",
+      [
+        "jest-html-reporters",
+        {
+          "publicPath": "test-reports/html",
+          "filename": "test-report.html",
+          "expand": true
+        }
+      ],
+      [
+        "jest-junit",
+        {
+          "outputDirectory": "test-reports/junit",
+          "outputName": "junit.xml"
+        }
+      ]
+    ],
+    "testMatch": [
+      "**/tests/**/*.test.{js,ts}",
+      "**/unit-tests/**/*.test.{js,ts}",
+      "**/integration-tests/**/*.test.{js,ts}",
+      "**/e2e-tests/**/*.test.{js,ts}"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/test-environments/setup.js"
+    ]
+  }
+}

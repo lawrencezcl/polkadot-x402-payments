@@ -1,0 +1,253 @@
+{
+  "xcm": {
+    "version": 3,
+    "network": "rococo",
+    "description": "Rococo测试网XCM跨链消息配置",
+    "networks": {
+      "rococo": {
+        "id": "rococo",
+        "name": "Rococo",
+        "parachainId": 0,
+        "ss58Format": 42,
+        "rpc": "wss://rococo-rpc.polkadot.io",
+        "assets": {
+          "native": {
+            "symbol": "ROC",
+            "decimals": 12,
+            "location": {
+              "parents": 0,
+              "interior": "Here"
+            }
+          }
+        }
+      },
+      "kusama": {
+        "id": "kusama",
+        "name": "Kusama",
+        "parachainId": 0,
+        "ss58Format": 2,
+        "rpc": "wss://kusama-rpc.polkadot.io",
+        "assets": {
+          "native": {
+            "symbol": "KSM",
+            "decimals": 12,
+            "location": {
+              "parents": 1,
+              "interior": "Here"
+            }
+          }
+        }
+      },
+      "polkadot": {
+        "id": "polkadot",
+        "name": "Polkadot",
+        "parachainId": 0,
+        "ss58Format": 0,
+        "rpc": "wss://rpc.polkadot.io",
+        "assets": {
+          "native": {
+            "symbol": "DOT",
+            "decimals": 10,
+            "location": {
+              "parents": 1,
+              "interior": "Here"
+            }
+          }
+        }
+      }
+    },
+    "instructions": {
+      "withdrawAsset": {
+        "id": "ConcreteFungible",
+        "fun": { "Fungible": 0 },
+        "description": "提取资产指令"
+      },
+      "buyExecution": {
+        "fees": { "ConcreteFungible": 0 },
+        "weightLimit": "Unlimited",
+        "description": "购买执行费用指令"
+      },
+      "transact": {
+        "originType": "Native",
+        "requireWeightAtMost": 1000000000,
+        "description": "执行交易指令"
+      },
+      "depositAsset": {
+        "assets": { "Wild": { "All": null } },
+        "maxAssets": 1,
+        "description": "存款资产指令"
+      }
+    },
+    "pallets": {
+      "xcm": {
+        "name": "pallet_xcm",
+        "description": "XCM核心pallet"
+      },
+      "xcmPallet": {
+        "name": "pallet_xcm_pallet",
+        "description": "XCM Pallet"
+      },
+      "assets": {
+        "name": "pallet_assets",
+        "description": "资产pallet"
+      },
+      "balances": {
+        "name": "pallet_balances",
+        "description": "余额pallet"
+      }
+    },
+    "channels": {
+      "rococo_to_kusama": {
+        "source": "rococo",
+        "destination": "kusama",
+        "bidirectional": true,
+        "assets": ["ROC", "KSM"],
+        "fee": "10000000000",
+        "weight": 1000000000,
+        "timeout": 3600
+      },
+      "rococo_to_polkadot": {
+        "source": "rococo",
+        "destination": "polkadot",
+        "bidirectional": true,
+        "assets": ["ROC", "DOT"],
+        "fee": "10000000000",
+        "weight": 1000000000,
+        "timeout": 3600
+      }
+    },
+    "fees": {
+      "base": "10000000000",
+      "perByte": "100000000",
+      "perWeight": "1000000000"
+    },
+    "limits": {
+      "maxInstructions": 4,
+      "maxAssets": 2,
+      "maxAssetId": 128
+    }
+  },
+  "crossChain": {
+    "enabled": true,
+    "networks": {
+      "rococo": {
+        "chainId": "rococo",
+        "name": "Rococo",
+        "bridgeContract": "0x0000000000000000000000000000000000000000",
+        "xcmVersion": 3,
+        "supportedAssets": [
+          {
+            "symbol": "ROC",
+            "name": "Rococo Native Token",
+            "decimals": 12,
+            "minTransfer": "1000000000000",
+            "maxTransfer": "1000000000000000000000000",
+            "feeRate": 50
+          }
+        ],
+        "validators": [
+          "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY",
+          "5FHneW46xGXgs5mUiveU4sbTyGBzmstUspZC92UhjJM694ty"
+        ],
+        "thresholds": {
+          "minValidators": 2,
+          "requiredSignatures": 1,
+          "maxValidators": 10
+        }
+      },
+      "kusama": {
+        "chainId": "kusama",
+        "name": "Kusama",
+        "bridgeContract": "0x0000000000000000000000000000000000000000",
+        "xcmVersion": 3,
+        "supportedAssets": [
+          {
+            "symbol": "KSM",
+            "name": "Kusama Native Token",
+            "decimals": 12,
+            "minTransfer": "1000000000000",
+            "maxTransfer": "1000000000000000000000000",
+            "feeRate": 50
+          }
+        ]
+      },
+      "polkadot": {
+        "chainId": "polkadot",
+        "name": "Polkadot",
+        "bridgeContract": "0x0000000000000000000000000000000000000000",
+        "xcmVersion": 3,
+        "supportedAssets": [
+          {
+            "symbol": "DOT",
+            "name": "Polkadot Native Token",
+            "decimals": 10,
+            "minTransfer": "100000000000",
+            "maxTransfer": "100000000000000000000000",
+            "feeRate": 50
+          }
+        ]
+      }
+    },
+    "routing": {
+      "direct": {
+        "rococo_kusama": {
+          "enabled": true,
+          "fee": "50000000000",
+          "weight": 500000000,
+          "timeout": 1800
+        },
+        "rococo_polkadot": {
+          "enabled": true,
+          "fee": "50000000000",
+          "weight": 500000000,
+          "timeout": 1800
+        }
+      },
+      "relay": {
+        "rococo_kusama_via_relay": {
+          "enabled": false,
+          "fee": "100000000000",
+          "weight": 1000000000,
+          "timeout": 3600
+        }
+      }
+    },
+    "security": {
+      "pauseOnFailure": true,
+      "maxFailedTransfers": 5,
+      "emergencyPauseThreshold": 80,
+      "rateLimits": {
+        "maxTransfersPerBlock": 100,
+        "maxVolumePerBlock": "1000000000000000000000000",
+        "cooldownPeriod": 300
+      }
+    }
+  },
+  "monitoring": {
+    "metrics": {
+      "enabled": true,
+      "endpoint": "/metrics",
+      "retention": 86400,
+      "interval": 60
+    },
+    "alerts": {
+      "enabled": true,
+      "thresholds": {
+        "failedTransfers": 10,
+        "unusualVolume": "1000000000000000000000000",
+        "gasPrice": 100000000000,
+        "networkLatency": 5000
+      }
+    },
+    "logging": {
+      "level": "info",
+      "format": "json",
+      "outputs": ["console", "file"],
+      "file": {
+        "path": "./logs/rococo-bridge.log",
+        "maxSize": "100MB",
+        "maxFiles": 10
+      }
+    }
+  }
+}

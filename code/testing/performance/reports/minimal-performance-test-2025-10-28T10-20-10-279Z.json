@@ -1,0 +1,77 @@
+{
+  "metadata": {
+    "timestamp": "2025-10-28T10-20-10-279Z",
+    "testDate": "2025/10/28 10:20:22",
+    "targetUrl": "https://lwh7x14jvxze.space.minimaxi.com",
+    "testSuite": "X402最小化性能测试 v1.0"
+  },
+  "summary": {
+    "overallScore": "68.7",
+    "performanceGrade": "C",
+    "testStatus": "completed",
+    "testDuration": "约2分钟"
+  },
+  "results": {
+    "connectivity": {
+      "https://lwh7x14jvxze.space.minimaxi.com": {
+        "success": true,
+        "statusCode": 200,
+        "responseTime": "86.17",
+        "timestamp": "2025-10-28T10:20:10.376Z"
+      },
+      "https://lwh7x14jvxze.space.minimaxi.com/api/health": {
+        "success": true,
+        "statusCode": 200,
+        "responseTime": "49.58",
+        "timestamp": "2025-10-28T10:20:10.426Z"
+      },
+      "https://lwh7x14jvxze.space.minimaxi.com/api/status": {
+        "success": true,
+        "statusCode": 200,
+        "responseTime": "57.38",
+        "timestamp": "2025-10-28T10:20:10.483Z"
+      }
+    },
+    "basicPerformance": {
+      "totalRequests": 10,
+      "successfulRequests": 10,
+      "successRate": "100.00",
+      "avgResponseTime": "152.10",
+      "minResponseTime": "35.58",
+      "maxResponseTime": "1063.57",
+      "p50ResponseTime": "53.86",
+      "p95ResponseTime": "1063.57"
+    },
+    "latency": {
+      "totalTests": 20,
+      "successfulTests": 20,
+      "successRate": "100.00",
+      "minLatency": "36.21",
+      "maxLatency": "80.15",
+      "avgLatency": "53.83",
+      "p50Latency": "53.37",
+      "p95Latency": "80.15",
+      "p99Latency": "80.15"
+    }
+  },
+  "recommendations": {
+    "immediate": [
+      "部署基础性能监控"
+    ],
+    "shortTerm": [
+      "实施负载均衡和缓存策略"
+    ],
+    "longTerm": [
+      "考虑架构升级和扩展"
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      "系统连接性良好",
+      "API成功率优秀",
+      "网络延迟表现良好"
+    ],
+    "weaknesses": [],
+    "overallAssessment": "系统性能基本可用，但需要进一步优化"
+  }
+}

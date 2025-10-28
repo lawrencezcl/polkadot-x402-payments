@@ -1,0 +1,51 @@
+{
+  "database": {
+    "type": "sqlite",
+    "database": "./data/payment_tracker.db",
+    "backup_interval": 3600
+  },
+  "tracking": {
+    "real_time_enabled": true,
+    "event_buffer_size": 1000,
+    "cleanup_interval": 86400,
+    "max_history_days": 30
+  },
+  "notifications": {
+    "webhook_enabled": true,
+    "webhook_url": "https://api.example.com/webhooks/payment-status",
+    "retry_attempts": 3,
+    "retry_delay": 5000,
+    "email_enabled": false,
+    "email_config": {
+      "smtp_host": "smtp.example.com",
+      "smtp_port": 587,
+      "username": "",
+      "password": ""
+    }
+  },
+  "api": {
+    "port": 3000,
+    "host": "0.0.0.0",
+    "rate_limit": {
+      "requests_per_minute": 100
+    },
+    "cors_enabled": true
+  },
+  "monitoring": {
+    "metrics_enabled": true,
+    "metrics_port": 9090,
+    "health_check_interval": 30,
+    "alert_thresholds": {
+      "error_rate": 0.05,
+      "response_time": 2000,
+      "pending_transactions": 1000
+    }
+  },
+  "testnet": {
+    "network": "testnet",
+    "blockchain_rpc": "https://testnet-api.example.com",
+    "confirmation_blocks": 3,
+    "auto_retry_failed": true,
+    "retry_interval": 300
+  }
+}

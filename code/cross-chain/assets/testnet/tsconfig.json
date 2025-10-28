@@ -1,0 +1,119 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "ES2020"
+    ],
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./",
+    "removeComments": true,
+    "noEmit": false,
+    "isolatedModules": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "strictFunctionTypes": true,
+    "noImplicitThis": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "src/*"
+      ],
+      "@tests/*": [
+        "tests/*"
+      ],
+      "@config/*": [
+        "config/*"
+      ],
+      "@monitoring/*": [
+        "monitoring/*"
+      ],
+      "@data/*": [
+        "data/*"
+      ],
+      "@examples/*": [
+        "examples/*"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "tests/**/*",
+    "config/**/*",
+    "monitoring/**/*",
+    "data/**/*",
+    "examples/**/*",
+    "scripts/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "**/*.js",
+    "**/*.test.js",
+    "**/*.spec.js"
+  ],
+  "ts-node": {
+    "require": [
+      "tsconfig-paths/register"
+    ],
+    "files": true,
+    "experimentalSpecifierResolution": "node"
+  },
+  "typedoc": {
+    "entryPoint": "./src/index.ts",
+    "out": "docs",
+    "theme": "default",
+    "includeVersion": true,
+    "excludeExternals": true,
+    "excludePrivate": true,
+    "excludeProtected": true,
+    "readme": "none",
+    "categories": [
+      {
+        "title": "Core Components",
+        "children": [
+          "src/index"
+        ]
+      },
+      {
+        "title": "Configuration",
+        "children": [
+          "config/networks"
+        ]
+      },
+      {
+        "title": "Testing",
+        "children": [
+          "tests/cross-chain-asset-test-suite"
+        ]
+      },
+      {
+        "title": "Monitoring",
+        "children": [
+          "monitoring/transfer-state-manager",
+          "monitoring/fee-and-rate-manager"
+        ]
+      }
+    ]
+  }
+}

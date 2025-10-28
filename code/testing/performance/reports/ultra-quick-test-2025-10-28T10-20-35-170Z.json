@@ -1,0 +1,42 @@
+{
+  "metadata": {
+    "timestamp": "2025-10-28T10-20-35-170Z",
+    "testDate": "2025/10/28 10:20:40",
+    "targetUrl": "https://lwh7x14jvxze.space.minimaxi.com",
+    "testSuite": "X402超快速性能测试 v1.0"
+  },
+  "summary": {
+    "overallScore": "99.1",
+    "performanceGrade": "A+",
+    "testStatus": "completed"
+  },
+  "results": {
+    "connectivity": {
+      "https://lwh7x14jvxze.space.minimaxi.com": {
+        "success": true,
+        "statusCode": 200,
+        "responseTime": "94.06",
+        "contentLength": 5680
+      },
+      "https://lwh7x14jvxze.space.minimaxi.com/api/health": {
+        "success": true,
+        "statusCode": 200,
+        "responseTime": "65.55",
+        "contentLength": 5680
+      }
+    },
+    "performance": {
+      "totalRequests": 5,
+      "successfulRequests": 5,
+      "successRate": "100.0",
+      "avgResponseTime": "56.99",
+      "minResponseTime": "46.95",
+      "maxResponseTime": "68.76",
+      "p50ResponseTime": "52.84"
+    },
+    "timestamp": "2025-10-28T10:20:35.170Z"
+  },
+  "recommendations": [
+    "性能表现良好，继续保持"
+  ]
+}

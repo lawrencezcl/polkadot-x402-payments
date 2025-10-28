@@ -1,0 +1,105 @@
+{
+  "network": {
+    "name": "Rococo",
+    "chainId": "rococo",
+    "ss58Format": 42,
+    "decimals": 12,
+    "symbol": "ROC",
+    "rpc": {
+      "default": "wss://rococo-rpc.polkadot.io",
+      "alternatives": [
+        "wss://rococo-para-rpc.parity-tech.net",
+        "wss://rococo-rpc.dwellir.com"
+      ]
+    },
+    "explorer": {
+      "name": "Rococo Subscan",
+      "url": "https://rococo.subscan.io"
+    }
+  },
+  "deployment": {
+    "contractName": "RococoCrossChainBridge",
+    "contractVersion": "1.0.0",
+    "compiler": {
+      "version": "0.8.19",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      }
+    },
+    "gasLimit": {
+      "deployment": 3000000,
+      "transfer": 200000,
+      "crossChain": 500000
+    },
+    "fees": {
+      "deployment": "100000000000000000", // 0.1 ROC
+      "crossChain": "50000000000000000"   // 0.05 ROC
+    }
+  },
+  "xcm": {
+    "version": 3,
+    "networkId": "rococo",
+    "parachainId": 0,
+    "pallets": {
+      "xcm": "0x0000000000000000000000000000000000000000",
+      "xcmPallet": "0x0000000000000000000000000000000000000000"
+    },
+    "instructions": {
+      "withdrawAsset": {
+        "id": "ConcreteFungible",
+        "fun": { "Fungible": 0 }
+      },
+      "buyExecution": {
+        "fees": { "ConcreteFungible": 0 },
+        "weightLimit": "Unlimited"
+      },
+      "transact": {
+        "originType": "Native",
+        "requireWeightAtMost": 1000000000
+      }
+    }
+  },
+  "assets": {
+    "native": {
+      "symbol": "ROC",
+      "decimals": 12,
+      "minTransfer": "1000000000000",
+      "maxTransfer": "1000000000000000000000000"
+    },
+    "supported": [
+      {
+        "address": "0x0000000000000000000000000000000000000001",
+        "symbol": "ROC",
+        "name": "Rococo Native Token",
+        "decimals": 12,
+        "minTransfer": "1000000000000",
+        "maxTransfer": "1000000000000000000000000",
+        "feeRate": 50
+      }
+    ]
+  },
+  "validators": {
+    "minValidators": 3,
+    "maxValidators": 21,
+    "requiredSignatures": 2,
+    "bondAmount": "100000000000000000000", // 100 ROC
+    "unbondingPeriod": 7
+  },
+  "security": {
+    "pauseThreshold": 80,
+    "emergencyThreshold": 90,
+    "monitoringInterval": 300,
+    "alertThresholds": {
+      "unusualVolume": 1000000000000000000000,
+      "failedTransfers": 10,
+      "gasPrice": 100000000000
+    }
+  },
+  "monitoring": {
+    "metricsEndpoint": "/metrics",
+    "healthCheckEndpoint": "/health",
+    "logLevel": "info",
+    "retentionPeriod": 30
+  }
+}
