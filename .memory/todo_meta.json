@@ -5,7 +5,7 @@
         "id": "1",
         "content": "Set up Supabase backend infrastructure for X402 payments",
         "details": "1. Configure Supabase database schema for payment records, user accounts, and transaction logs. 2. Set up authentication system for machine-to-machine payments. 3. Create storage buckets for payment proofs and receipts. 4. Deploy edge functions for payment processing and validation.",
-        "status": "pending",
+        "status": "in_progress",
         "priority": "high"
       },
       "2": {
