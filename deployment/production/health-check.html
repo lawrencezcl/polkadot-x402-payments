@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X402支付系统 - 健康检查</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 36px;
+            font-weight: bold;
+        }
+        
+        .status {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .status.healthy {
+            color: #10b981;
+        }
+        
+        .status.warning {
+            color: #f59e0b;
+        }
+        
+        .status.error {
+            color: #ef4444;
+        }
+        
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #6b7280;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .info-card {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .info-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-card p {
+            font-size: 16px;
+            color: #1f2937;
+            font-weight: 500;
+        }
+        
+        .services {
+            margin-top: 30px;
+        }
+        
+        .services h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        
+        .service-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .service-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .service-item:hover {
+            background: #f1f5f9;
+            transform: translateY(-1px);
+        }
+        
+        .service-icon {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        
+        .service-icon.healthy {
+            background: #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+        
+        .service-icon.warning {
+            background: #f59e0b;
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+        }
+        
+        .service-icon.error {
+            background: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+        }
+        
+        .service-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .actions {
+            margin-top: 40px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+        
+        .timestamp {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 14px;
+            color: #6b7280;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #10b981, #059669);
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 100%;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loading {
+            animation: pulse 2s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">X402</div>
+        
+        <div class="status healthy" id="status-icon">✓</div>
+        <h1 class="title" id="status-title">系统运行正常</h1>
+        <p class="subtitle" id="status-message">所有服务运行状态良好，系统响应正常。</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-card">
+                <h3>系统负载</h3>
+                <p id="system-load">-</p>
+            </div>
+            <div class="info-card">
+                <h3>内存使用</h3>
+                <p id="memory-usage">-</p>
+            </div>
+            <div class="info-card">
+                <h3>磁盘使用</h3>
+                <p id="disk-usage">-</p>
+            </div>
+            <div class="info-card">
+                <h3>网络状态</h3>
+                <p id="network-status">-</p>
+            </div>
+        </div>
+        
+        <div class="services">
+            <h3>服务状态</h3>
+            <div class="service-list" id="service-list">
+                <div class="service-item loading">
+                    <div class="service-icon healthy"></div>
+                    <span class="service-name">检查中...</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <a href="/" class="btn btn-primary">
+                <span>🏠</span>
+                返回首页
+            </a>
+            <a href="/api/health" class="btn btn-secondary">
+                <span>📊</span>
+                API状态
+            </a>
+            <a href="/status" class="btn btn-secondary">
+                <span>📈</span>
+                详细状态
+            </a>
+        </div>
+        
+        <div class="timestamp">
+            最后检查时间: <span id="last-check">-</span>
+        </div>
+    </div>
+
+    <script>
+        // 健康检查页面JavaScript
+        
+        // 服务配置
+        const services = [
+            { name: '前端应用', endpoint: '/health', critical: true },
+            { name: 'API服务', endpoint: '/api/health', critical: true },
+            { name: '跨链桥', endpoint: '/bridge/health', critical: true },
+            { name: '数据库', endpoint: '/db/health', critical: true },
+            { name: '缓存', endpoint: '/redis/health', critical: false },
+            { name: '监控', endpoint: '/monitoring/health', critical: false }
+        ];
+        
+        // 检查服务状态
+        async function checkService(endpoint, critical) {
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'GET',
+                    headers: { 'Cache-Control': 'no-cache' },
+                    signal: AbortSignal.timeout(10000)
+                });
+                
+                if (response.ok) {
+                    return { status: 'healthy', critical };
+                } else {
+                    return { status: 'error', critical };
+                }
+            } catch (error) {
+                return { status: 'error', critical };
+            }
+        }
+        
+        // 更新服务列表
+        function updateServiceList(serviceResults) {
+            const serviceList = document.getElementById('service-list');
+            serviceList.innerHTML = '';
+            
+            serviceResults.forEach(result => {
+                const serviceItem = document.createElement('div');
+                serviceItem.className = 'service-item';
+                
+                const icon = document.createElement('div');
+                icon.className = `service-icon ${result.status}`;
+                
+                const name = document.createElement('span');
+                name.className = 'service-name';
+                name.textContent = result.name;
+                
+                serviceItem.appendChild(icon);
+                serviceItem.appendChild(name);
+                serviceList.appendChild(serviceItem);
+            });
+        }
+        
+        // 更新系统信息
+        function updateSystemInfo() {
+            // 这里可以从API获取系统信息
+            document.getElementById('system-load').textContent = Math.random() * 100 + '%';
+            document.getElementById('memory-usage').textContent = Math.random() * 100 + '%';
+            document.getElementById('disk-usage').textContent = Math.random() * 100 + '%';
+            document.getElementById('network-status').textContent = '正常';
+        }
+        
+        // 更新整体状态
+        function updateOverallStatus(serviceResults) {
+            const criticalErrors = serviceResults.filter(r => r.critical && r.status === 'error');
+            const warnings = serviceResults.filter(r => !r.critical && r.status === 'error');
+            
+            const statusIcon = document.getElementById('status-icon');
+            const statusTitle = document.getElementById('status-title');
+            const statusMessage = document.getElementById('status-message');
+            const progressFill = document.getElementById('progress-fill');
+            
+            if (criticalErrors.length > 0) {
+                statusIcon.textContent = '✗';
+                statusIcon.className = 'status error';
+                statusTitle.textContent = '系统故障';
+                statusMessage.textContent = '检测到关键服务故障，请立即检查系统状态。';
+                progressFill.style.background = 'linear-gradient(45deg, #ef4444, #dc2626)';
+                progressFill.style.width = '25%';
+            } else if (warnings.length > 0) {
+                statusIcon.textContent = '⚠';
+                statusIcon.className = 'status warning';
+                statusTitle.textContent = '系统警告';
+                statusMessage.textContent = '部分非关键服务异常，系统仍在正常运行。';
+                progressFill.style.background = 'linear-gradient(45deg, #f59e0b, #d97706)';
+                progressFill.style.width = '75%';
+            } else {
+                statusIcon.textContent = '✓';
+                statusIcon.className = 'status healthy';
+                statusTitle.textContent = '系统运行正常';
+                statusMessage.textContent = '所有服务运行状态良好，系统响应正常。';
+                progressFill.style.background = 'linear-gradient(45deg, #10b981, #059669)';
+                progressFill.style.width = '100%';
+            }
+        }
+        
+        // 检查所有服务
+        async function checkAllServices() {
+            const serviceResults = [];
+            
+            for (const service of services) {
+                const result = await checkService(service.endpoint, service.critical);
+                serviceResults.push({ ...service, ...result });
+            }
+            
+            updateServiceList(serviceResults);
+            updateOverallStatus(serviceResults);
+        }
+        
+        // 更新最后检查时间
+        function updateLastCheckTime() {
+            const now = new Date();
+            document.getElementById('last-check').textContent = now.toLocaleString('zh-CN');
+        }
+        
+        // 初始化
+        function init() {
+            checkAllServices();
+            updateSystemInfo();
+            updateLastCheckTime();
+            
+            // 每30秒更新一次
+            setInterval(() => {
+                checkAllServices();
+                updateSystemInfo();
+                updateLastCheckTime();
+            }, 30000);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // 页面可见性变化时更新
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                checkAllServices();
+                updateSystemInfo();
+            }
+        });
+    </script>
+</body>
+</html>

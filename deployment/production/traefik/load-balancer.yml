@@ -1,0 +1,411 @@
+# Traefik负载均衡器配置 - 生产环境
+# 版本: v3.0
+# 功能: 负载均衡、健康检查、故障转移、会话保持
+
+# 全局配置
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+# API配置
+api:
+  dashboard: true
+  insecure: false
+  debug: false
+
+# 服务器配置
+serversTransport:
+  insecureSkipVerify: false
+  maxIdleConnsPerHost: 10
+  forwardingTimeouts:
+    dialTimeout: 30s
+    responseHeaderTimeout: 30s
+    idleConnTimeout: 90s
+
+# 入口点配置
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entrypoint:
+          to: websecure
+          scheme: https
+          permanent: true
+      middlewares:
+        - security-headers@file
+        - compression@file
+        - rate-limit@file
+
+  websecure:
+    address: ":443"
+    http:
+      middlewares:
+        - security-headers@file
+        - compression@file
+
+  traefik:
+    address: ":8080"
+
+# 提供程序配置
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: x402-network
+    watch: true
+    constraints: "Label(`traefik.enable`, `true`)"
+
+  file:
+    filename: /etc/traefik/traefik.yml
+    watch: true
+
+# 证书解析器
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: admin@x402.example.com
+      storage: /etc/traefik/acme.json
+      httpChallenge:
+        entryPoint: web
+      dnsChallenge:
+        provider: cloudflare
+        delayBeforeCheck: 0
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"
+
+# 日志配置
+log:
+  level: INFO
+  filePath: "/var/log/traefik.log"
+  format: json
+
+accessLog:
+  filePath: "/var/log/access.log"
+  bufferingSize: 100
+  filters:
+    statusCodes:
+      - "200"
+      - "300-302"
+      - "400-499"
+      - "500-599"
+    retryAttempts: true
+    minDuration: "10ms"
+  fields:
+    defaultMode: drop
+    headers:
+      defaultMode: drop
+      names:
+        User-Agent: keep
+        Authorization: drop
+        Content-Type: keep
+
+# 指标配置
+metrics:
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true
+    buckets:
+      - 0.1
+      - 0.3
+      - 1.2
+      - 5.0
+    addRoutersLabels: true
+
+# 追踪配置
+tracing:
+  jaeger:
+    samplingServerURL: http://jaeger:5778/sampling
+    localAgentHostPort: jaeger:6831
+    gen128Bit: true
+    propagation: b3
+
+# HTTP中间件配置
+http:
+  middlewares:
+    # 安全头中间件
+    security-headers:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+        accessControlAllowOriginList:
+          - "https://x402.example.com"
+          - "https://www.x402.example.com"
+        accessControlMaxAge: 100
+        hostsProxyHeaders:
+          - "X-Forwarded-Host"
+        referrerPolicy: "same-origin"
+        stsSeconds: 63072000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        customFrameOptionsValue: "SAMEORIGIN"
+        customResponseHeaders:
+          X-Frame-Options: "SAMEORIGIN"
+          X-Content-Type-Options: "nosniff"
+          X-XSS-Protection: "1; mode=block"
+          Strict-Transport-Security: "max-age=63072000; includeSubDomains; preload"
+
+    # 压缩中间件
+    compression:
+      compress: {}
+
+    # 速率限制中间件
+    rate-limit:
+      rateLimit:
+        burst: 200
+        average: 100
+        period: 1m
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
+
+    # IP白名单中间件
+    whitelist-ip:
+      ipWhiteList:
+        sourceRange:
+          - "127.0.0.1/32"
+          - "10.0.0.0/8"
+          - "172.16.0.0/12"
+          - "192.168.0.0/16"
+
+    # 认证中间件
+    basic-auth:
+      basicAuth:
+        users:
+          - "admin:$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi"
+
+    # 重定向中间件
+    redirect-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    # 错误页面中间件
+    error-pages:
+      errors:
+        status:
+          - "400-499"
+          - "500-599"
+        service: error-pages
+        query: "/{status}.html"
+
+    # 缓存中间件
+    cache:
+      headers:
+        defaultCachePolicy:
+          forStatusCodes:
+            - "200"
+            - "301"
+            - "302"
+          defaultCacheControl: "public, max-age=3600"
+
+# TCP/UDP配置
+tcp:
+  routers:
+    x402-tcp:
+      rule: HostSNI(`*`)
+      service: x402-service
+      tls:
+        passthrough: true
+
+  services:
+    x402-service:
+      loadBalancer:
+        servers:
+          - address: "x402-frontend-1:80"
+          - address: "x402-frontend-2:80"
+          - address: "x402-frontend-3:80"
+        healthCheck:
+          path: "/health"
+          interval: 30s
+          timeout: 10s
+          retries: 3
+        sticky:
+          cookie:
+            name: "sticky-session"
+            secure: true
+            httpOnly: true
+            sameSite: "lax"
+
+# 负载均衡配置
+# 动态配置文件
+dynamic:
+  http:
+    services:
+      # 前端服务负载均衡
+      frontend-service:
+        loadBalancer:
+          servers:
+            - url: "http://x402-frontend-1:80"
+              weight: 1
+            - url: "http://x402-frontend-2:80"
+              weight: 1
+            - url: "http://x402-frontend-3:80"
+              weight: 1
+          healthCheck:
+            path: "/health"
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            scheme: "http"
+          sticky:
+            cookie:
+              name: "frontend-sticky"
+              secure: true
+              httpOnly: true
+              sameSite: "lax"
+              maxAge: 3600
+
+      # API服务负载均衡
+      api-service:
+        loadBalancer:
+          servers:
+            - url: "http://x402-api-1:3000"
+              weight: 1
+            - url: "http://x402-api-2:3000"
+              weight: 1
+            - url: "http://x402-api-3:3000"
+              weight: 1
+          healthCheck:
+            path: "/api/health"
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            scheme: "http"
+          sticky:
+            cookie:
+              name: "api-sticky"
+              secure: true
+              httpOnly: true
+              sameSite: "lax"
+              maxAge: 1800
+
+      # 支付服务负载均衡
+      payment-service:
+        loadBalancer:
+          servers:
+            - url: "http://x402-payment-1:8080"
+              weight: 1
+            - url: "http://x402-payment-2:8080"
+              weight: 1
+          healthCheck:
+            path: "/health"
+            interval: 30s
+            timeout: 10s
+            retries: 3
+            scheme: "http"
+          sticky:
+            cookie:
+              name: "payment-sticky"
+              secure: true
+              httpOnly: true
+              sameSite: "strict"
+              maxAge: 900
+
+      # 错误页面服务
+      error-pages:
+        loadBalancer:
+          servers:
+            - url: "http://error-pages:80"
+
+    routers:
+      # 前端路由
+      frontend:
+        rule: "Host(`x402.example.com`) || Host(`www.x402.example.com`)"
+        service: "frontend-service"
+        priority: 1000
+        middlewares:
+          - "security-headers"
+          - "compression"
+          - "rate-limit"
+        tls:
+          certResolver: "letsencrypt"
+          options: "default"
+
+      # API路由
+      api:
+        rule: "Host(`api.x402.example.com`)"
+        service: "api-service"
+        priority: 2000
+        middlewares:
+          - "security-headers"
+          - "compression"
+          - "rate-limit"
+        tls:
+          certResolver: "letsencrypt"
+          options: "default"
+
+      # 支付服务路由
+      payment:
+        rule: "Host(`payment.x402.example.com`)"
+        service: "payment-service"
+        priority: 3000
+        middlewares:
+          - "security-headers"
+          - "compression"
+          - "rate-limit"
+          - "whitelist-ip"
+        tls:
+          certResolver: "letsencrypt"
+          options: "default"
+
+      # 管理后台路由
+      admin:
+        rule: "Host(`admin.x402.example.com`)"
+        service: "frontend-service"
+        priority: 4000
+        middlewares:
+          - "security-headers"
+          - "basic-auth"
+          - "rate-limit"
+        tls:
+          certResolver: "letsencrypt"
+          options: "default"
+
+    # TLS选项
+    tls:
+      options:
+        default:
+          minVersion: "VersionTLS12"
+          maxVersion: "VersionTLS13"
+          sslStrategies:
+            - "tls.SniStrict"
+          cipherSuites:
+            - "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+            - "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+            - "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+          curvePreferences:
+            - CurveP521
+            - CurveP384
+
+# 故障转移配置
+# 备用服务配置
+failover:
+  services:
+    frontend-failover:
+      loadBalancer:
+        servers:
+          - url: "http://backup-frontend:80"
+        healthCheck:
+          path: "/health"
+          interval: 60s
+          timeout: 15s
+          retries: 2
+
+# 监控配置
+observability:
+  healthCheck:
+    interval: 30s
+    path: "/ping"
+  metrics:
+    service: "traefik"
+    address: ":8080"

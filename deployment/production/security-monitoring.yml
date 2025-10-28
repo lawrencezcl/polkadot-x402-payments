@@ -1,0 +1,774 @@
+# 安全监控配置
+# X402支付系统安全监控和告警配置
+
+# =============================================================================
+# 监控基础配置
+# =============================================================================
+
+# 全局监控设置
+global_monitoring:
+  enabled: true
+  collection_interval: 30s  # 数据收集间隔
+  retention_period: "30d"   # 数据保留期
+  storage_backend: "prometheus"
+  alert_manager: "alertmanager"
+
+# =============================================================================
+# 安全事件监控
+# =============================================================================
+
+# 安全事件类型
+security_events:
+  # 认证相关事件
+  authentication:
+    - failed_login
+    - successful_login
+    - password_reset
+    - mfa_verification
+    - session_timeout
+    - privilege_escalation
+    
+  # 授权相关事件
+  authorization:
+    - unauthorized_access
+    - permission_denied
+    - role_change
+    - access_violation
+    
+  # 数据安全事件
+  data_security:
+    - data_breach
+    - data_exfiltration
+    - unauthorized_data_access
+    - data_modification
+    - encryption_failure
+    
+  # 系统安全事件
+  system_security:
+    - malware_detection
+    - virus_scan
+    - intrusion_attempt
+    - system_compromise
+    - configuration_change
+    
+  # 网络安全事件
+  network_security:
+    - ddos_attack
+    - port_scan
+    - suspicious_traffic
+    - ssl_certificate_issue
+    - connection_anomaly
+
+# =============================================================================
+# 实时监控规则
+# =============================================================================
+
+# 实时监控配置
+real_time_monitoring:
+  enabled: true
+  
+  # 监控频率
+  frequency: 10s
+  
+  # 监控范围
+  scope:
+    - "authentication_failures"
+    - "authorization_violations"
+    - "rate_limit_exceeded"
+    - "suspicious_activities"
+    - "system_errors"
+    - "performance_anomalies"
+
+# =============================================================================
+# 告警规则配置
+# =============================================================================
+
+# Prometheus告警规则
+alert_rules:
+  groups:
+    # 认证安全告警
+    - name: authentication_security
+      rules:
+        # 高频登录失败
+        - alert: HighLoginFailureRate
+          expr: rate(authentication_failures_total[5m]) > 0.1
+          for: 2m
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "高频登录失败检测"
+            description: "登录失败率超过阈值：{{ $value }} 次/秒"
+            
+        # 暴力破解攻击
+        - alert: BruteForceAttack
+          expr: increase(authentication_failures_total[1m]) > 50
+          for: 30s
+          labels:
+            severity: critical
+            category: security
+          annotations:
+            summary: "检测到暴力破解攻击"
+            description: "1分钟内登录失败超过50次"
+            
+        # 异常登录时间
+        - alert: AbnormalLoginTime
+          expr: hour() < 6 or hour() > 22
+          for: 5m
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "异常登录时间检测"
+            description: "在非正常时间检测到登录活动"
+    
+    # 授权安全告警
+    - name: authorization_security
+      rules:
+        # 未授权访问尝试
+        - alert: UnauthorizedAccessAttempt
+          expr: rate(authorization_violations_total[5m]) > 0.05
+          for: 1m
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "未授权访问尝试"
+            description: "未授权访问尝试率：{{ $value }} 次/秒"
+            
+        # 权限提升尝试
+        - alert: PrivilegeEscalationAttempt
+          expr: increase(privilege_escalation_attempts_total[5m]) > 0
+          for: 0s
+          labels:
+            severity: critical
+            category: security
+          annotations:
+            summary: "权限提升尝试"
+            description: "检测到权限提升尝试"
+    
+    # 网络安全告警
+    - name: network_security
+      rules:
+        # DDoS攻击检测
+        - alert: DDoSAttackDetected
+          expr: rate(http_requests_total[1m]) > 1000
+          for: 30s
+          labels:
+            severity: critical
+            category: security
+          annotations:
+            summary: "DDoS攻击检测"
+            description: "请求频率异常高：{{ $value }} 请求/秒"
+            
+        # 端口扫描检测
+        - alert: PortScanDetected
+          expr: increase(port_scan_attempts_total[5m]) > 100
+          for: 1m
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "端口扫描检测"
+            description: "检测到端口扫描活动"
+            
+        # 异常流量检测
+        - alert: AbnormalTrafficDetected
+          expr: rate(http_requests_total[5m]) > 2 * avg_over_time(rate(http_requests_total[5m])[1h:])
+          for: 3m
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "异常流量检测"
+            description: "流量异常增长，超出正常水平2倍"
+    
+    # 系统安全告警
+    - name: system_security
+      rules:
+        # 恶意软件检测
+        - alert: MalwareDetected
+          expr: increase(malware_detections_total[5m]) > 0
+          for: 0s
+          labels:
+            severity: critical
+            category: security
+          annotations:
+            summary: "恶意软件检测"
+            description: "系统检测到恶意软件"
+            
+        # 系统配置变更
+        - alert: SystemConfigurationChange
+          expr: increase(configuration_changes_total[5m]) > 0
+          for: 0s
+          labels:
+            severity: info
+            category: security
+          annotations:
+            summary: "系统配置变更"
+            description: "系统配置发生变更"
+            
+        # SSL证书问题
+        - alert: SSLCertificateIssue
+          expr: ssl_certificate_expiry_days < 30
+          for: 1h
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "SSL证书即将过期"
+            description: "SSL证书将在 {{ $value }} 天后过期"
+    
+    # 数据安全告警
+    - name: data_security
+      rules:
+        # 数据泄露检测
+        - alert: DataBreachDetected
+          expr: increase(data_breach_attempts_total[5m]) > 0
+          for: 0s
+          labels:
+            severity: critical
+            category: security
+          annotations:
+            summary: "数据泄露尝试检测"
+            description: "检测到数据泄露尝试"
+            
+        # 异常数据访问
+        - alert: AbnormalDataAccess
+          expr: rate(data_access_total[5m]) > 10 * avg_over_time(rate(data_access_total[5m])[1h:])
+          for: 2m
+          labels:
+            severity: warning
+            category: security
+          annotations:
+            summary: "异常数据访问"
+            description: "数据访问量异常增长"
+
+# =============================================================================
+# 日志监控
+# =============================================================================
+
+# 安全日志监控
+security_log_monitoring:
+  enabled: true
+  
+  # 监控的日志文件
+  log_files:
+    - "/var/log/nginx/access.log"
+    - "/var/log/nginx/error.log"
+    - "/var/log/nginx/security.log"
+    - "/var/log/auth.log"
+    - "/var/log/syslog"
+    - "/var/log/x402-api.log"
+  
+  # 日志分析规则
+  log_analysis_rules:
+    # SQL注入检测
+    - name: sql_injection_detection
+      pattern: "(union|select|insert|delete|drop|update|create|alter).*(from|table|database)"
+      action: "alert"
+      severity: "high"
+      
+    # XSS攻击检测
+    - name: xss_attack_detection
+      pattern: "(<script|javascript:|onload=|onerror=)"
+      action: "alert"
+      severity: "medium"
+      
+    # 路径遍历检测
+    - name: path_traversal_detection
+      pattern: "(\\.\\./|\\.\\.\\\\|%2e%2e%2f)"
+      action: "alert"
+      severity: "high"
+      
+    # 恶意文件上传检测
+    - name: malicious_file_upload_detection
+      pattern: "\\.(php|asp|jsp|exe|bat|sh|py|pl)$"
+      action: "block"
+      severity: "high"
+      
+    # 异常User-Agent检测
+    - name: suspicious_user_agent_detection
+      pattern: "(sqlmap|nikto|nmap|masscan|dirbuster|acunetix)"
+      action: "alert"
+      severity: "medium"
+
+# =============================================================================
+# 性能监控
+# =============================================================================
+
+# 性能监控指标
+performance_monitoring:
+  enabled: true
+  
+  # 响应时间监控
+  response_time:
+    enabled: true
+    thresholds:
+      warning: 1000ms  # 1秒
+      critical: 5000ms # 5秒
+      
+  # 吞吐量监控
+  throughput:
+    enabled: true
+    thresholds:
+      warning: 1000rps  # 1000请求/秒
+      critical: 5000rps # 5000请求/秒
+      
+  # 错误率监控
+  error_rate:
+    enabled: true
+    thresholds:
+      warning: 5%       # 5%错误率
+      critical: 10%     # 10%错误率
+      
+  # 资源使用监控
+  resource_usage:
+    enabled: true
+    metrics:
+      cpu_usage:
+        warning: 80%
+        critical: 90%
+      memory_usage:
+        warning: 85%
+        critical: 95%
+      disk_usage:
+        warning: 80%
+        critical: 90%
+      network_io:
+        warning: "100MB/s"
+        critical: "500MB/s"
+
+# =============================================================================
+# 异常检测
+# =============================================================================
+
+# 异常检测算法
+anomaly_detection:
+  enabled: true
+  
+  # 检测算法
+  algorithms:
+    # 统计异常检测
+    statistical:
+      enabled: true
+      method: "z_score"  # z_score/iqr/isolation_forest
+      threshold: 3       # 标准差倍数
+      
+    # 机器学习异常检测
+    machine_learning:
+      enabled: true
+      model: "isolation_forest"
+      training_period: "7d"
+      
+    # 时间序列异常检测
+    time_series:
+      enabled: true
+      method: "seasonal_decomposition"
+      seasonality: "24h"
+  
+  # 异常类型
+  anomaly_types:
+    # 流量异常
+    traffic_anomaly:
+      enabled: true
+      metrics:
+        - "request_rate"
+        - "connection_count"
+        - "bandwidth_usage"
+        
+    # 行为异常
+    behavior_anomaly:
+      enabled: true
+      metrics:
+        - "user_activity_pattern"
+        - "access_pattern"
+        - "api_usage_pattern"
+        
+    # 性能异常
+    performance_anomaly:
+      enabled: true
+      metrics:
+        - "response_time"
+        - "error_rate"
+        - "resource_utilization"
+
+# =============================================================================
+# 威胁情报
+# =============================================================================
+
+# 威胁情报集成
+threat_intelligence:
+  enabled: true
+  
+  # 威胁情报源
+  sources:
+    # 恶意IP数据库
+    malicious_ip_feeds:
+      - url: "https://feeds.dshield.org/block.txt"
+        update_interval: "1h"
+        
+    # 恶意域名数据库
+    malicious_domain_feeds:
+      - url: "https://mirror1.malwaredomains.com/files/domains.txt"
+        update_interval: "1d"
+        
+    # 威胁指标
+    threat_indicators:
+      - type: "ip"
+        source: "internal_threat_intel"
+      - type: "domain"
+        source: "internal_threat_intel"
+      - type: "hash"
+        source: "internal_threat_intel"
+  
+  # 自动响应
+  auto_response:
+    enabled: true
+    actions:
+      - "block_ip"
+      - "alert_security_team"
+      - "increase_monitoring"
+      - "quarantine_session"
+
+# =============================================================================
+# 安全仪表板
+# =============================================================================
+
+# 安全仪表板配置
+security_dashboard:
+  enabled: true
+  
+  # 仪表板组件
+  components:
+    # 实时威胁态势
+    threat_landscape:
+      enabled: true
+      refresh_interval: 30s
+      metrics:
+        - "active_threats"
+        - "blocked_attacks"
+        - "security_score"
+        
+    # 认证安全面板
+    authentication_security:
+      enabled: true
+      metrics:
+        - "login_success_rate"
+        - "failed_login_attempts"
+        - "mfa_adoption_rate"
+        
+    # 网络安全面板
+    network_security:
+      enabled: true
+      metrics:
+        - "ddos_attacks_blocked"
+        - "suspicious_traffic"
+        - "ssl_certificate_status"
+        
+    # 合规性面板
+    compliance_dashboard:
+      enabled: true
+      standards:
+        - "PCI_DSS"
+        - "GDPR"
+        - "ISO_27001"
+        
+  # 可视化配置
+  visualization:
+    charts:
+      - "line_chart"
+      - "bar_chart"
+      - "pie_chart"
+      - "heatmap"
+      - "gauge"
+      
+  # 导出配置
+  export:
+    formats:
+      - "PDF"
+      - "Excel"
+      - "JSON"
+    schedule: "daily"
+
+# =============================================================================
+# 事件响应
+# =============================================================================
+
+# 安全事件响应
+incident_response:
+  enabled: true
+  
+  # 响应级别
+  severity_levels:
+    # 紧急级别
+    critical:
+      response_time: "5m"
+      escalation_time: "15m"
+      notification_channels:
+        - "email"
+        - "sms"
+        - "slack"
+        - "phone_call"
+        
+    # 高优先级
+    high:
+      response_time: "15m"
+      escalation_time: "1h"
+      notification_channels:
+        - "email"
+        - "slack"
+        
+    # 中优先级
+    medium:
+      response_time: "1h"
+      escalation_time: "4h"
+      notification_channels:
+        - "email"
+        
+    # 低优先级
+    low:
+      response_time: "4h"
+      escalation_time: "24h"
+      notification_channels:
+        - "email"
+  
+  # 自动化响应
+  automated_response:
+    enabled: true
+    
+    # 响应动作
+    actions:
+      # IP封禁
+      - trigger: "ddos_attack"
+        action: "block_ip"
+        duration: "1h"
+        
+      # 会话终止
+      - trigger: "brute_force_attack"
+        action: "terminate_session"
+        
+      # 账户锁定
+      - trigger: "multiple_failed_logins"
+        action: "lock_account"
+        duration: "30m"
+        
+      # 提升监控级别
+      - trigger: "suspicious_activity"
+        action: "increase_monitoring"
+        
+  # 事件升级
+  escalation_rules:
+    - condition: "no_response_in_15m"
+      action: "escalate_to_manager"
+    - condition: "no_response_in_1h"
+      action: "escalate_to_director"
+    - condition: "critical_threat_detected"
+      action: "immediate_escalation"
+
+# =============================================================================
+# 报告生成
+# =============================================================================
+
+# 安全报告配置
+security_reporting:
+  enabled: true
+  
+  # 报告类型
+  report_types:
+    # 日报
+    daily_report:
+      enabled: true
+      schedule: "0 9 * * *"  # 每天上午9点
+      recipients:
+        - "security-team@x402.example.com"
+      content:
+        - "security_summary"
+        - "threat_landscape"
+        - "incident_summary"
+        - "compliance_status"
+        
+    # 周报
+    weekly_report:
+      enabled: true
+      schedule: "0 9 * * 1"  # 每周一上午9点
+      recipients:
+        - "security-team@x402.example.com"
+        - "management@x402.example.com"
+      content:
+        - "weekly_security_summary"
+        - "trend_analysis"
+        - "risk_assessment"
+        - "recommendations"
+        
+    # 月报
+    monthly_report:
+      enabled: true
+      schedule: "0 9 1 * *"  # 每月1号上午9点
+      recipients:
+        - "security-team@x402.example.com"
+        - "management@x402.example.com"
+        - "board@x402.example.com"
+      content:
+        - "monthly_security_summary"
+        - "compliance_report"
+        - "risk_matrix"
+        - "security_kpis"
+        - "budget_impact"
+  
+  # 报告格式
+  report_formats:
+    - "PDF"
+    - "HTML"
+    - "Excel"
+    
+  # 报告存储
+  report_storage:
+    location: "/var/security/reports/"
+    retention: "1y"
+    backup: true
+
+# =============================================================================
+# 合规性监控
+# =============================================================================
+
+# 合规性检查
+compliance_monitoring:
+  enabled: true
+  
+  # 合规性标准
+  standards:
+    # PCI DSS
+    pci_dss:
+      enabled: true
+      requirements:
+        - "requirement_1: firewall_configuration"
+        - "requirement_2: default_passwords"
+        - "requirement_3: stored_data_protection"
+        - "requirement_4: encrypted_transmission"
+        - "requirement_5: antivirus_software"
+        - "requirement_6: secure_systems"
+        - "requirement_7: access_control"
+        - "requirement_8: user_identification"
+        - "requirement_9: physical_access"
+        - "requirement_10: monitoring"
+        - "requirement_11: testing"
+        - "requirement_12: security_policy"
+        
+    # GDPR
+    gdpr:
+      enabled: true
+      requirements:
+        - "data_protection_by_design"
+        - "consent_management"
+        - "data_subject_rights"
+        - "breach_notification"
+        - "data_protection_officer"
+        - "privacy_impact_assessment"
+        
+    # ISO 27001
+    iso_27001:
+      enabled: true
+      controls:
+        - "A.5: information_security_policies"
+        - "A.6: organization_of_information_security"
+        - "A.7: human_resource_security"
+        - "A.8: asset_management"
+        - "A.9: access_control"
+        - "A.10: cryptography"
+        - "A.11: physical_and_environmental_security"
+        - "A.12: operations_security"
+        - "A.13: communications_security"
+        - "A.14: system_acquisition"
+        - "A.15: supplier_relationships"
+        - "A.16: incident_management"
+        - "A.17: business_continuity"
+        - "A.18: compliance"
+
+# =============================================================================
+# 监控配置示例
+# =============================================================================
+
+# Prometheus配置示例
+prometheus_config_example: |
+  global:
+    scrape_interval: 30s
+    evaluation_interval: 30s
+  
+  rule_files:
+    - "/etc/prometheus/rules/*.yml"
+  
+  scrape_configs:
+    - job_name: 'nginx'
+      static_configs:
+        - targets: ['nginx:9113']
+      
+    - job_name: 'x402-api'
+      static_configs:
+        - targets: ['x402-api:3000']
+      metrics_path: /metrics
+      
+    - job_name: 'security-monitor'
+      static_configs:
+        - targets: ['security-monitor:8080']
+
+# AlertManager配置示例
+alertmanager_config_example: |
+  global:
+    smtp_smarthost: 'smtp.example.com:587'
+    smtp_from: 'alerts@x402.example.com'
+  
+  route:
+    group_by: ['alertname', 'severity']
+    group_wait: 10s
+    group_interval: 10s
+    repeat_interval: 1h
+    receiver: 'web.hook'
+    routes:
+      - match:
+          severity: critical
+        receiver: 'critical-alerts'
+        
+  receivers:
+    - name: 'web.hook'
+      webhook_configs:
+        - url: 'http://127.0.0.1:5001/'
+        
+    - name: 'critical-alerts'
+      email_configs:
+        - to: 'security-team@x402.example.com'
+          subject: 'CRITICAL: {{ .GroupLabels.alertname }}'
+          body: |
+            {{ range .Alerts }}
+            Alert: {{ .Annotations.summary }}
+            Description: {{ .Annotations.description }}
+            {{ end }}
+
+# =============================================================================
+# 部署和维护
+# =============================================================================
+
+# 监控部署
+monitoring_deployment:
+  # 容器化部署
+  docker:
+    enabled: true
+    image: "prom/prometheus:latest"
+    replicas: 2
+    
+  # 高可用配置
+  high_availability:
+    enabled: true
+    cluster_size: 3
+    
+  # 数据备份
+  backup:
+    enabled: true
+    schedule: "0 2 * * *"
+    retention: "30d"
+    
+  # 性能优化
+  performance:
+    retention: "30d"
+    max_samples: "100000000"
+    query_timeout: "1m"

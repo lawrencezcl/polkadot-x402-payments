@@ -1,0 +1,654 @@
+# API限流和防护配置
+# X402支付系统API限流和安全防护配置
+
+# =============================================================================
+# 基础限流配置
+# =============================================================================
+
+# 全局限流设置
+global_rate_limiting:
+  enabled: true
+  storage_type: "redis"  # redis/memory/shared
+  distributed: true
+  sync_interval: 1s
+
+# =============================================================================
+# IP基础限流
+# =============================================================================
+
+# 基于IP的速率限制
+ip_rate_limiting:
+  enabled: true
+  
+  # 限制区域配置
+  zones:
+    # 登录接口 - 严格限制
+    login:
+      zone_size: "10m"  # 10MB共享内存
+      rate: "5r/m"      # 每分钟5次请求
+      burst: 3          # 突发请求数
+      nodelay: true     # 不延迟处理
+      
+    # API接口 - 中等限制
+    api:
+      zone_size: "10m"
+      rate: "30r/m"     # 每分钟30次请求
+      burst: 20
+      nodelay: true
+      
+    # 通用接口 - 宽松限制
+    general:
+      zone_size: "10m"
+      rate: "60r/m"     # 每分钟60次请求
+      burst: 40
+      nodelay: true
+      
+    # 支付接口 - 严格限制
+    payment:
+      zone_size: "10m"
+      rate: "10r/m"     # 每分钟10次请求
+      burst: 5
+      nodelay: true
+      
+    # 文件上传 - 特殊限制
+    upload:
+      zone_size: "10m"
+      rate: "5r/m"      # 每分钟5次上传
+      burst: 2
+      nodelay: true
+      
+    # WebSocket连接
+    websocket:
+      zone_size: "10m"
+      rate: "10r/m"     # 每分钟10次连接
+      burst: 5
+      nodelay: true
+
+# =============================================================================
+# 连接数限制
+# =============================================================================
+
+# 并发连接限制
+connection_limiting:
+  enabled: true
+  
+  # 基于IP的连接限制
+  per_ip:
+    zone_size: "10m"
+    max_connections: 20
+    
+  # 基于用户的连接限制
+  per_user:
+    zone_size: "10m"
+    max_connections: 10
+    
+  # 全局连接限制
+  global:
+    max_connections: 1000
+
+# =============================================================================
+# 路径特定限流
+# =============================================================================
+
+# API路径限流配置
+path_specific_limits:
+  # 认证相关
+  "/api/auth/login":
+    rate: "5r/m"
+    burst: 3
+    nodelay: true
+    block_duration: "10m"  # 超出限制后封锁10分钟
+    
+  "/api/auth/register":
+    rate: "3r/m"
+    burst: 2
+    nodelay: true
+    block_duration: "30m"
+    
+  "/api/auth/logout":
+    rate: "10r/m"
+    burst: 5
+    nodelay: true
+    
+  # 支付相关
+  "/api/payment/create":
+    rate: "10r/m"
+    burst: 5
+    nodelay: true
+    block_duration: "5m"
+    
+  "/api/payment/confirm":
+    rate: "20r/m"
+    burst: 10
+    nodelay: true
+    block_duration: "2m"
+    
+  "/api/payment/cancel":
+    rate: "5r/m"
+    burst: 3
+    nodelay: true
+    block_duration: "10m"
+    
+  # 用户相关
+  "/api/user/profile":
+    rate: "30r/m"
+    burst: 20
+    nodelay: true
+    
+  "/api/user/settings":
+    rate: "10r/m"
+    burst: 5
+    nodelay: true
+    
+  # 管理员相关
+  "/api/admin/*":
+    rate: "100r/m"
+    burst: 50
+    nodelay: true
+    require_auth: true
+    
+  # 公共API
+  "/api/public/*":
+    rate: "60r/m"
+    burst: 40
+    nodelay: true
+    
+  # WebSocket
+  "/ws/*":
+    rate: "10r/m"
+    burst: 5
+    nodelay: true
+    connection_limit: 5
+
+# =============================================================================
+# 用户基础限流
+# =============================================================================
+
+# 基于用户ID的限流
+user_rate_limiting:
+  enabled: true
+  header_name: "X-User-ID"
+  
+  # 用户等级配置
+  user_tiers:
+    # 免费用户
+    free:
+      rate: "30r/m"
+      burst: 15
+      daily_limit: 1000
+      monthly_limit: 10000
+      
+    # 付费用户
+    premium:
+      rate: "100r/m"
+      burst: 50
+      daily_limit: 10000
+      monthly_limit: 100000
+      
+    # 企业用户
+    enterprise:
+      rate: "500r/m"
+      burst: 200
+      daily_limit: 100000
+      monthly_limit: 1000000
+      
+    # 管理员
+    admin:
+      rate: "1000r/m"
+      burst: 500
+      daily_limit: "unlimited"
+      monthly_limit: "unlimited"
+
+# =============================================================================
+# API密钥限流
+# =============================================================================
+
+# 基于API密钥的限流
+api_key_rate_limiting:
+  enabled: true
+  header_name: "X-API-Key"
+  
+  # API密钥类型
+  key_types:
+    # 公共API密钥
+    public:
+      rate: "60r/m"
+      burst: 30
+      daily_limit: 5000
+      restrictions:
+        - "read_only"
+        
+    # 私有API密钥
+    private:
+      rate: "200r/m"
+      burst: 100
+      daily_limit: 50000
+      restrictions:
+        - "read_write"
+        
+    # 管理员API密钥
+    admin:
+      rate: "1000r/m"
+      burst: 500
+      daily_limit: "unlimited"
+      restrictions:
+        - "full_access"
+
+# =============================================================================
+# DDoS防护
+# =============================================================================
+
+# DDoS防护配置
+ddos_protection:
+  enabled: true
+  
+  # 连接数限制
+  connection_limits:
+    per_ip: 100
+    per_subnet: 1000
+    global: 10000
+    
+  # 请求频率限制
+  request_limits:
+    per_second: 100
+    per_minute: 1000
+    per_hour: 10000
+    
+  # 突发请求检测
+  burst_detection:
+    threshold: 50  # 50个请求
+    window: "10s"  # 10秒窗口
+    action: "block"  # block/ban/throttle
+    
+  # 慢速攻击防护
+  slow_attack_protection:
+    enabled: true
+    min_request_rate: "1r/s"
+    timeout: "30s"
+
+# =============================================================================
+# 恶意请求检测
+# =============================================================================
+
+# 恶意请求检测
+malicious_request_detection:
+  enabled: true
+  
+  # SQL注入检测
+  sql_injection:
+    enabled: true
+    patterns:
+      - "union.*select"
+      - "drop.*table"
+      - "insert.*into"
+      - "delete.*from"
+    action: "block"
+    
+  # XSS攻击检测
+  xss_detection:
+    enabled: true
+    patterns:
+      - "<script"
+      - "javascript:"
+      - "onload="
+      - "onerror="
+    action: "block"
+    
+  # 路径遍历攻击检测
+  path_traversal:
+    enabled: true
+    patterns:
+      - "\\.\\./"
+      - "\\.\\.\\\\"
+      - "%2e%2e%2f"
+    action: "block"
+    
+  # 恶意文件上传检测
+  malicious_file_detection:
+    enabled: true
+    forbidden_extensions:
+      - ".php"
+      - ".asp"
+      - ".jsp"
+      - ".exe"
+      - ".bat"
+      - ".sh"
+    action: "block"
+
+# =============================================================================
+# 地理限制
+# =============================================================================
+
+# 地理访问限制
+geo_restrictions:
+  enabled: true
+  
+  # 允许的国家
+  allowed_countries:
+    - "CN"
+    - "US"
+    - "SG"
+    - "HK"
+    - "TW"
+    
+  # 禁止的国家
+  blocked_countries:
+    - "KP"  # 朝鲜
+    - "IR"  # 伊朗
+    - "SY"  # 叙利亚
+    
+  # 高风险地区
+  high_risk_countries:
+    - "RU"  # 俄罗斯
+    - "NG"  # 尼日利亚
+    - "UA"  # 乌克兰
+    
+  # 高风险地区额外限制
+  high_risk_restrictions:
+    rate_multiplier: 0.1  # 降低90%速率
+    require_verification: true
+
+# =============================================================================
+# 时间基础限制
+# =============================================================================
+
+# 时间基础访问控制
+time_based_restrictions:
+  enabled: true
+  
+  # 维护时间窗口
+  maintenance_window:
+    start: "02:00"
+    end: "04:00"
+    action: "rate_limit"  # rate_limit/block/allow
+    
+  # 高峰时段限制
+  peak_hours:
+    enabled: true
+    hours:
+      - "09:00-18:00"  # 工作时间
+    rate_multiplier: 0.5  # 降低50%速率
+    
+  # 夜间限制
+  night_hours:
+    enabled: true
+    hours:
+      - "22:00-06:00"
+    rate_multiplier: 0.3  # 降低70%速率
+    
+  # 周末限制
+  weekend_restrictions:
+    enabled: true
+    rate_multiplier: 0.7  # 降低30%速率
+
+# =============================================================================
+# 行为分析
+# =============================================================================
+
+# 用户行为分析
+behavioral_analysis:
+  enabled: true
+  
+  # 异常行为检测
+  anomaly_detection:
+    enabled: true
+    sensitivity: "medium"  # low/medium/high
+    
+    # 检测模式
+    patterns:
+      # 快速连续请求
+      rapid_requests:
+        threshold: 10
+        window: "30s"
+        action: "throttle"
+        
+      # 异常路径访问
+      unusual_paths:
+        enabled: true
+        action: "monitor"
+        
+      # 异常User-Agent
+      unusual_user_agent:
+        enabled: true
+        action: "monitor"
+        
+      # 异常Referrer
+      unusual_referrer:
+        enabled: true
+        action: "monitor"
+
+# =============================================================================
+# 动态限流
+# =============================================================================
+
+# 动态限流调整
+dynamic_rate_limiting:
+  enabled: true
+  
+  # 基于系统负载
+  load_based:
+    enabled: true
+    thresholds:
+      cpu_usage: 80      # CPU使用率80%
+      memory_usage: 85   # 内存使用率85%
+      response_time: 1000  # 响应时间1000ms
+    adjustment_factor: 0.5  # 降低50%速率
+    
+  # 基于错误率
+  error_based:
+    enabled: true
+    thresholds:
+      error_rate: 10     # 错误率10%
+      timeout_rate: 5    # 超时率5%
+    adjustment_factor: 0.3  # 降低70%速率
+    
+  # 基于认证失败率
+  auth_failure_based:
+    enabled: true
+    thresholds:
+      failure_rate: 20   # 认证失败率20%
+    adjustment_factor: 0.1  # 降低90%速率
+
+# =============================================================================
+# 白名单和黑名单
+# =============================================================================
+
+# IP白名单
+ip_whitelist:
+  enabled: true
+  
+  # 内部网络
+  internal_networks:
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+    - "127.0.0.0/8"
+    
+  # 特定IP
+  specific_ips:
+    - "203.0.113.1"   # 合作伙伴IP
+    - "198.51.100.1"  # 监控IP
+    
+  # 白名单用户
+  whitelisted_users:
+    - "admin"
+    - "monitor"
+    - "partner_api"
+
+# IP黑名单
+ip_blacklist:
+  enabled: true
+  
+  # 动态黑名单
+  dynamic_blacklist:
+    enabled: true
+    trigger_conditions:
+      - "excessive_requests"
+      - "malicious_activity"
+      - "ddos_attempt"
+    block_duration: "24h"
+    
+  # 静态黑名单
+  static_blacklist:
+    - "192.0.2.1"    # 已知恶意IP
+    - "198.51.100.2" # 攻击源IP
+
+# =============================================================================
+# 限流响应
+# =============================================================================
+
+# 限流响应配置
+rate_limit_response:
+  # HTTP状态码
+  status_code: 429
+  
+  # 响应头
+  headers:
+    "Retry-After": "60"
+    "X-RateLimit-Limit": "60"
+    "X-RateLimit-Remaining": "0"
+    "X-RateLimit-Reset": "1640995200"
+    "X-RateLimit-Type": "ip"
+    
+  # 响应体
+  response_body: |
+    {
+      "error": "Rate limit exceeded",
+      "message": "Too many requests. Please try again later.",
+      "retry_after": 60,
+      "rate_limit_info": {
+        "limit": 60,
+        "remaining": 0,
+        "reset": 1640995200
+      }
+    }
+
+# =============================================================================
+# 监控和告警
+# =============================================================================
+
+# 限流监控
+rate_limit_monitoring:
+  enabled: true
+  
+  # 监控指标
+  metrics:
+    - "rate_limit_hits"
+    - "blocked_requests"
+    - "active_limits"
+    - "whitelist_hits"
+    
+  # 告警配置
+  alerts:
+    high_block_rate:
+      threshold: 20  # 20%阻塞率
+      duration: "5m"
+      severity: "warning"
+      
+    limit_exhaustion:
+      threshold: 95  # 95%限制使用率
+      duration: "2m"
+      severity: "critical"
+
+# =============================================================================
+# 日志记录
+# =============================================================================
+
+# 限流日志
+rate_limit_logging:
+  enabled: true
+  log_file: "/var/log/nginx/rate_limit.log"
+  log_level: "info"
+  
+  # 记录内容
+  log_details:
+    - "timestamp"
+    - "client_ip"
+    - "user_id"
+    - "api_key"
+    - "path"
+    - "method"
+    - "limit_type"
+    - "limit_value"
+    - "action_taken"
+    - "block_duration"
+
+# =============================================================================
+# 性能优化
+# =============================================================================
+
+# 限流性能优化
+performance_optimization:
+  # 缓存配置
+  cache:
+    enabled: true
+    ttl: 60  # 60秒缓存
+    
+  # 批量处理
+  batch_processing:
+    enabled: true
+    batch_size: 1000
+    
+  # 异步处理
+  async_processing:
+    enabled: true
+    worker_threads: 4
+
+# =============================================================================
+# 测试和验证
+# =============================================================================
+
+# 限流测试
+rate_limit_testing:
+  enabled: true
+  
+  # 测试用例
+  test_cases:
+    - "normal_traffic"
+    - "burst_traffic"
+    - "sustained_high_load"
+    - "ddos_simulation"
+    
+  # 自动化测试
+  automated_testing:
+    enabled: true
+    schedule: "0 2 * * *"  # 每天凌晨2点
+
+# =============================================================================
+# 配置示例
+# =============================================================================
+
+# Nginx配置示例
+nginx_config_example: |
+  # 限流区域定义
+  limit_req_zone $binary_remote_addr zone=login:10m rate=5r/m;
+  limit_req_zone $binary_remote_addr zone=api:10m rate=30r/m;
+  limit_req_zone $binary_remote_addr zone=general:10m rate=60r/m;
+  
+  # 连接限制
+  limit_conn_zone $binary_remote_addr zone=conn_limit_per_ip:10m;
+  
+  # 应用限制
+  location /api/auth/login {
+      limit_req zone=login burst=3 nodelay;
+      limit_conn conn_limit_per_ip 20;
+      proxy_pass http://x402_api;
+  }
+  
+  location /api/ {
+      limit_req zone=api burst=20 nodelay;
+      proxy_pass http://x402_api;
+  }
+
+# Traefik配置示例
+traefik_config_example: |
+  http:
+    middlewares:
+      rate-limit:
+        rateLimit:
+          burst: 100
+          average: 50
+          period: 1m
+          sourceCriterion:
+            ipStrategy:
+              depth: 1

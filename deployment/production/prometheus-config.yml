@@ -1,0 +1,244 @@
+# X402支付系统Prometheus配置
+# 监控和告警系统配置
+
+global:
+  # 全局配置
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'production'
+    region: 'us-east-1'
+
+# 告警规则文件
+rule_files:
+  - "/etc/prometheus/rules/*.yml"
+
+# 告警管理器配置
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+# 抓取配置
+scrape_configs:
+  # Prometheus自身监控
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+    scrape_interval: 5s
+    metrics_path: /metrics
+
+  # Node Exporter - 系统指标
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets:
+        - 'node-exporter:9100'
+    scrape_interval: 15s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'node-1'
+
+  # cAdvisor - 容器指标
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets:
+        - 'cadvisor:8080'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Nginx指标
+  - job_name: 'nginx'
+    static_configs:
+      - targets:
+        - 'nginx-exporter:9113'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # PostgreSQL指标
+  - job_name: 'postgres'
+    static_configs:
+      - targets:
+        - 'postgres-exporter:9187'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Redis指标
+  - job_name: 'redis'
+    static_configs:
+      - targets:
+        - 'redis-exporter:9121'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # Elasticsearch指标
+  - job_name: 'elasticsearch'
+    static_configs:
+      - targets:
+        - 'elasticsearch-exporter:9114'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # X402应用指标
+  - job_name: 'x402-app'
+    static_configs:
+      - targets:
+        - 'x402-api:3000'
+    scrape_interval: 15s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        replacement: 'x402-api'
+
+  # 区块链节点指标
+  - job_name: 'ethereum-node'
+    static_configs:
+      - targets:
+        - 'ethereum-exporter:9090'
+    scrape_interval: 15s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: network
+        replacement: 'ethereum'
+
+  - job_name: 'polkadot-node'
+    static_configs:
+      - targets:
+        - 'polkadot-exporter:9616'
+    scrape_interval: 15s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: network
+        replacement: 'polkadot'
+
+  # 跨链桥指标
+  - job_name: 'bridge-service'
+    static_configs:
+      - targets:
+        - 'bridge-metrics:8080'
+    scrape_interval: 15s
+    metrics_path: /metrics
+
+  # 支付系统指标
+  - job_name: 'payment-service'
+    static_configs:
+      - targets:
+        - 'payment-metrics:8080'
+    scrape_interval: 10s
+    metrics_path: /metrics
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: service
+        replacement: 'payment-service'
+
+  # 审计日志指标
+  - job_name: 'audit-metrics'
+    static_configs:
+      - targets:
+        - 'audit-metrics:8080'
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # Blackbox Exporter - 黑盒监控
+  - job_name: 'blackbox'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+        - https://api.x402.com/health
+        - https://bridge.x402.com/health
+        - https://payment.x402.com/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # DNS监控
+  - job_name: 'dns'
+    metrics_path: /probe
+    params:
+      module: [dns_udp]
+    static_configs:
+      - targets:
+        - 8.8.8.8
+        - 1.1.1.1
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+  # ICMP监控
+  - job_name: 'icmp'
+    metrics_path: /probe
+    params:
+      module: [icmp]
+    static_configs:
+      - targets:
+        - google.com
+        - cloudflare.com
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
+# 远程写入配置（可选）
+remote_write:
+  - url: "https://remote-storage.x402.com/api/v1/write"
+    basic_auth:
+      username: "${PROMETHEUS_USERNAME}"
+      password: "${PROMETHEUS_PASSWORD}"
+    queue_config:
+      max_samples_per_send: 1000
+      max_shards: 200
+      capacity: 2500
+
+# 远程读取配置（可选）
+remote_read:
+  - url: "https://remote-storage.x402.com/api/v1/read"
+    basic_auth:
+      username: "${PROMETHEUS_USERNAME}"
+      password: "${PROMETHEUS_PASSWORD}"
+
+# 存储配置
+storage:
+  tsdb:
+    path: /prometheus
+    retention.time: 30d
+    retention.size: 10GB
+
+# 告警配置
+alerting:
+  alert_relabel_configs:
+    - source_labels: [alertname]
+      target_label: team
+      replacement: 'ops'
+    - source_labels: [severity]
+      target_label: priority
+      replacement: 'p{{ .value }}'
+
+# 特性标志
+feature_flags:
+  - promql-at-modifier
+  - promql-negative-offset
+  - remote-write-receiver
+  - exemplar-storage
+  - expand-external-labels
+  - memory-snapshot-on-shutdown
+  - extra-scrape-metrics
+  - promql-per-step-stats
+  - expand-environment-variables-in-externals

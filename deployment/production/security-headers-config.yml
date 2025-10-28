@@ -1,0 +1,406 @@
+# HTTP安全头配置
+# X402支付系统生产环境安全头配置
+
+# =============================================================================
+# 基础安全头配置
+# =============================================================================
+
+# 防止点击劫持
+x_frame_options:
+  value: "SAMEORIGIN"
+  description: "防止页面被嵌入恶意网站框架"
+  enabled: true
+  alternatives:
+    - "DENY"  # 完全禁止嵌入
+    - "SAMEORIGIN"  # 仅允许同源嵌入
+
+# 防止MIME类型嗅探
+x_content_type_options:
+  value: "nosniff"
+  description: "防止浏览器MIME类型嗅探攻击"
+  enabled: true
+
+# XSS保护
+x_xss_protection:
+  value: "1; mode=block"
+  description: "启用浏览器XSS保护"
+  enabled: true
+  alternatives:
+    - "0"  # 禁用XSS保护
+    - "1"  # 启用XSS保护（可能不够安全）
+    - "1; mode=block"  # 启用并阻止页面渲染
+
+# 引用策略
+referrer_policy:
+  value: "strict-origin-when-cross-origin"
+  description: "控制引用信息发送策略"
+  enabled: true
+  alternatives:
+    - "no-referrer"  # 不发送引用信息
+    - "origin"  # 只发送源信息
+    - "strict-origin"  # 仅在HTTPS到HTTPS时发送
+    - "strict-origin-when-cross-origin"  # 跨域时严格控制
+
+# =============================================================================
+# 内容安全策略(CSP)
+# =============================================================================
+
+# 主要CSP配置
+content_security_policy:
+  enabled: true
+  report_only: false  # 生产环境启用强制执行
+  
+  # 指令配置
+  directives:
+    # 默认策略
+    default_src:
+      value: "'self'"
+      description: "默认资源加载策略"
+    
+    # 脚本资源
+    script_src:
+      value: "'self' 'unsafe-inline' https://cdn.jsdelivr.net"
+      description: "允许的脚本源"
+      alternatives:
+        - "'self'"  # 仅允许同源脚本
+        - "'self' 'unsafe-inline'"  # 允许内联脚本
+        - "'self' 'nonce-{random}'"  # 使用随机数
+    
+    # 样式资源
+    style_src:
+      value: "'self' 'unsafe-inline' https://fonts.googleapis.com"
+      description: "允许的样式源"
+    
+    # 字体资源
+    font_src:
+      value: "'self' https://fonts.gstatic.com"
+      description: "允许的字体源"
+    
+    # 图片资源
+    img_src:
+      value: "'self' data: https:"
+      description: "允许的图片源"
+    
+    # 连接资源
+    connect_src:
+      value: "'self' wss: https:"
+      description: "允许的网络连接源"
+    
+    # 媒体资源
+    media_src:
+      value: "'self'"
+      description: "允许的媒体源"
+    
+    # 框架资源
+    frame_src:
+      value: "'self'"
+      description: "允许的框架源"
+    
+    # 对象资源
+    object_src:
+      value: "'none'"
+      description: "禁止对象/嵌入资源"
+    
+    # 工作线程
+    worker_src:
+      value: "'self'"
+      description: "允许的工作线程源"
+    
+    # 基础URI
+    base_uri:
+      value: "'self'"
+      description: "允许的基础URI"
+    
+    # 表单动作
+    form_action:
+      value: "'self'"
+      description: "允许的表单提交目标"
+    
+    # 框架嵌入
+    frame_ancestors:
+      value: "'self'"
+      description: "允许嵌入当前页面的页面"
+    
+    # 导航到
+    navigate_to:
+      value: "'self'"
+      description: "允许导航的目标"
+    
+    # 预加载
+    preload:
+      value: "'self'"
+      description: "允许预加载的资源"
+  
+  # CSP报告
+  report_uri: "/api/security/csp-report"
+  report_to: "csp-endpoint"
+
+# CSP示例输出
+# Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' wss: https:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+
+# =============================================================================
+# 权限策略
+# =============================================================================
+
+# 权限策略配置
+permissions_policy:
+  enabled: true
+  
+  # 地理定位
+  geolocation:
+    value: "()"
+    description: "禁用地理定位API"
+  
+  # 麦克风
+  microphone:
+    value: "()"
+    description: "禁用麦克风API"
+  
+  # 摄像头
+  camera:
+    value: "()"
+    description: "禁用摄像头API"
+  
+  # 支付API
+  payment:
+    value: "()"
+    description: "限制支付API访问"
+  
+  # USB
+  usb:
+    value: "()"
+    description: "禁用USB API"
+  
+  # 蓝牙
+  bluetooth:
+    value: "()"
+    description: "禁用蓝牙API"
+  
+  # 剪贴板
+  clipboard_read:
+    value: "()"
+    description: "禁用剪贴板读取"
+  
+  clipboard_write:
+    value: "()"
+    description: "禁用剪贴板写入"
+  
+  # 屏幕共享
+  screen_capture:
+    value: "()"
+    description: "禁用屏幕捕获"
+  
+  # 全屏
+  fullscreen:
+    value: "(*)"
+    description: "允许全屏请求"
+
+# =============================================================================
+# HTTP严格传输安全(HSTS)
+# =============================================================================
+
+# HSTS配置
+strict_transport_security:
+  enabled: true
+  max_age: 63072000  # 2年（秒）
+  include_subdomains: true
+  preload: true
+  
+# HSTS示例
+# Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+# =============================================================================
+# 其他安全头
+# =============================================================================
+
+# 跨域资源策略
+cross_origin_resource_policy:
+  value: "same-site"
+  description: "控制跨域资源访问策略"
+  enabled: true
+  alternatives:
+    - "same-origin"  # 仅允许同源
+    - "cross-origin"  # 允许跨域
+
+# 跨域隔离
+cross_origin_isolated:
+  value: "true"
+  description: "启用跨域隔离"
+  enabled: true
+
+# 跨域开启器策略
+cross_origin_opener_policy:
+  value: "same-origin"
+  description: "控制跨域窗口打开策略"
+  enabled: true
+  alternatives:
+    - "unsafe-none"  # 允许跨域
+    - "same-origin"  # 仅允许同源
+
+# 跨域嵌入器策略
+cross_origin_embedder_policy:
+  value: "require-corp"
+  description: "控制跨域资源嵌入策略"
+  enabled: true
+  alternatives:
+    - "unsafe-none"  # 允许跨域嵌入
+    - "require-corp"  # 需要跨域资源策略
+
+# =============================================================================
+# 自定义安全头
+# =============================================================================
+
+# X-API版本
+x_api_version:
+  value: "v1"
+  description: "API版本标识"
+  enabled: true
+
+# X-内容-类型-选项
+x_content_type_options:
+  value: "nosniff"
+  description: "防止MIME类型嗅探"
+  enabled: true
+
+# X-下载-选项
+x_download_options:
+  value: "noopen"
+  description: "防止文件下载打开"
+  enabled: true
+
+# X-Permitted-Cross-Domain-Policies
+x_permitted_cross_domain_policies:
+  value: "none"
+  description: "限制跨域策略"
+  enabled: true
+
+# =============================================================================
+# 服务器特定头
+# =============================================================================
+
+# 服务器标识
+server_tokens:
+  value: "off"
+  description: "隐藏服务器版本信息"
+  enabled: true
+
+# X-Powered-By
+x_powered_by:
+  value: "X402-Payment-System"
+  description: "自定义服务器标识"
+  enabled: true
+
+# =============================================================================
+# 缓存控制
+# =============================================================================
+
+# 缓存控制策略
+cache_control:
+  # 静态资源
+  static_assets:
+    value: "public, max-age=31536000, immutable"
+    description: "静态资源长期缓存"
+  
+  # 动态内容
+  dynamic_content:
+    value: "no-cache, no-store, must-revalidate"
+    description: "动态内容不缓存"
+  
+  # API响应
+  api_responses:
+    value: "no-cache, no-store, must-revalidate"
+    description: "API响应不缓存"
+
+# =============================================================================
+# 内容类型和编码
+# =============================================================================
+
+# 字符编码
+charset:
+  value: "UTF-8"
+  description: "强制UTF-8编码"
+  enabled: true
+
+# 内容编码
+content_encoding:
+  value: "gzip, br"
+  description: "启用Gzip和Brotli压缩"
+  enabled: true
+
+# =============================================================================
+# 安全响应头示例
+# =============================================================================
+
+# 完整安全头示例
+example_security_headers: |
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  X-XSS-Protection: 1; mode=block
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' wss: https:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()
+  Cross-Origin-Resource-Policy: same-site
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  X-Permitted-Cross-Domain-Policies: none
+  X-Download-Options: noopen
+
+# =============================================================================
+# 环境特定配置
+# =============================================================================
+
+# 生产环境
+production:
+  csp_enforcement: true
+  hsts_enabled: true
+  hsts_max_age: 63072000
+  server_tokens: false
+  
+# 开发环境
+development:
+  csp_enforcement: false
+  csp_report_only: true
+  hsts_enabled: false
+  server_tokens: true
+  
+# 测试环境
+testing:
+  csp_enforcement: false
+  csp_report_only: true
+  hsts_enabled: false
+  server_tokens: false
+
+# =============================================================================
+# 监控和报告
+# =============================================================================
+
+# CSP违规报告
+csp_reporting:
+  enabled: true
+  endpoint: "/api/security/csp-report"
+  batch_reports: true
+  report_timeout: 5000ms
+  
+# 安全头监控
+security_header_monitoring:
+  enabled: true
+  check_interval: "1h"
+  alert_on_missing: true
+  alert_on_misconfiguration: true
+
+# =============================================================================
+# 验证和测试
+# =============================================================================
+
+# 安全头测试
+security_header_testing:
+  enabled: true
+  test_url: "https://securityheaders.com/"
+  expected_score: "A+"
+  
+# 自动化验证
+automated_validation:
+  enabled: true
+  validation_script: "/usr/local/bin/validate-security-headers.sh"
+  schedule: "0 2 * * *"  # 每天凌晨2点

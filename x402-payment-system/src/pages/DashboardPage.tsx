@@ -204,18 +204,18 @@ export function DashboardPage() {
             {/* @ts-ignore - Recharts types issue */}
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" />
-              {/* @ts-ignore */}
+              {/* @ts-expect-error */}
               <XAxis 
                 dataKey="time" 
                 stroke="#9CA3AF" 
                 style={{ fontSize: '12px' }}
               />
-              {/* @ts-ignore */}
+              {/* @ts-expect-error */}
               <YAxis 
                 stroke="#9CA3AF" 
                 style={{ fontSize: '12px' }}
               />
-              {/* @ts-ignore */}
+              {/* @ts-expect-error */}
               <Tooltip 
                 contentStyle={{ 
                   backgroundColor: 'white', 
@@ -224,7 +224,7 @@ export function DashboardPage() {
                   fontSize: '14px'
                 }}
               />
-              {/* @ts-ignore */}
+              {/* @ts-expect-error */}
               <Line 
                 type="monotone" 
                 dataKey="transactions" 

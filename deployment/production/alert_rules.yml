@@ -1,0 +1,300 @@
+# 跨链桥告警规则配置
+groups:
+  # 系统健康告警
+  - name: system_health
+    rules:
+      # 高CPU使用率告警
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: system
+        annotations:
+          summary: "CPU使用率过高"
+          description: "实例 {{ $labels.instance }} 的CPU使用率已超过85%，当前值: {{ $value }}%"
+
+      # 高内存使用率告警
+      - alert: HighMemoryUsage
+        expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: system
+        annotations:
+          summary: "内存使用率过高"
+          description: "实例 {{ $labels.instance }} 的内存使用率已超过85%，当前值: {{ $value }}%"
+
+      # 磁盘空间不足告警
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100 < 15
+        for: 5m
+        labels:
+          severity: critical
+          category: system
+        annotations:
+          summary: "磁盘空间不足"
+          description: "实例 {{ $labels.instance }} 的磁盘空间少于15%，当前可用: {{ $value }}%"
+
+      # 服务不可用告警
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: service
+        annotations:
+          summary: "服务不可用"
+          description: "服务 {{ $labels.job }} 在实例 {{ $labels.instance }} 上不可用"
+
+  # 跨链桥业务告警
+  - name: bridge_business
+    rules:
+      # 高错误率告警
+      - alert: HighErrorRate
+        expr: rate(bridge_requests_total{status="error"}[5m]) / rate(bridge_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          category: business
+        annotations:
+          summary: "跨链桥错误率过高"
+          description: "跨链桥服务错误率超过5%，当前值: {{ $value | humanizePercentage }}"
+
+      # 高延迟告警
+      - alert: HighLatency
+        expr: histogram_quantile(0.95, rate(bridge_request_duration_seconds_bucket[5m])) > 5
+        for: 10m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "跨链桥延迟过高"
+          description: "跨链桥服务95%请求延迟超过5秒，当前值: {{ $value }}秒"
+
+      # 转移失败率过高
+      - alert: HighTransferFailureRate
+        expr: rate(bridge_transfers_total{status="failed"}[10m]) / rate(bridge_transfers_total[10m]) > 0.02
+        for: 5m
+        labels:
+          severity: critical
+          category: business
+        annotations:
+          summary: "转移失败率过高"
+          description: "跨链转移失败率超过2%，当前值: {{ $value | humanizePercentage }}"
+
+      # 转移队列积压
+      - alert: TransferQueueBacklog
+        expr: bridge_transfer_queue_size > 100
+        for: 5m
+        labels:
+          severity: warning
+          category: business
+        annotations:
+          summary: "转移队列积压"
+          description: "跨链转移队列积压超过100笔，当前队列大小: {{ $value }}"
+
+      # 合约状态异常
+      - alert: ContractStatusAbnormal
+        expr: bridge_contract_status != 1
+        for: 2m
+        labels:
+          severity: critical
+          category: contract
+        annotations:
+          summary: "合约状态异常"
+          description: "跨链桥合约状态异常，状态码: {{ $value }}"
+
+  # 安全告警
+  - name: security
+    rules:
+      # 频繁失败尝试
+      - alert: FrequentFailedAttempts
+        expr: rate(bridge_security_failures_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "安全验证失败频繁"
+          description: "安全验证失败频率过高，当前速率: {{ $value }}次/分钟"
+
+      # 可疑活动检测
+      - alert: SuspiciousActivity
+        expr: bridge_suspicious_activities_total > 5
+        for: 1m
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "检测到可疑活动"
+          description: "系统检测到可疑活动，活跃数量: {{ $value }}"
+
+      # 黑名单命中
+      - alert: BlacklistHit
+        expr: increase(bridge_blacklist_hits_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "黑名单地址活动"
+          description: "检测到黑名单地址活动，请立即检查"
+
+      # 速率限制触发
+      - alert: RateLimitTriggered
+        expr: increase(bridge_rate_limit_triggers_total[5m]) > 20
+        for: 3m
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "速率限制频繁触发"
+          description: "速率限制规则频繁触发，当前触发次数: {{ $value }}"
+
+  # 网络告警
+  - name: network
+    rules:
+      # RPC连接失败
+      - alert: RPCConnectionFailure
+        expr: bridge_rpc_connection_status == 0
+        for: 2m
+        labels:
+          severity: critical
+          category: network
+        annotations:
+          summary: "RPC连接失败"
+          description: "{{ $labels.network }} RPC连接失败，请检查网络连接"
+
+      # 网络延迟过高
+      - alert: HighNetworkLatency
+        expr: bridge_rpc_latency_seconds > 10
+        for: 5m
+        labels:
+          severity: warning
+          category: network
+        annotations:
+          summary: "网络延迟过高"
+          description: "{{ $labels.network }} 网络延迟超过10秒，当前值: {{ $value }}秒"
+
+      # XCM消息处理失败
+      - alert: XCMMessageProcessingFailure
+        expr: rate(bridge_xcm_messages_total{status="failed"}[5m]) / rate(bridge_xcm_messages_total[5m]) > 0.1
+        for: 3m
+        labels:
+          severity: critical
+          category: xcm
+        annotations:
+          summary: "XCM消息处理失败率过高"
+          description: "XCM消息处理失败率超过10%，当前值: {{ $value | humanizePercentage }}"
+
+  # 数据库告警
+  - name: database
+    rules:
+      # 数据库连接失败
+      - alert: DatabaseConnectionFailure
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: database
+        annotations:
+          summary: "数据库连接失败"
+          description: "PostgreSQL数据库连接失败"
+
+      # 数据库慢查询
+      - alert: DatabaseSlowQueries
+        expr: rate(pg_stat_activity_max_tx_duration[5m]) > 30
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "数据库慢查询过多"
+          description: "数据库慢查询数量过多，当前值: {{ $value }}"
+
+      # 数据库连接数过多
+      - alert: DatabaseConnectionsHigh
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+        annotations:
+          summary: "数据库连接数过高"
+          description: "数据库连接数使用率超过80%，当前值: {{ $value | humanizePercentage }}"
+
+  # Redis告警
+  - name: redis
+    rules:
+      # Redis连接失败
+      - alert: RedisConnectionFailure
+        expr: redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: cache
+        annotations:
+          summary: "Redis连接失败"
+          description: "Redis缓存服务连接失败"
+
+      # Redis内存使用率过高
+      - alert: RedisMemoryUsageHigh
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          category: cache
+        annotations:
+          summary: "Redis内存使用率过高"
+          description: "Redis内存使用率超过90%，当前值: {{ $value | humanizePercentage }}"
+
+  # 性能告警
+  - name: performance
+    rules:
+      # 吞吐量下降
+      - alert: ThroughputDrop
+        expr: rate(bridge_transfers_total[5m]) < 1
+        for: 10m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "跨链桥吞吐量下降"
+          description: "跨链桥吞吐量低于1笔/分钟，当前值: {{ $value }}笔/分钟"
+
+      # 内存泄漏检测
+      - alert: MemoryLeak
+        expr: increase(node_memory_MemTotal_bytes[1h]) - increase(node_memory_MemAvailable_bytes[1h]) > 1073741824
+        for: 10m
+        labels:
+          severity: warning
+          category: performance
+        annotations:
+          summary: "疑似内存泄漏"
+          description: "系统疑似存在内存泄漏，内存占用增长: {{ $value | humanizeBytes }}"
+
+  # 可用性告警
+  - name: availability
+    rules:
+      # 系统不可用
+      - alert: SystemUnavailable
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+        annotations:
+          summary: "系统不可用"
+          description: "跨链桥系统不可用，请立即检查"
+
+      # 服务降级
+      - alert: ServiceDegraded
+        expr: bridge_service_health_score < 0.8
+        for: 5m
+        labels:
+          severity: warning
+          category: availability
+        annotations:
+          summary: "服务降级"
+          description: "跨链桥服务健康分数低于0.8，当前值: {{ $value }}"

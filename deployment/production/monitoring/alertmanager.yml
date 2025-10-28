@@ -1,0 +1,164 @@
+# Alertmanager告警管理器配置
+# X402支付系统告警通知设置
+
+global:
+  # SMTP服务器配置
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alerts@x402.local'
+  smtp_auth_username: 'alerts@x402.local'
+  smtp_auth_password: 'your-email-password'
+  smtp_require_tls: true
+
+# 路由配置
+route:
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 12h
+  receiver: 'default'
+  routes:
+    # 严重告警立即通知
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 0s
+      repeat_interval: 5m
+    
+    # 支付相关告警
+    - match:
+        service: x402-payment
+      receiver: 'payment-alerts'
+      group_wait: 30s
+      repeat_interval: 10m
+    
+    # 系统告警
+    - match:
+        service: x402-system
+      receiver: 'system-alerts'
+      group_wait: 1m
+      repeat_interval: 30m
+    
+    # 应用告警
+    - match:
+        service: x402-app
+      receiver: 'app-alerts'
+      group_wait: 2m
+      repeat_interval: 15m
+
+# 接收器配置
+receivers:
+  # 默认接收器
+  - name: 'default'
+    email_configs:
+      - to: 'admin@x402.local'
+        subject: '[X402监控] {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警级别: {{ .Labels.severity }}
+          服务名称: {{ .Labels.service }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # 严重告警接收器
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'admin@x402.local,ops@x402.local'
+        subject: '[X402严重告警] {{ .GroupLabels.alertname }}'
+        body: |
+          🚨 严重告警 🚨
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警级别: {{ .Labels.severity }}
+          服务名称: {{ .Labels.service }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          实例: {{ .Labels.instance }}
+          {{ end }}
+    # Slack通知
+    slack_configs:
+      - api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+        channel: '#alerts'
+        title: 'X402严重告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *级别*: {{ .Labels.severity }}
+          *服务*: {{ .Labels.service }}
+          *描述*: {{ .Annotations.description }}
+          {{ end }}
+    # 钉钉通知
+    webhook_configs:
+      - url: 'http://dingtalk-webhook:8080/alert'
+        send_resolved: true
+
+  # 支付告警接收器
+  - name: 'payment-alerts'
+    email_configs:
+      - to: 'payment-team@x402.local,admin@x402.local'
+        subject: '[X402支付告警] {{ .GroupLabels.alertname }}'
+        body: |
+          💰 支付系统告警 💰
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警级别: {{ .Labels.severity }}
+          服务名称: {{ .Labels.service }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+  # 系统告警接收器
+  - name: 'system-alerts'
+    email_configs:
+      - to: 'ops@x402.local'
+        subject: '[X402系统告警] {{ .GroupLabels.alertname }}'
+        body: |
+          🖥️ 系统监控告警 🖥️
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警级别: {{ .Labels.severity }}
+          服务名称: {{ .Labels.service }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          实例: {{ .Labels.instance }}
+          {{ end }}
+
+  # 应用告警接收器
+  - name: 'app-alerts'
+    email_configs:
+      - to: 'dev-team@x402.local'
+        subject: '[X402应用告警] {{ .GroupLabels.alertname }}'
+        body: |
+          📱 应用监控告警 📱
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          告警级别: {{ .Labels.severity }}
+          服务名称: {{ .Labels.service }}
+          告警描述: {{ .Annotations.description }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+
+# 抑制规则
+inhibit_rules:
+  # 如果服务不可用，抑制其他相关告警
+  - source_match:
+      alertname: 'ServiceDown'
+    target_match:
+      service: '{{ .source.service }}'
+    equal: ['instance']
+
+  # 如果磁盘空间不足，抑制其他资源告警
+  - source_match:
+      alertname: 'HighDiskUsage'
+    target_match:
+      alertname: 'HighMemoryUsage'
+    equal: ['instance']
+
+# 模板配置
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'

@@ -1,0 +1,303 @@
+# Prometheus告警规则配置
+# X402支付系统告警策略
+
+groups:
+  # 系统资源告警
+  - name: system-alerts
+    rules:
+      # CPU使用率告警
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "高CPU使用率检测到"
+          description: "{{ $labels.instance }} CPU使用率已达到 {{ $value }}%，持续5分钟以上"
+          runbook_url: "https://docs.x402.com/runbooks/high-cpu"
+
+      # 内存使用率告警
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "高内存使用率检测到"
+          description: "{{ $labels.instance }} 内存使用率已达到 {{ $value }}%，持续5分钟以上"
+          runbook_url: "https://docs.x402.com/runbooks/high-memory"
+
+      # 磁盘空间告警
+      - alert: DiskSpaceLow
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 80
+        for: 10m
+        labels:
+          severity: warning
+          service: system
+        annotations:
+          summary: "磁盘空间不足"
+          description: "{{ $labels.instance }} {{ $labels.mountpoint }} 磁盘使用率已达到 {{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/disk-space"
+
+      # 磁盘空间严重不足告警
+      - alert: DiskSpaceCritical
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 95
+        for: 5m
+        labels:
+          severity: critical
+          service: system
+        annotations:
+          summary: "磁盘空间严重不足"
+          description: "{{ $labels.instance }} {{ $labels.mountpoint }} 磁盘使用率已达到 {{ $value }}%，需要立即处理"
+          runbook_url: "https://docs.x402.com/runbooks/disk-space-critical"
+
+  # 应用服务告警
+  - name: application-alerts
+    rules:
+      # 服务不可用告警
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: application
+        annotations:
+          summary: "服务不可用"
+          description: "{{ $labels.job }} 服务在 {{ $labels.instance }} 上不可用"
+          runbook_url: "https://docs.x402.com/runbooks/service-down"
+
+      # 服务响应时间过长
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 10m
+        labels:
+          severity: warning
+          service: application
+        annotations:
+          summary: "服务响应时间过长"
+          description: "{{ $labels.service }} 95%响应时间超过2秒，当前值：{{ $value }}秒"
+          runbook_url: "https://docs.x402.com/runbooks/high-response-time"
+
+      # HTTP错误率过高
+      - alert: HighHTTPErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: application
+        annotations:
+          summary: "HTTP错误率过高"
+          description: "{{ $labels.service }} HTTP 5xx错误率超过5%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/high-error-rate"
+
+      # 容器重启频繁
+      - alert: ContainerRestartingFrequently
+        expr: increase(container_start_time_seconds[1h]) > 3
+        for: 5m
+        labels:
+          severity: warning
+          service: application
+        annotations:
+          summary: "容器频繁重启"
+          description: "{{ $labels.container_label_com_docker_compose_service }} 容器在过去1小时内重启了 {{ $value }} 次"
+          runbook_url: "https://docs.x402.com/runbooks/container-restart"
+
+  # 数据库告警
+  - name: database-alerts
+    rules:
+      # 数据库连接数过高
+      - alert: DatabaseConnectionsHigh
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "数据库连接数过高"
+          description: "PostgreSQL连接数使用率已达到 {{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/database-connections"
+
+      # 数据库慢查询
+      - alert: DatabaseSlowQueries
+        expr: rate(pg_stat_database_blk_read_time[5m]) > 100
+        for: 10m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "数据库慢查询检测到"
+          description: "PostgreSQL慢查询时间平均值超过100ms"
+          runbook_url: "https://docs.x402.com/runbooks/database-slow-queries"
+
+      # Redis内存使用率过高
+      - alert: RedisMemoryUsage
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "Redis内存使用率过高"
+          description: "Redis内存使用率已达到 {{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/redis-memory"
+
+  # 业务指标告警
+  - name: business-alerts
+    rules:
+      # 支付成功率过低
+      - alert: LowPaymentSuccessRate
+        expr: rate(payment_attempts_total{status="success"}[5m]) / rate(payment_attempts_total[5m]) * 100 < 95
+        for: 10m
+        labels:
+          severity: critical
+          service: business
+        annotations:
+          summary: "支付成功率过低"
+          description: "支付成功率仅为 {{ $value }}%，低于95%阈值"
+          runbook_url: "https://docs.x402.com/runbooks/low-payment-success"
+
+      # 跨链交易失败率过高
+      - alert: HighBridgeTransactionFailureRate
+        expr: rate(bridge_transactions_total{status="failed"}[5m]) / rate(bridge_transactions_total[5m]) * 100 > 3
+        for: 5m
+        labels:
+          severity: critical
+          service: business
+        annotations:
+          summary: "跨链交易失败率过高"
+          description: "跨链交易失败率已达到 {{ $value }}%，超过3%阈值"
+          runbook_url: "https://docs.x402.com/runbooks/bridge-failures"
+
+      # API调用量异常
+      - alert: AbnormalAPICallVolume
+        expr: rate(http_requests_total[5m]) < 0.1 or rate(http_requests_total[5m]) > 100
+        for: 15m
+        labels:
+          severity: warning
+          service: business
+        annotations:
+          summary: "API调用量异常"
+          description: "API调用量异常，当前值：{{ $value }} 请求/秒"
+          runbook_url: "https://docs.x402.com/runbooks/abnormal-api-volume"
+
+  # 安全告警
+  - name: security-alerts
+    rules:
+      # 登录失败次数过多
+      - alert: HighLoginFailureRate
+        expr: rate(login_failures_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "登录失败次数过多"
+          description: "登录失败率超过10次/分钟，可能存在暴力破解攻击"
+          runbook_url: "https://docs.x402.com/runbooks/high-login-failures"
+
+      # API调用频率异常
+      - alert: AbnormalAPIRequestRate
+        expr: rate(http_requests_total[1m]) > 1000
+        for: 2m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "API调用频率异常"
+          description: "API调用频率超过1000次/分钟，可能存在API滥用"
+          runbook_url: "https://docs.x402.com/runbooks/abnormal-api-rate"
+
+  # 基础设施告警
+  - name: infrastructure-alerts
+    rules:
+      # 证书即将过期
+      - alert: CertificateExpiringSoon
+        expr: (ssl_certificate_expiry_seconds - time()) / 86400 < 30
+        for: 1h
+        labels:
+          severity: warning
+          service: infrastructure
+        annotations:
+          summary: "SSL证书即将过期"
+          description: "SSL证书将在 {{ $value }} 天后过期"
+          runbook_url: "https://docs.x402.com/runbooks/certificate-expiring"
+
+      # 备份失败
+      - alert: BackupFailed
+        expr: time() - backup_last_success_timestamp > 86400
+        for: 1h
+        labels:
+          severity: critical
+          service: infrastructure
+        annotations:
+          summary: "备份失败"
+          description: "备份任务超过24小时未成功执行"
+          runbook_url: "https://docs.x402.com/runbooks/backup-failed"
+
+      # 监控服务不可用
+      - alert: MonitoringServiceDown
+        expr: up{job=~"prometheus|grafana|loki"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: infrastructure
+        annotations:
+          summary: "监控服务不可用"
+          description: "监控服务 {{ $labels.job }} 不可用"
+          runbook_url: "https://docs.x402.com/runbooks/monitoring-down"
+
+  # 网络告警
+  - name: network-alerts
+    rules:
+      # 网络延迟过高
+      - alert: HighNetworkLatency
+        expr: histogram_quantile(0.95, rate(network_latency_seconds_bucket[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+          service: network
+        annotations:
+          summary: "网络延迟过高"
+          description: "网络延迟95%分位数超过1秒，当前值：{{ $value }}秒"
+          runbook_url: "https://docs.x402.com/runbooks/high-network-latency"
+
+      # 网络错误率过高
+      - alert: HighNetworkErrorRate
+        expr: rate(network_errors_total[5m]) / rate(network_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: network
+        annotations:
+          summary: "网络错误率过高"
+          description: "网络错误率超过5%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/high-network-errors"
+
+  # 自定义业务告警
+  - name: custom-business-alerts
+    rules:
+      # 交易量异常
+      - alert: AbnormalTransactionVolume
+        expr: rate(transactions_total[5m]) < 0.01 or rate(transactions_total[5m]) > 50
+        for: 15m
+        labels:
+          severity: warning
+          service: business
+        annotations:
+          summary: "交易量异常"
+          description: "交易量异常，当前值：{{ $value }} 交易/秒"
+          runbook_url: "https://docs.x402.com/runbooks/abnormal-transaction-volume"
+
+      # 用户活跃度异常
+      - alert: AbnormalUserActivity
+        expr: rate(active_users_total[5m]) < 1 or rate(active_users_total[5m]) > 1000
+        for: 15m
+        labels:
+          severity: warning
+          service: business
+        annotations:
+          summary: "用户活跃度异常"
+          description: "用户活跃度异常，当前值：{{ $value }} 用户/秒"
+          runbook_url: "https://docs.x402.com/runbooks/abnormal-user-activity"

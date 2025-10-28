@@ -1,0 +1,509 @@
+# CORS策略配置
+# X402支付系统跨域资源共享策略配置
+
+# =============================================================================
+# CORS基础配置
+# =============================================================================
+
+# 全局CORS设置
+cors_global:
+  enabled: true
+  strict_mode: true  # 严格模式，拒绝不明确的请求
+  
+# 预检请求缓存时间
+preflight_cache_max_age: 86400  # 24小时
+
+# =============================================================================
+# 允许的源域名
+# =============================================================================
+
+# 生产环境允许的源
+allowed_origins:
+  production:
+    - "https://x402.example.com"
+    - "https://app.x402.example.com"
+    - "https://admin.x402.example.com"
+    - "https://api.x402.example.com"
+  
+  # 开发环境允许的源
+  development:
+    - "http://localhost:3000"
+    - "http://localhost:3001"
+    - "http://127.0.0.1:3000"
+    - "http://127.0.0.1:3001"
+  
+  # 测试环境允许的源
+  staging:
+    - "https://staging.x402.example.com"
+    - "https://staging-app.x402.example.com"
+  
+  # 移动应用
+  mobile_apps:
+    - "x402-mobile-app://"
+    - "com.x402.wallet://"
+  
+  # 第三方集成
+  third_party:
+    - "https://partner.example.com"
+    - "https://integration.partner.com"
+
+# 动态源验证
+dynamic_origin_validation:
+  enabled: true
+  whitelist_check: true
+  regex_pattern: "^https://.*\\.x402\\.example\\.com$"
+
+# =============================================================================
+# 允许的HTTP方法
+# =============================================================================
+
+# 基础HTTP方法
+allowed_methods:
+  standard:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+    - "OPTIONS"
+    - "HEAD"
+    - "PATCH"
+  
+  # 支付相关方法
+  payment_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+  
+  # 只读方法
+  read_only_methods:
+    - "GET"
+    - "HEAD"
+    - "OPTIONS"
+  
+  # 管理方法
+  admin_methods:
+    - "GET"
+    - "POST"
+    - "PUT"
+    - "DELETE"
+    - "PATCH"
+
+# 方法映射
+method_mapping:
+  "/api/payment/*": ["GET", "POST"]
+  "/api/admin/*": ["GET", "POST", "PUT", "DELETE", "PATCH"]
+  "/api/public/*": ["GET", "POST"]
+  "/api/user/*": ["GET", "POST", "PUT", "DELETE"]
+
+# =============================================================================
+# 允许的请求头
+# =============================================================================
+
+# 标准请求头
+allowed_headers:
+  standard:
+    - "Content-Type"
+    - "Accept"
+    - "Accept-Language"
+    - "Accept-Encoding"
+    - "Authorization"
+    - "Cache-Control"
+    - "Pragma"
+  
+  # 自定义请求头
+  custom:
+    - "X-Requested-With"
+    - "X-API-Key"
+    - "X-Client-Version"
+    - "X-Session-ID"
+    - "X-Request-ID"
+    - "X-Correlation-ID"
+    - "X-User-Agent"
+  
+  # 支付相关头
+  payment:
+    - "Content-Type"
+    - "Authorization"
+    - "X-API-Key"
+    - "X-Payment-Method"
+    - "X-Transaction-Type"
+  
+  # 文件上传头
+  upload:
+    - "Content-Type"
+    - "Content-Disposition"
+    - "Content-Length"
+    - "X-Upload-Type"
+    - "X-File-Name"
+
+# 暴露的响应头
+exposed_headers:
+  - "X-Total-Count"
+  - "X-Page-Count"
+  - "X-Current-Page"
+  - "X-Rate-Limit-Remaining"
+  - "X-Rate-Limit-Reset"
+  - "X-Request-ID"
+  - "X-Transaction-ID"
+
+# =============================================================================
+# 凭证配置
+# =============================================================================
+
+# 允许携带凭证
+allow_credentials:
+  enabled: true
+  production: true
+  development: false  # 开发环境禁用凭证
+  
+# 凭证类型
+credential_types:
+  - "Cookie"
+  - "Authorization"
+  - "X-API-Key"
+
+# Cookie策略
+cookie_policy:
+  secure: true
+  http_only: true
+  same_site: "strict"  # strict/lax/none
+
+# =============================================================================
+# 路径特定CORS配置
+# =============================================================================
+
+# API路径配置
+api_paths:
+  # 公共API
+  "/api/public/*":
+    allowed_origins: "*"
+    allowed_methods: ["GET", "POST"]
+    allowed_headers: ["Content-Type", "Accept"]
+    allow_credentials: false
+    max_age: 3600
+  
+  # 支付API
+  "/api/payment/*":
+    allowed_origins:
+      - "https://x402.example.com"
+      - "https://app.x402.example.com"
+      - "https://partner.example.com"
+    allowed_methods: ["GET", "POST", "PUT"]
+    allowed_headers: ["Content-Type", "Authorization", "X-API-Key", "X-Payment-Method"]
+    allow_credentials: true
+    max_age: 86400
+  
+  # 管理API
+  "/api/admin/*":
+    allowed_origins:
+      - "https://admin.x402.example.com"
+    allowed_methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
+    allowed_headers: ["Content-Type", "Authorization", "X-API-Key", "X-Admin-Token"]
+    allow_credentials: true
+    max_age: 3600
+  
+  # 用户API
+  "/api/user/*":
+    allowed_origins:
+      - "https://x402.example.com"
+      - "https://app.x402.example.com"
+    allowed_methods: ["GET", "POST", "PUT", "DELETE"]
+    allowed_headers: ["Content-Type", "Authorization", "X-User-ID"]
+    allow_credentials: true
+    max_age: 7200
+  
+  # WebSocket连接
+  "/ws/*":
+    allowed_origins:
+      - "https://x402.example.com"
+      - "https://app.x402.example.com"
+    allowed_methods: ["GET"]
+    allowed_headers: ["Content-Type", "Authorization"]
+    allow_credentials: true
+    max_age: 86400
+
+# =============================================================================
+# 条件CORS配置
+# =============================================================================
+
+# 基于IP的CORS
+ip_based_cors:
+  enabled: true
+  
+  # 内部网络
+  internal_networks:
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+  
+  # 允许宽松CORS的网络
+  permissive_networks:
+    - "10.0.0.0/8"
+  
+  # 严格CORS的网络
+  strict_networks: []
+
+# 基于用户的CORS
+user_based_cors:
+  enabled: true
+  
+  # 认证用户
+  authenticated_users:
+    allowed_origins: ["https://x402.example.com"]
+    allow_credentials: true
+  
+  # 匿名用户
+  anonymous_users:
+    allowed_origins: ["https://x402.example.com"]
+    allow_credentials: false
+
+# 基于角色的CORS
+role_based_cors:
+  enabled: true
+  
+  roles:
+    admin:
+      allowed_origins: ["https://admin.x402.example.com"]
+      allowed_methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
+      allow_credentials: true
+    
+    user:
+      allowed_origins: ["https://x402.example.com", "https://app.x402.example.com"]
+      allowed_methods: ["GET", "POST", "PUT"]
+      allow_credentials: true
+    
+    guest:
+      allowed_origins: ["https://x402.example.com"]
+      allowed_methods: ["GET"]
+      allow_credentials: false
+
+# =============================================================================
+# 安全限制
+# =============================================================================
+
+# 源验证
+origin_validation:
+  enabled: true
+  strict_check: true
+  
+  # 禁止的源
+  forbidden_origins:
+    - "null"  # 防止file://协议
+    - "data:"
+    - "javascript:"
+    - "vbscript:"
+  
+  # 协议检查
+  protocol_check: true
+  require_https: true  # 生产环境要求HTTPS
+
+# 头部安全
+header_security:
+  # 禁止的头部
+  forbidden_headers:
+    - "X-Forwarded-Host"
+    - "X-Original-URL"
+    - "X-Rewrite-URL"
+  
+  # 限制的头部
+  restricted_headers:
+    - "Host": "max_length=255"
+    - "Origin": "max_length=255"
+
+# 方法安全
+method_security:
+  # 危险方法
+  dangerous_methods:
+    - "TRACE"
+    - "TRACK"
+    - "DEBUG"
+  
+  # 禁止的方法
+  forbidden_methods:
+    - "TRACE"
+    - "TRACK"
+    - "DEBUG"
+    - "CONNECT"
+
+# =============================================================================
+# 性能优化
+# =============================================================================
+
+# 预检请求优化
+preflight_optimization:
+  enabled: true
+  
+  # 缓存预检响应
+  cache_preflight: true
+  preflight_cache_key: "method:origin:headers"
+  
+  # 预检请求合并
+  combine_preflights: true
+
+# 响应缓存
+response_caching:
+  enabled: true
+  cache_control: "public, max-age=3600"
+  vary_headers: ["Origin", "Access-Control-Request-Method", "Access-Control-Request-Headers"]
+
+# =============================================================================
+# 监控和日志
+# =============================================================================
+
+# CORS监控
+cors_monitoring:
+  enabled: true
+  
+  # 监控指标
+  metrics:
+    preflight_requests: true
+    actual_requests: true
+    blocked_requests: true
+    error_responses: true
+  
+  # 告警
+  alerts:
+    high_block_rate: 10  # 10%阻塞率告警
+    preflight_failures: true
+    origin_mismatch: true
+
+# CORS日志
+cors_logging:
+  enabled: true
+  log_file: "/var/log/nginx/cors.log"
+  log_level: "info"
+  
+  # 记录内容
+  log_details:
+    - "origin"
+    - "method"
+    - "headers"
+    - "response_status"
+    - "blocked_reason"
+
+# =============================================================================
+# 错误处理
+# =============================================================================
+
+# CORS错误响应
+cors_error_responses:
+  # 源被拒绝
+  origin_denied:
+    status: 403
+    message: "Origin not allowed"
+    headers:
+      "Access-Control-Allow-Origin": ""
+      "Access-Control-Allow-Methods": ""
+      "Access-Control-Allow-Headers": ""
+  
+  # 方法被拒绝
+  method_denied:
+    status: 405
+    message: "Method not allowed"
+    headers:
+      "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS"
+  
+  # 头部被拒绝
+  headers_denied:
+    status: 400
+    message: "Headers not allowed"
+    headers:
+      "Access-Control-Allow-Headers": "Content-Type, Authorization"
+
+# =============================================================================
+# 开发和测试
+# =============================================================================
+
+# 开发环境配置
+development_config:
+  enabled: false  # 生产环境禁用
+  allow_all_origins: true
+  allow_credentials: false
+  log_level: "debug"
+
+# 测试环境配置
+testing_config:
+  enabled: false  # 生产环境禁用
+  test_origins:
+    - "https://test.x402.example.com"
+  log_cors_requests: true
+
+# =============================================================================
+# 自动化配置
+# =============================================================================
+
+# CORS配置生成
+auto_generation:
+  enabled: true
+  source: "api_documentation"
+  update_frequency: "daily"
+  
+# 源自动发现
+origin_discovery:
+  enabled: true
+  sources:
+    - "dns_records"
+    - "load_balancer_config"
+    - "cdn_config"
+
+# =============================================================================
+# 合规性
+# =============================================================================
+
+# GDPR合规性
+gdpr_compliance:
+  cross_border_transfer: true
+  data_protection: true
+  consent_required: false
+
+# PCI DSS合规性
+pci_dss_compliance:
+  payment_data_protection: true
+  secure_transmission: true
+  access_control: true
+
+# =============================================================================
+# 环境变量配置
+# =============================================================================
+
+# 环境特定设置
+environment_config:
+  production:
+    strict_cors: true
+    require_https: true
+    allow_credentials: true
+  
+  staging:
+    strict_cors: true
+    require_https: true
+    allow_credentials: true
+  
+  development:
+    strict_cors: false
+    require_https: false
+    allow_credentials: false
+
+# =============================================================================
+# 示例配置
+# =============================================================================
+
+# 完整CORS响应示例
+example_cors_response: |
+  HTTP/1.1 200 OK
+  Access-Control-Allow-Origin: https://x402.example.com
+  Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Authorization, X-API-Key
+  Access-Control-Allow-Credentials: true
+  Access-Control-Max-Age: 86400
+  Access-Control-Expose-Headers: X-Request-ID, X-Transaction-ID
+  Vary: Origin
+
+# 预检请求响应示例
+example_preflight_response: |
+  HTTP/1.1 204 No Content
+  Access-Control-Allow-Origin: https://x402.example.com
+  Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+  Access-Control-Allow-Headers: Content-Type, Authorization, X-API-Key
+  Access-Control-Allow-Credentials: true
+  Access-Control-Max-Age: 86400

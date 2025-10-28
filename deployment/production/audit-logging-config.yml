@@ -1,0 +1,291 @@
+# 审计日志系统配置
+# X402支付系统审计日志配置
+
+# 日志收集器配置
+log_collection:
+  # Fluent Bit 配置
+  fluentbit:
+    enabled: true
+    config_path: "/etc/fluent-bit/fluent-bit.conf"
+    parsers_path: "/etc/fluent-bit/parsers.conf"
+    
+  # Filebeat 配置
+  filebeat:
+    enabled: false
+    config_path: "/etc/filebeat/filebeat.yml"
+
+# 审计日志配置
+audit_logging:
+  # 审计日志级别
+  log_levels:
+    - CRITICAL   # 严重错误，影响系统安全
+    - ERROR      # 错误，影响业务功能
+    - WARNING    # 警告，可能的问题
+    - INFO       # 信息，一般操作记录
+    - DEBUG      # 调试，详细操作记录
+
+  # 审计事件类型
+  event_types:
+    - AUTHENTICATION    # 用户认证事件
+    - AUTHORIZATION     # 授权事件
+    - DATA_ACCESS       # 数据访问事件
+    - DATA_MODIFICATION # 数据修改事件
+    - SYSTEM_ACCESS     # 系统访问事件
+    - PRIVILEGE_ESCALATION # 权限提升事件
+    - CONFIGURATION_CHANGE # 配置变更事件
+    - SECURITY_VIOLATION   # 安全违规事件
+    - PAYMENT_TRANSACTION  # 支付交易事件
+    - BLOCKCHAIN_EVENT     # 区块链事件
+    - API_ACCESS           # API访问事件
+    - ADMIN_ACTION         # 管理员操作事件
+
+  # 审计日志格式
+  log_format:
+    timestamp: true
+    level: true
+    event_type: true
+    user_id: true
+    session_id: true
+    ip_address: true
+    user_agent: true
+    resource: true
+    action: true
+    result: true
+    details: true
+    trace_id: true
+    correlation_id: true
+
+# 日志存储配置
+storage:
+  # 本地文件系统存储
+  local:
+    enabled: true
+    path: "/var/log/audit"
+    max_size: "10GB"
+    retention_days: 90
+    
+  # Elasticsearch 存储
+  elasticsearch:
+    enabled: true
+    hosts:
+      - "elasticsearch:9200"
+    index: "audit-logs-%{+YYYY.MM.dd}"
+    username: "${ES_USERNAME}"
+    password: "${ES_PASSWORD}"
+    ssl_enabled: true
+    index_lifecycle_policy: "audit-logs-policy"
+    
+  # 对象存储归档
+  s3_archive:
+    enabled: true
+    bucket: "x402-audit-logs"
+    region: "us-east-1"
+    prefix: "archive/"
+    archive_after_days: 30
+    delete_after_days: 365
+
+# 日志轮转配置
+log_rotation:
+  # 日志文件轮转
+  file_rotation:
+    enabled: true
+    max_size: "100MB"
+    max_files: 10
+    compress: true
+    permissions: "0640"
+    
+  # 时间轮转
+  time_rotation:
+    enabled: true
+    interval: "daily"
+    hour: 2
+    
+  # 索引轮转
+  index_rotation:
+    enabled: true
+    elasticsearch:
+      max_age: "30d"
+      max_size: "5GB"
+      max_docs: 10000000
+
+# 审计日志过滤
+filtering:
+  # 敏感信息过滤
+  sensitive_data:
+    enabled: true
+    patterns:
+      - credit_card: "\\b\\d{4}[\\s-]?\\d{4}[\\s-]?\\d{4}[\\s-]?\\d{4}\\b"
+      - ssn: "\\b\\d{3}-?\\d{2}-?\\d{4}\\b"
+      - password: "(?i)(password|passwd|pwd)\\s*[=:]\s*[^\\s]+"
+      - api_key: "(?i)(api[_-]?key|apikey)\\s*[=:]\s*[^\\s]+"
+      - private_key: "-----BEGIN (RSA )?PRIVATE KEY-----"
+      
+  # IP地址白名单
+  ip_whitelist:
+    enabled: true
+    trusted_ips:
+      - "127.0.0.1"
+      - "10.0.0.0/8"
+      - "172.16.0.0/12"
+      - "192.168.0.0/16"
+      
+  # 用户代理过滤
+  user_agent_filter:
+    enabled: true
+    allowed_patterns:
+      - "X402-Client"
+      - "Mozilla"
+      - "Chrome"
+      - "Safari"
+
+# 实时监控配置
+realtime_monitoring:
+  # 实时分析
+  real_time_analysis:
+    enabled: true
+    window_size: "5m"
+    alert_threshold: 100  # 每5分钟超过100次事件
+    
+  # 异常检测
+  anomaly_detection:
+    enabled: true
+    algorithms:
+      - statistical_outlier
+      - moving_average
+      - exponential_smoothing
+    sensitivity: "medium"
+    
+  # 行为分析
+  behavior_analysis:
+    enabled: true
+    baseline_period: "7d"
+    deviation_threshold: 3.0  # 标准差倍数
+
+# 审计日志保留策略
+retention:
+  # 保留期限
+  periods:
+    hot_storage: "30d"      # 热存储（频繁访问）
+    warm_storage: "90d"     # 温存储（偶尔访问）
+    cold_storage: "1y"      # 冷存储（归档）
+    permanent: "7y"         # 永久保留（法律要求）
+    
+  # 合规要求
+  compliance:
+    pci_dss: true           # PCI DSS 合规
+    gdpr: true             # GDPR 合规
+    sox: true              # SOX 合规
+    hipaa: false           # HIPAA 合规
+    
+  # 法律保留
+  legal_hold:
+    enabled: true
+    trigger_conditions:
+      - security_incident
+      - legal_investigation
+      - regulatory_inquiry
+
+# 性能配置
+performance:
+  # 批量处理
+  batch_processing:
+    enabled: true
+    batch_size: 1000
+    flush_interval: "5s"
+    
+  # 异步写入
+  async_writing:
+    enabled: true
+    queue_size: 10000
+    worker_threads: 4
+    
+  # 缓存配置
+  caching:
+    enabled: true
+    cache_size: "1GB"
+    cache_ttl: "1h"
+    
+  # 压缩配置
+  compression:
+    enabled: true
+    algorithm: "gzip"
+    compression_level: 6
+
+# 安全配置
+security:
+  # 加密配置
+  encryption:
+    enabled: true
+    algorithm: "AES-256-GCM"
+    key_rotation_interval: "90d"
+    
+  # 访问控制
+  access_control:
+    enabled: true
+    rbac_enabled: true
+    audit_log_viewers:
+      - "audit-admin"
+      - "security-team"
+      - "compliance-officer"
+      
+  # 完整性验证
+  integrity:
+    enabled: true
+    hash_algorithm: "SHA-256"
+    signing_enabled: true
+    verification_interval: "1h"
+    
+  # 防篡改
+  tamper_protection:
+    enabled: true
+    blockchain_logging: true
+    hash_chaining: true
+    digital_signatures: true
+
+# 监控指标
+metrics:
+  # 性能指标
+  performance_metrics:
+    - log_ingestion_rate
+    - log_processing_latency
+    - storage_usage
+    - error_rate
+    
+  # 业务指标
+  business_metrics:
+    - authentication_events
+    - payment_transactions
+    - security_violations
+    - admin_actions
+    
+  # 系统指标
+  system_metrics:
+    - cpu_usage
+    - memory_usage
+    - disk_io
+    - network_io
+
+# 告警配置
+alerting:
+  # 实时告警
+  realtime_alerts:
+    enabled: true
+    channels:
+      - email
+      - slack
+      - sms
+    escalation_levels: 3
+    
+  # 批量告警
+  batch_alerts:
+    enabled: true
+    schedule: "0 9 * * *"  # 每天上午9点
+    recipients:
+      - "security@x402.com"
+      - "ops@x402.com"
+      
+  # 异常告警
+  anomaly_alerts:
+    enabled: true
+    sensitivity: "high"
+    notification_delay: "5m"

@@ -1,0 +1,285 @@
+# SSL/TLS安全配置
+# X402支付系统生产环境SSL/TLS配置
+
+# =============================================================================
+# SSL/TLS证书配置
+# =============================================================================
+
+# 证书文件路径
+ssl_certificates:
+  main_cert: "/etc/nginx/ssl/cert.pem"
+  main_key: "/etc/nginx/ssl/key.pem"
+  ca_bundle: "/etc/nginx/ssl/ca-bundle.crt"
+  
+# 证书管理
+certificate_management:
+  provider: "letsencrypt"
+  auto_renewal: true
+  renewal_threshold: 30  # 天
+  backup_certificates: true
+  
+# 证书权限设置
+file_permissions:
+  certificate: 644
+  private_key: 600
+  ca_bundle: 644
+
+# =============================================================================
+# TLS协议配置
+# =============================================================================
+
+# 支持的TLS版本
+tls_versions:
+  enabled:
+    - "TLSv1.2"
+    - "TLSv1.3"
+  disabled:
+    - "TLSv1.1"
+    - "TLSv1.0"
+    - "SSLv3"
+    - "SSLv2"
+
+# TLS会话配置
+tls_session:
+  timeout: "1d"
+  cache:
+    shared: "SSL:50m"
+    timeout: "1d"
+  tickets: false  # 禁用会话票据以提高安全性
+
+# =============================================================================
+# 密码套件配置
+# =============================================================================
+
+# 高安全性密码套件
+cipher_suites:
+  # TLS 1.3密码套件（自动选择）
+  tls_13:
+    - "TLS_AES_256_GCM_SHA384"
+    - "TLS_CHACHA20_POLY1305_SHA256"
+    - "TLS_AES_128_GCM_SHA256"
+  
+  # TLS 1.2密码套件（服务器端优先）
+  tls_12:
+    - "ECDHE-ECDSA-AES256-GCM-SHA384"
+    - "ECDHE-RSA-AES256-GCM-SHA384"
+    - "ECDHE-ECDSA-CHACHA20-POLY1305"
+    - "ECDHE-RSA-CHACHA20-POLY1305"
+    - "ECDHE-ECDSA-AES128-GCM-SHA256"
+    - "ECDHE-RSA-AES128-GCM-SHA256"
+    - "ECDHE-ECDSA-AES256-SHA384"
+    - "ECDHE-RSA-AES256-SHA384"
+    - "ECDHE-ECDSA-AES128-SHA256"
+    - "ECDHE-RSA-AES128-SHA256"
+
+# 密码套件优先级
+cipher_preference: "server"  # 服务器端优先选择
+
+# 椭圆曲线偏好
+elliptic_curves:
+  - "X25519"
+  - "secp384r1"
+  - "secp256r1"
+  - "secp256k1"
+
+# =============================================================================
+# HSTS配置
+# =============================================================================
+
+# HTTP严格传输安全
+hsts:
+  enabled: true
+  max_age: 63072000  # 2年（秒）
+  include_subdomains: true
+  preload: true
+  
+# HSTS策略示例
+# Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+# =============================================================================
+# OCSP装订配置
+# =============================================================================
+
+# OCSP装订
+ocsp_stapling:
+  enabled: true
+  responder: "http://ocsp.int-x3.letsencrypt.org"
+  timeout: 5s
+  verify: true
+
+# =============================================================================
+# SSL性能优化
+# =============================================================================
+
+# SSL缓冲配置
+ssl_buffer_size: "16k"
+
+# SSL压缩
+ssl_compression: false  # 禁用SSL压缩以防止CRIME攻击
+
+# SSL重试
+ssl_retry: true
+
+# =============================================================================
+# 证书链配置
+# =============================================================================
+
+# 完整证书链
+certificate_chain:
+  server_certificate: "/etc/nginx/ssl/cert.pem"
+  intermediate_certificate: "/etc/nginx/ssl/intermediate.pem"
+  root_certificate: "/etc/nginx/ssl/root.pem"
+  
+# 链验证
+chain_verification: true
+
+# =============================================================================
+# 安全测试配置
+# =============================================================================
+
+# SSL Labs测试配置
+ssl_test:
+  enabled: true
+  test_url: "https://www.ssllabs.com/ssltest/"
+  expected_grade: "A+"
+  
+# 定期测试
+regular_testing:
+  frequency: "weekly"
+  automated: true
+  alert_on_failure: true
+
+# =============================================================================
+# 监控和日志
+# =============================================================================
+
+# SSL日志配置
+ssl_logging:
+  enabled: true
+  log_file: "/var/log/nginx/ssl.log"
+  log_level: "info"
+  
+# 证书过期监控
+certificate_monitoring:
+  enabled: true
+  warning_threshold: 30  # 天
+  critical_threshold: 7  # 天
+  
+# SSL错误监控
+ssl_error_monitoring:
+  handshake_failures: true
+  certificate_errors: true
+  protocol_errors: true
+
+# =============================================================================
+# 故障排除配置
+# =============================================================================
+
+# SSL调试
+ssl_debug:
+  enabled: false  # 生产环境禁用
+  log_level: "debug"
+  
+# 常见SSL问题诊断
+ssl_diagnostics:
+  certificate_validation: true
+  chain_validation: true
+  hostname_validation: true
+  protocol_compatibility: true
+
+# =============================================================================
+# 合规性配置
+# =============================================================================
+
+# PCI DSS合规性
+pci_dss_compliance:
+  tls_version: ">=1.2"
+  strong_ciphers_only: true
+  certificate_validation: true
+  key_management: true
+
+# GDPR合规性
+gdpr_compliance:
+  data_encryption_in_transit: true
+  certificate_transparency: true
+
+# =============================================================================
+# 自动化配置
+# =============================================================================
+
+# 证书自动更新
+auto_renewal:
+  enabled: true
+  cron_schedule: "0 12 * * *"  # 每天中午12点
+  pre_renewal_script: "/usr/local/bin/pre-renewal.sh"
+  post_renewal_script: "/usr/local/bin/post-renewal.sh"
+  reload_service: true
+
+# 证书验证
+certificate_validation:
+  enabled: true
+  check_interval: "1h"
+  alert_on_failure: true
+
+# =============================================================================
+# 备份和恢复
+# =============================================================================
+
+# 证书备份
+certificate_backup:
+  enabled: true
+  backup_location: "/backup/ssl/"
+  backup_frequency: "daily"
+  retention_days: 90
+  
+# 证书恢复
+certificate_recovery:
+  enabled: true
+  recovery_procedure: "automated"
+  validation_required: true
+
+# =============================================================================
+# 安全策略
+# =============================================================================
+
+# 最小TLS版本策略
+minimum_tls_policy:
+  production: "TLSv1.2"
+  staging: "TLSv1.2"
+  development: "TLSv1.1"
+
+# 证书透明度策略
+certificate_transparency:
+  enabled: true
+  log_servers:
+    - "https://ct.googleapis.com/logs/argon2021"
+    - "https://ct.googleapis.com/logs/argon2022"
+
+# 证书固定策略
+certificate_pinning:
+  enabled: false  # 谨慎启用，可能导致问题
+  pins:
+    - "sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+
+# =============================================================================
+# 环境特定配置
+# =============================================================================
+
+# 生产环境
+production:
+  tls_version: "TLSv1.2,TLSv1.3"
+  hsts_max_age: 63072000
+  ocsp_stapling: true
+  certificate_transparency: true
+  
+# 预发布环境
+staging:
+  tls_version: "TLSv1.2,TLSv1.3"
+  hsts_max_age: 86400
+  ocsp_stapling: true
+  
+# 开发环境
+development:
+  tls_version: "TLSv1.1,TLSv1.2,TLSv1.3"
+  hsts_enabled: false
+  self_signed_allowed: true

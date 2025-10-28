@@ -1,0 +1,353 @@
+{
+  "timestamp": "2025-10-28T19:55:21.751790",
+  "target": "https://lwh7x14jvxze.space.minimaxi.com",
+  "vulnerabilities": [
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "X-Frame-Options",
+      "description": "缺少安全头: X-Frame-Options",
+      "recommendation": "添加 X-Frame-Options 安全头"
+    },
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "X-XSS-Protection",
+      "description": "缺少安全头: X-XSS-Protection",
+      "recommendation": "添加 X-XSS-Protection 安全头"
+    },
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "X-Content-Type-Options",
+      "description": "缺少安全头: X-Content-Type-Options",
+      "recommendation": "添加 X-Content-Type-Options 安全头"
+    },
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "Strict-Transport-Security",
+      "description": "缺少安全头: Strict-Transport-Security",
+      "recommendation": "添加 Strict-Transport-Security 安全头"
+    },
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "Content-Security-Policy",
+      "description": "缺少安全头: Content-Security-Policy",
+      "recommendation": "添加 Content-Security-Policy 安全头"
+    },
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "Referrer-Policy",
+      "description": "缺少安全头: Referrer-Policy",
+      "recommendation": "添加 Referrer-Policy 安全头"
+    },
+    {
+      "type": "missing_security_header",
+      "severity": "medium",
+      "header": "Permissions-Policy",
+      "description": "缺少安全头: Permissions-Policy",
+      "recommendation": "添加 Permissions-Policy 安全头"
+    },
+    {
+      "type": "sensitive_directory_exposed",
+      "severity": "high",
+      "directory": "admin",
+      "description": "敏感目录可访问: admin",
+      "recommendation": "限制访问 admin 目录"
+    },
+    {
+      "type": "sensitive_directory_exposed",
+      "severity": "high",
+      "directory": "config",
+      "description": "敏感目录可访问: config",
+      "recommendation": "限制访问 config 目录"
+    },
+    {
+      "type": "sensitive_directory_exposed",
+      "severity": "high",
+      "directory": "backup",
+      "description": "敏感目录可访问: backup",
+      "recommendation": "限制访问 backup 目录"
+    },
+    {
+      "type": "sensitive_directory_exposed",
+      "severity": "high",
+      "directory": "database",
+      "description": "敏感目录可访问: database",
+      "recommendation": "限制访问 database 目录"
+    }
+  ],
+  "security_headers": {
+    "X-Frame-Options": null,
+    "X-XSS-Protection": null,
+    "X-Content-Type-Options": null,
+    "Strict-Transport-Security": null,
+    "Content-Security-Policy": null,
+    "Referrer-Policy": null,
+    "Permissions-Policy": null
+  },
+  "ssl_info": {
+    "subject": {
+      "commonName": "*.space.minimaxi.com"
+    },
+    "issuer": {
+      "countryName": "CN",
+      "organizationName": "DNSPod, Inc.",
+      "commonName": "DNSPod RSA DV"
+    },
+    "version": 3,
+    "serial_number": "045DD5E60991A0761C9FBB42D78E15FD",
+    "not_before": "May 26 00:00:00 2025 GMT",
+    "not_after": "May 26 23:59:59 2026 GMT"
+  },
+  "directory_scan": {
+    "admin": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "api": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "auth": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "login": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "dashboard": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "config": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "assets": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "static": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "css": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "js": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "images": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "uploads": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "backup": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "test": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "dev": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "staging": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "prod": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    },
+    "database": {
+      "status_code": 200,
+      "content_type": "text/html",
+      "content_length": 5743
+    }
+  },
+  "api_tests": {
+    "/api/auth/login": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/auth/register": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/users": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/admin": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/config": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/health": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/status": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/debug": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    },
+    "/api/test": {
+      "get": {
+        "status_code": 200,
+        "content_length": 5743,
+        "content_type": "text/html"
+      },
+      "post": {
+        "status_code": 405,
+        "content_length": 452
+      }
+    }
+  },
+  "xss_tests": {},
+  "sql_injection_tests": {},
+  "recommendations": [
+    {
+      "category": "安全头配置",
+      "items": [
+        "添加X-Frame-Options头防止点击劫持",
+        "配置Content-Security-Policy限制资源加载",
+        "启用X-XSS-Protection头",
+        "设置Strict-Transport-Security强制HTTPS",
+        "配置X-Content-Type-Options防止MIME类型嗅探"
+      ]
+    },
+    {
+      "category": "访问控制",
+      "items": [
+        "限制敏感目录的访问权限",
+        "实施基于角色的访问控制(RBAC)",
+        "配置API访问速率限制",
+        "启用多因素认证(MFA)",
+        "实施会话管理最佳实践"
+      ]
+    },
+    {
+      "category": "输入验证",
+      "items": [
+        "对所有用户输入进行严格验证",
+        "使用参数化查询防止SQL注入",
+        "对输出进行适当的编码和转义",
+        "实施文件上传安全检查",
+        "验证API请求的数据格式"
+      ]
+    },
+    {
+      "category": "数据保护",
+      "items": [
+        "对敏感数据进行加密存储",
+        "使用HTTPS保护数据传输",
+        "实施数据脱敏策略",
+        "配置安全的会话管理",
+        "定期备份重要数据"
+      ]
+    },
+    {
+      "category": "监控和日志",
+      "items": [
+        "启用安全事件日志记录",
+        "实施实时安全监控",
+        "配置异常行为检测",
+        "建立安全事件响应流程",
+        "定期进行安全审计"
+      ]
+    }
+  ]
+}

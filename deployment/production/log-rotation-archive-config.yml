@@ -1,0 +1,712 @@
+# X402支付系统日志轮转和归档配置
+# 系统日志、应用日志、审计日志的轮转、归档和保留策略
+
+# 系统日志配置
+system_logs:
+  # 系统日志轮转
+  syslog:
+    enabled: true
+    config_path: "/etc/rsyslog.conf"
+    
+    # 轮转配置
+    rotation:
+      max_size: "100MB"
+      max_files: 30
+      compress: true
+      delay_compress: true
+      missing_ok: true
+      not_if_empty: true
+      copytruncate: true
+      
+    # 保留策略
+    retention:
+      daily_logs: 30      # 每日日志保留30天
+      weekly_logs: 12     # 每周日志保留12周
+      monthly_logs: 12    # 每月日志保留12个月
+      yearly_logs: 7      # 每年日志保留7年
+      
+    # 归档配置
+    archive:
+      enabled: true
+      format: "tar.gz"
+      compression_level: 9
+      encryption: true
+      encryption_algorithm: "AES-256"
+      
+    # 远程日志
+    remote_logging:
+      enabled: true
+      server: "log.x402.com"
+      port: 514
+      protocol: "tcp"
+      tls_enabled: true
+
+  # 内核日志
+  kernel_log:
+    enabled: true
+    path: "/var/log/kern.log"
+    rotation:
+      max_size: "50MB"
+      max_files: 14
+      compress: true
+      delay_compress: true
+    retention: "14d"
+
+  # 认证日志
+  auth_log:
+    enabled: true
+    path: "/var/log/auth.log"
+    rotation:
+      max_size: "100MB"
+      max_files: 30
+      compress: true
+      delay_compress: true
+    retention: "30d"
+    
+    # 实时监控
+    realtime_monitoring:
+      enabled: true
+      suspicious_patterns:
+        - "Failed password"
+        - "Invalid user"
+        - "root login"
+        - "sudo"
+
+# 应用日志配置
+application_logs:
+  # Nginx访问日志
+  nginx_access:
+    enabled: true
+    path: "/var/log/nginx/access.log"
+    format: "combined"
+    
+    rotation:
+      max_size: "200MB"
+      max_files: 30
+      compress: true
+      delay_compress: true
+      copytruncate: true
+      
+    retention:
+      hot_storage: "7d"     # 热存储7天
+      warm_storage: "30d"   # 温存储30天
+      cold_storage: "90d"   # 冷存储90天
+      archive: "1y"         # 归档1年
+      
+    # 分析配置
+    analytics:
+      enabled: true
+      real_time_analysis: true
+      traffic_analysis: true
+      security_analysis: true
+      
+  # Nginx错误日志
+  nginx_error:
+    enabled: true
+    path: "/var/log/nginx/error.log"
+    level: "warn"
+    
+    rotation:
+      max_size: "100MB"
+      max_files: 30
+      compress: true
+      
+    retention: "30d"
+    
+    # 错误模式监控
+    error_monitoring:
+      enabled: true
+      alert_thresholds:
+        - pattern: "upstream connect timeout"
+          threshold: 10
+          severity: "warning"
+        - pattern: "502 Bad Gateway"
+          threshold: 5
+          severity: "critical"
+
+  # 应用业务日志
+  application_business:
+    enabled: true
+    path: "/var/log/x402/business.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 50
+      compress: true
+      delay_compress: true
+      copytruncate: true
+      
+    retention:
+      hot_storage: "7d"
+      warm_storage: "30d"
+      cold_storage: "90d"
+      archive: "2y"
+      
+    # 业务指标提取
+    metrics_extraction:
+      enabled: true
+      patterns:
+        - "payment_success"
+        - "payment_failure"
+        - "transaction_amount"
+        - "user_action"
+
+  # 应用错误日志
+  application_error:
+    enabled: true
+    path: "/var/log/x402/error.log"
+    level: "error"
+    
+    rotation:
+      max_size: "200MB"
+      max_files: 30
+      compress: true
+      
+    retention: "30d"
+    
+    # 错误分类
+    error_classification:
+      enabled: true
+      categories:
+        - "database_error"
+        - "network_error"
+        - "authentication_error"
+        - "payment_error"
+        - "blockchain_error"
+
+  # 调试日志
+  debug_log:
+    enabled: true
+    path: "/var/log/x402/debug.log"
+    level: "debug"
+    
+    rotation:
+      max_size: "1GB"
+      max_files: 7
+      compress: true
+      
+    retention: "7d"
+    
+    # 调试模式控制
+    debug_control:
+      enabled: true
+      dynamic_level: true
+      per_module_level: true
+
+# 数据库日志配置
+database_logs:
+  # PostgreSQL日志
+  postgresql:
+    enabled: true
+    path: "/var/log/postgresql/postgresql.log"
+    
+    rotation:
+      max_size: "200MB"
+      max_files: 30
+      compress: true
+      
+    retention: "30d"
+    
+    # 慢查询日志
+    slow_query_log:
+      enabled: true
+      threshold: "1s"
+      log_format: "csv"
+      
+    # 连接日志
+    connection_log:
+      enabled: true
+      log_failed_authentications: true
+      log_disconnections: true
+      
+  # 数据库审计日志
+  database_audit:
+    enabled: true
+    path: "/var/log/postgresql/audit.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 90
+      compress: true
+      
+    retention: "90d"
+    
+    # 审计事件类型
+    audit_events:
+      - "CONNECT"
+      - "DISCONNECT"
+      - "DDL"
+      - "DML"
+      - "SELECT"
+      - "ERROR"
+
+# 区块链日志配置
+blockchain_logs:
+  # 以太坊节点日志
+  ethereum_node:
+    enabled: true
+    path: "/var/log/ethereum/geth.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 14
+      compress: true
+      
+    retention: "14d"
+    
+    # 同步状态监控
+    sync_monitoring:
+      enabled: true
+      sync_status_pattern: "Imported new chain segment"
+      sync_delay_threshold: "5m"
+      
+  # Polkadot节点日志
+  polkadot_node:
+    enabled: true
+    path: "/var/log/polkadot/polkadot.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 14
+      compress: true
+      
+    retention: "14d"
+    
+    # XCM消息监控
+    xcm_monitoring:
+      enabled: true
+      message_pattern: "XCM"
+      error_pattern: "XCM_ERROR"
+
+  # 跨链桥日志
+  bridge_logs:
+    enabled: true
+    path: "/var/log/bridge/bridge.log"
+    
+    rotation:
+      max_size: "1GB"
+      max_files: 30
+      compress: true
+      
+    retention: "30d"
+    
+    # 交易监控
+    transaction_monitoring:
+      enabled: true
+      transaction_patterns:
+        - "Transfer initiated"
+        - "Transfer completed"
+        - "Transfer failed"
+        - "Contract call"
+
+# 审计日志配置（详细）
+audit_logs:
+  # 审计日志主文件
+  audit_main:
+    enabled: true
+    path: "/var/log/audit/audit.log"
+    
+    rotation:
+      max_size: "1GB"
+      max_files: 100
+      compress: true
+      delay_compress: true
+      copytruncate: true
+      
+    retention:
+      hot_storage: "7d"      # 热存储7天
+      warm_storage: "30d"    # 温存储30天
+      cold_storage: "90d"    # 冷存储90天
+      archive: "7y"          # 归档7年（合规要求）
+      
+    # 完整性保护
+    integrity_protection:
+      enabled: true
+      hash_algorithm: "SHA-256"
+      signing_enabled: true
+      hash_chaining: true
+      
+    # 实时分析
+    real_time_analysis:
+      enabled: true
+      anomaly_detection: true
+      pattern_matching: true
+      behavioral_analysis: true
+
+  # 认证审计日志
+  authentication_audit:
+    enabled: true
+    path: "/var/log/audit/auth.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 90
+      compress: true
+      
+    retention: "90d"
+    
+    # 认证事件类型
+    auth_events:
+      - "LOGIN_SUCCESS"
+      - "LOGIN_FAILURE"
+      - "LOGOUT"
+      - "PASSWORD_CHANGE"
+      - "ACCOUNT_LOCK"
+      - "SESSION_TIMEOUT"
+
+  # 授权审计日志
+  authorization_audit:
+    enabled: true
+    path: "/var/log/audit/authz.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 90
+      compress: true
+      
+    retention: "90d"
+    
+    # 授权事件类型
+    authz_events:
+      - "PERMISSION_GRANT"
+      - "PERMISSION_REVOKE"
+      - "ROLE_ASSIGN"
+      - "ROLE_REVOKE"
+      - "PRIVILEGE_ESCALATION"
+
+  # 数据访问审计日志
+  data_access_audit:
+    enabled: true
+    path: "/var/log/audit/data-access.log"
+    
+    rotation:
+      max_size: "1GB"
+      max_files: 100
+      compress: true
+      
+    retention: "90d"
+    
+    # 数据访问事件类型
+    data_events:
+      - "DATA_READ"
+      - "DATA_WRITE"
+      - "DATA_DELETE"
+      - "SENSITIVE_DATA_ACCESS"
+      - "BULK_DATA_EXPORT"
+
+  # 管理员操作审计日志
+  admin_action_audit:
+    enabled: true
+    path: "/var/log/audit/admin-actions.log"
+    
+    rotation:
+      max_size: "500MB"
+      max_files: 365
+      compress: true
+      
+    retention: "1y"
+    
+    # 管理员操作类型
+    admin_events:
+      - "CONFIG_CHANGE"
+      - "USER_MANAGEMENT"
+      - "SYSTEM_SHUTDOWN"
+      - "BACKUP_OPERATION"
+      - "MAINTENANCE_MODE"
+
+  # 安全事件审计日志
+  security_audit:
+    enabled: true
+    path: "/var/log/audit/security.log"
+    
+    rotation:
+      max_size: "1GB"
+      max_files: 365
+      compress: true
+      
+    retention: "1y"
+    
+    # 安全事件类型
+    security_events:
+      - "INTRUSION_ATTEMPT"
+      - "MALWARE_DETECTED"
+      - "DATA_BREACH"
+      - "PRIVILEGE_ESCALATION"
+      - "UNAUTHORIZED_ACCESS"
+      - "POLICY_VIOLATION"
+
+# 日志聚合和分析配置
+log_aggregation:
+  # Fluent Bit配置
+  fluentbit:
+    enabled: true
+    config:
+      service:
+        flush: 1
+        log_level: info
+        
+      input:
+        tail:
+          path: "/var/log/**/*.log"
+          tag: "x402.*"
+          refresh_interval: 5
+          
+      filter:
+        grep:
+          match: "x402.*"
+          regex: "level (ERROR|WARN|INFO|DEBUG)"
+          
+      output:
+        elasticsearch:
+          host: "elasticsearch.x402.com"
+          port: 9200
+          index: "x402-logs-%Y.%m.%d"
+          type: "_doc"
+          
+  # Logstash配置
+  logstash:
+    enabled: true
+    config:
+      input:
+        beats:
+          port: 5044
+          
+      filter:
+        if [fields][log_type] == "audit" {
+          json {
+            source => "message"
+          }
+          date {
+            match => [ "timestamp", "ISO8601" ]
+          }
+        }
+        
+      output:
+        elasticsearch:
+          hosts: [ "elasticsearch.x402.com:9200" ]
+          index: "%{[@metadata][beat]}-%{+YYYY.MM.dd}"
+
+# 归档和备份配置
+archive_backup:
+  # 本地归档
+  local_archive:
+    enabled: true
+    path: "/archive/logs"
+    
+    # 压缩配置
+    compression:
+      algorithm: "gzip"
+      level: 9
+      parallel_compression: true
+      
+    # 加密配置
+    encryption:
+      enabled: true
+      algorithm: "AES-256-GCM"
+      key_rotation: "90d"
+      
+    # 完整性检查
+    integrity_check:
+      enabled: true
+      checksum_algorithm: "SHA-256"
+      verify_on_archive: true
+
+  # 远程归档
+  remote_archive:
+    enabled: true
+    
+    # S3归档
+    s3:
+      enabled: true
+      bucket: "x402-log-archive"
+      region: "us-east-1"
+      storage_class: "GLACIER"
+      encryption: "AES256"
+      
+      # 生命周期策略
+      lifecycle:
+        - transition:
+            days: 30
+            storage_class: "STANDARD_IA"
+        - transition:
+            days: 90
+            storage_class: "GLACIER"
+        - expiration:
+            days: 2555  # 7年
+            
+    # Azure归档
+    azure:
+      enabled: false
+      container: "x402-logs"
+      tier: "Cool"
+      
+    # Google Cloud归档
+    gcp:
+      enabled: false
+      bucket: "x402-log-archive"
+      storage_class: "COLDLINE"
+
+  # 备份策略
+  backup_strategy:
+    # 增量备份
+    incremental:
+      enabled: true
+      frequency: "hourly"
+      retention: "7d"
+      
+    # 全量备份
+    full:
+      enabled: true
+      frequency: "weekly"
+      day_of_week: "sunday"
+      time: "02:00"
+      retention: "4w"
+      
+    # 异地备份
+    remote_backup:
+      enabled: true
+      sites:
+        - name: "backup-site-1"
+          location: "us-east-1"
+          priority: 1
+        - name: "backup-site-2"
+          location: "us-west-2"
+          priority: 2
+
+# 日志监控和分析
+monitoring_analysis:
+  # 实时监控
+  real_time_monitoring:
+    enabled: true
+    
+    # 关键词监控
+    keyword_monitoring:
+      - "ERROR"
+      - "CRITICAL"
+      - "FAILED"
+      - "UNAUTHORIZED"
+      - "SUSPICIOUS"
+      
+    # 模式监控
+    pattern_monitoring:
+      - name: "error_spike"
+        pattern: "ERROR.*ERROR.*ERROR"
+        threshold: 5
+        window: "5m"
+        
+    # 异常检测
+    anomaly_detection:
+      enabled: true
+      algorithms:
+        - "statistical_outlier"
+        - "moving_average"
+        - "exponential_smoothing"
+        
+  # 日志分析
+  log_analysis:
+    enabled: true
+    
+    # 性能分析
+    performance_analysis:
+      - "response_time_trends"
+      - "error_rate_analysis"
+      - "throughput_analysis"
+      
+    # 安全分析
+    security_analysis:
+      - "failed_login_analysis"
+      - "intrusion_detection"
+      - "malware_detection"
+      - "anomaly_detection"
+      
+    # 业务分析
+    business_analysis:
+      - "user_behavior_analysis"
+      - "transaction_pattern_analysis"
+      - "conversion_funnel_analysis"
+
+# 日志保留和合规
+retention_compliance:
+  # 合规要求
+  compliance:
+    # PCI DSS
+    pci_dss:
+      enabled: true
+      retention_period: "1y"
+      audit_trail: true
+      integrity_protection: true
+      
+    # GDPR
+    gdpr:
+      enabled: true
+      right_to_erasure: true
+      data_portability: true
+      privacy_by_design: true
+      
+    # SOX
+    sox:
+      enabled: true
+      retention_period: "7y"
+      audit_trail: true
+      change_management: true
+      
+    # HIPAA
+    hipaa:
+      enabled: false
+      retention_period: "6y"
+      access_controls: true
+      audit_trail: true
+
+  # 法律保留
+  legal_hold:
+    enabled: true
+    
+    # 触发条件
+    trigger_conditions:
+      - "security_incident"
+      - "legal_investigation"
+      - "regulatory_inquiry"
+      - "litigation"
+      
+    # 保留期限
+    retention_periods:
+      security_incident: "7y"
+      legal_investigation: "10y"
+      regulatory_inquiry: "7y"
+      litigation: "indefinite"
+
+# 日志清理和优化
+cleanup_optimization:
+  # 自动清理
+  auto_cleanup:
+    enabled: true
+    schedule: "0 2 * * *"  # 每天凌晨2点
+    
+    # 清理条件
+    conditions:
+      - "file_age > retention_period"
+      - "file_size > max_size"
+      - "disk_usage > threshold"
+      
+    # 清理策略
+    strategy:
+      - "delete_old_logs"
+      - "compress_old_logs"
+      - "archive_to_remote"
+      - "verify_integrity"
+
+  # 存储优化
+  storage_optimization:
+    enabled: true
+    
+    # 压缩优化
+    compression_optimization:
+      algorithm: "zstd"
+      level: 3
+      parallel: true
+      
+    # 索引优化
+    index_optimization:
+      enabled: true
+      rebuild_schedule: "0 3 * * 0"  # 每周日凌晨3点
+      optimize_schedule: "0 4 * * *"  # 每天凌晨4点

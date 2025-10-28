@@ -1,0 +1,319 @@
+# 会话保持和粘性连接配置
+# Session Persistence and Sticky Connection Configuration
+
+# 全局会话配置
+session_persistence:
+  # 通用设置
+  global:
+    enabled: true
+    default_strategy: "cookie"
+    session_timeout: 3600  # 1小时
+    cookie_name_prefix: "x402_session"
+    secure_cookie: true
+    http_only: true
+    same_site: "lax"
+    
+  # 会话存储后端
+  storage_backends:
+    # Redis会话存储
+    redis:
+      enabled: true
+      host: "redis"
+      port: 6379
+      password: "${REDIS_PASSWORD}"
+      database: 1
+      key_prefix: "session:"
+      ttl: 3600
+      connection_pool_size: 10
+      connection_timeout: 5s
+      read_timeout: 3s
+      write_timeout: 3s
+      
+    # Memcached会话存储
+    memcached:
+      enabled: false
+      servers:
+        - "memcached1:11211"
+        - "memcached2:11211"
+      consistent_hashing: true
+      timeout: 5s
+      
+    # 数据库会话存储
+    database:
+      enabled: false
+      type: "postgresql"
+      connection_string: "${DATABASE_URL}"
+      table_name: "user_sessions"
+      gc_interval: 3600
+
+# 负载均衡粘性配置
+load_balancer_sticky:
+  # Traefik粘性配置
+  traefik:
+    enabled: true
+    cookie_settings:
+      name: "traefik_sticky"
+      secure: true
+      http_only: true
+      same_site: "lax"
+      max_age: 3600
+      
+  # 服务特定的粘性配置
+  services:
+    # 前端服务粘性配置
+    frontend:
+      enabled: true
+      strategy: "cookie"
+      cookie_name: "frontend_sticky"
+      cookie_settings:
+        secure: true
+        http_only: true
+        same_site: "lax"
+        max_age: 1800  # 30分钟
+        
+      # 基于IP的粘性（备用）
+      ip_based:
+        enabled: true
+        hash_algorithm: "consistent"
+        fallback_enabled: true
+        
+      # 基于用户代理的粘性（备用）
+      user_agent_based:
+        enabled: true
+        hash_field: "user_agent"
+        fallback_enabled: true
+        
+    # API服务粘性配置
+    api:
+      enabled: true
+      strategy: "cookie"
+      cookie_name: "api_sticky"
+      cookie_settings:
+        secure: true
+        http_only: true
+        same_site: "lax"
+        max_age: 3600  # 1小时
+        
+      # API令牌验证
+      token_validation:
+        enabled: true
+        token_field: "Authorization"
+        token_prefix: "Bearer "
+        validation_endpoint: "/api/auth/validate"
+        
+    # 支付服务粘性配置
+    payment:
+      enabled: true
+      strategy: "cookie"
+      cookie_name: "payment_sticky"
+      cookie_settings:
+        secure: true
+        http_only: true
+        same_site: "strict"  # 严格模式
+        max_age: 900  # 15分钟
+        
+      # 支付会话特殊处理
+      payment_session:
+        enabled: true
+        session_type: "payment_context"
+        max_duration: 1800  # 30分钟
+        cleanup_interval: 300  # 5分钟清理一次
+
+# 会话管理配置
+session_management:
+  # 会话生命周期管理
+  lifecycle:
+    # 创建会话
+    creation:
+      timeout: 30s
+      max_concurrent_sessions: 5
+      session_data_validation: true
+      csrf_protection: true
+      
+    # 更新会话
+    update:
+      sliding_expiration: true
+      touch_interval: 300  # 5分钟更新一次
+      data_synchronization: true
+      
+    # 销毁会话
+    destruction:
+      graceful_shutdown: true
+      cleanup_delay: 10s
+      notification_enabled: true
+      
+  # 会话安全
+  security:
+    # 加密设置
+    encryption:
+      algorithm: "AES-256-GCM"
+      key_rotation_interval: 86400  # 24小时
+      key_derivation: "PBKDF2"
+      
+    # 会话固定防护
+    fixation_protection:
+      enabled: true
+      regenerate_on_login: true
+      invalidate_on_logout: true
+      
+    # 会话劫持防护
+    hijacking_protection:
+      enabled: true
+      ip_validation: true
+      user_agent_validation: true
+      device_fingerprinting: true
+
+# 负载均衡算法配置
+load_balancing_algorithms:
+  # 轮询算法
+  round_robin:
+    enabled: true
+    weight_based: true
+    health_check_required: true
+    
+  # 最少连接算法
+  least_connections:
+    enabled: true
+    connection_tracking: true
+    weight_based: true
+    
+  # 加权轮询算法
+  weighted_round_robin:
+    enabled: true
+    weights:
+      server1: 3
+      server2: 2
+      server3: 1
+    dynamic_weight_adjustment: true
+    
+  # 最少响应时间算法
+  least_response_time:
+    enabled: true
+    response_time_window: 300  # 5分钟窗口
+    health_check_weight: 0.3
+    
+  # 一致性哈希算法
+  consistent_hash:
+    enabled: true
+    hash_key: "client_ip"
+    virtual_nodes: 150
+    fallback_algorithm: "round_robin"
+
+# 高可用性配置
+high_availability:
+  # 会话复制
+  session_replication:
+    enabled: true
+    replication_mode: "asynchronous"
+    consistency_level: "eventual"
+    conflict_resolution: "last_write_wins"
+    replication_interval: 60  # 1分钟
+    
+  # 故障转移会话恢复
+  failover_recovery:
+    enabled: true
+    recovery_strategy: "redirect_with_new_session"
+    session_migration: true
+    state_synchronization: true
+    
+  # 集群配置
+  cluster:
+    enabled: true
+    cluster_size: 3
+    discovery_method: "static"
+    heartbeat_interval: 10s
+    failure_detection_threshold: 3
+
+# 性能优化配置
+performance_optimization:
+  # 连接池配置
+  connection_pooling:
+    enabled: true
+    pool_size: 20
+    max_idle_connections: 10
+    connection_timeout: 5s
+    idle_timeout: 300s
+    
+  # 缓存配置
+  caching:
+    enabled: true
+    cache_size: 1000
+    cache_ttl: 300
+    cache_strategy: "lru"
+    
+  # 压缩配置
+  compression:
+    enabled: true
+    algorithms: ["gzip", "deflate"]
+    min_content_length: 1024
+    compression_level: 6
+
+# 监控和指标
+monitoring:
+  # 会话指标
+  session_metrics:
+    enabled: true
+    metrics:
+      - active_sessions
+      - session_creation_rate
+      - session_destruction_rate
+      - average_session_duration
+      - concurrent_sessions_per_user
+      
+  # 粘性连接指标
+  sticky_metrics:
+    enabled: true
+    metrics:
+      - sticky_connection_rate
+      - cookie_validation_success_rate
+      - fallback_activation_rate
+      - load_balancer_efficiency
+      
+  # 性能指标
+  performance_metrics:
+    enabled: true
+    metrics:
+      - average_response_time
+      - throughput
+      - error_rate
+      - availability_percentage
+
+# 配置示例
+# Traefik 粘性配置示例
+# http:
+#   services:
+#     frontend-service:
+#       loadBalancer:
+#         sticky:
+#           cookie:
+#             name: "frontend_sticky"
+#             secure: true
+#             httpOnly: true
+#             sameSite: "lax"
+#             maxAge: 1800
+
+# Redis 会话存储配置
+# REDIS_SESSION_CONFIG:
+#   host: redis
+#   port: 6379
+#   password: ${REDIS_PASSWORD}
+#   database: 1
+#   key_prefix: session:
+#   ttl: 3600
+#   connection_pool_size: 10
+
+# Docker Compose 会话配置示例
+# services:
+#   x402-frontend:
+#     environment:
+#       - SESSION_TYPE=redis
+#       - SESSION_REDIS_HOST=redis
+#       - SESSION_REDIS_PORT=6379
+#       - SESSION_REDIS_PASSWORD=${REDIS_PASSWORD}
+#       - SESSION_TTL=3600
+#       - STICKY_SESSIONS_ENABLED=true
+#       - COOKIE_SECURE=true
+#       - COOKIE_HTTP_ONLY=true
+#       - COOKIE_SAME_SITE=lax
+#     volumes:
+#       - ./config/session-config.json:/app/config/session-config.json

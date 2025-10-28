@@ -1,0 +1,624 @@
+# X402支付系统通知渠道和响应流程配置
+# 告警通知、升级流程、响应手册
+
+# 通知渠道配置
+notification_channels:
+  # 邮件通知
+  email:
+    enabled: true
+    smtp_server: "smtp.x402.com"
+    smtp_port: 587
+    username: "${SMTP_USERNAME}"
+    password: "${SMTP_PASSWORD}"
+    use_tls: true
+    from_address: "alerts@x402.com"
+    from_name: "X402 Alert System"
+    
+    # 收件人配置
+    recipients:
+      # 运维团队
+      ops_team:
+        - "ops@x402.com"
+        - "ops-lead@x402.com"
+        
+      # 安全团队
+      security_team:
+        - "security@x402.com"
+        - "security-lead@x402.com"
+        
+      # 开发团队
+      dev_team:
+        - "dev@x402.com"
+        - "dev-lead@x402.com"
+        
+      # 业务团队
+      business_team:
+        - "business@x402.com"
+        - "product@x402.com"
+        
+      # 高管层
+      executives:
+        - "cto@x402.com"
+        - "ciso@x402.com"
+        
+      # 值班人员
+      on_call:
+        - "oncall-primary@x402.com"
+        - "oncall-secondary@x402.com"
+
+  # Slack通知
+  slack:
+    enabled: true
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channel: "#alerts"
+    username: "X402 Alert Bot"
+    icon_emoji: ":warning:"
+    
+    # 频道配置
+    channels:
+      # 严重告警
+      critical: "#alerts-critical"
+      # 警告告警
+      warning: "#alerts-warning"
+      # 信息告警
+      info: "#alerts-info"
+      # 安全告警
+      security: "#security-alerts"
+      # 运维告警
+      ops: "#ops-alerts"
+      # 业务告警
+      business: "#business-alerts"
+
+  # 短信通知
+  sms:
+    enabled: true
+    provider: "twilio"
+    account_sid: "${TWILIO_ACCOUNT_SID}"
+    auth_token: "${TWILIO_AUTH_TOKEN}"
+    from_number: "+1234567890"
+    
+    # 紧急联系人
+    emergency_contacts:
+      - phone: "+1234567891"  # CTO
+        name: "CTO"
+        severity: ["critical"]
+      - phone: "+1234567892"  # 安全负责人
+        name: "Security Lead"
+        severity: ["critical", "security"]
+      - phone: "+1234567893"  # 运维负责人
+        name: "Ops Lead"
+        severity: ["critical", "ops"]
+
+  # 电话通知
+  phone:
+    enabled: true
+    provider: "twilio"
+    voice_enabled: true
+    
+    # 语音告警联系人
+    voice_contacts:
+      - phone: "+1234567891"
+        name: "CTO"
+        severity: ["critical"]
+      - phone: "+1234567892"
+        name: "Security Lead"
+        severity: ["critical", "security"]
+
+  # 微信通知
+  wechat:
+    enabled: false
+    webhook_url: "${WECHAT_WEBHOOK_URL}"
+    
+  # 钉钉通知
+  dingtalk:
+    enabled: false
+    webhook_url: "${DINGTALK_WEBHOOK_URL}"
+
+  # PagerDuty集成
+  pagerduty:
+    enabled: true
+    integration_key: "${PAGERDUTY_INTEGRATION_KEY}"
+    service_key: "${PAGERDUTY_SERVICE_KEY}"
+
+  # OpsGenie集成
+  opsgenie:
+    enabled: false
+    api_key: "${OPSGENIE_API_KEY}"
+    team: "X402-OnCall"
+
+# 告警升级流程
+escalation_policies:
+  # 严重告警升级流程
+  critical_alerts:
+    name: "Critical Alert Escalation"
+    description: "严重告警升级流程"
+    
+    # 升级步骤
+    steps:
+      - step: 1
+        delay: 0m  # 立即
+        notify:
+          - channel: "slack"
+            channel_name: "critical"
+          - channel: "email"
+            recipients: ["oncall-primary@x402.com"]
+          - channel: "pagerduty"
+            service: "critical-alerts"
+        escalation_to: "oncall-primary"
+        
+      - step: 2
+        delay: 5m  # 5分钟后
+        notify:
+          - channel: "slack"
+            channel_name: "critical"
+          - channel: "email"
+            recipients: ["oncall-secondary@x402.com", "ops-lead@x402.com"]
+          - channel: "sms"
+            contacts: ["oncall-secondary"]
+        escalation_to: "oncall-secondary"
+        
+      - step: 3
+        delay: 15m  # 15分钟后
+        notify:
+          - channel: "slack"
+            channel_name: "critical"
+          - channel: "email"
+            recipients: ["cto@x402.com", "security-lead@x402.com"]
+          - channel: "phone"
+            contacts: ["CTO"]
+        escalation_to: "cto"
+        
+      - step: 4
+        delay: 30m  # 30分钟后
+        notify:
+          - channel: "slack"
+            channel_name: "critical"
+          - channel: "email"
+            recipients: ["ciso@x402.com", "board@x402.com"]
+        escalation_to: "executives"
+
+  # 安全告警升级流程
+  security_alerts:
+    name: "Security Alert Escalation"
+    description: "安全告警升级流程"
+    
+    steps:
+      - step: 1
+        delay: 0m
+        notify:
+          - channel: "slack"
+            channel_name: "security"
+          - channel: "email"
+            recipients: ["security@x402.com"]
+          - channel: "pagerduty"
+            service: "security-alerts"
+        escalation_to: "security-team"
+        
+      - step: 2
+        delay: 2m
+        notify:
+          - channel: "slack"
+            channel_name: "security"
+          - channel: "email"
+            recipients: ["security-lead@x402.com"]
+          - channel: "sms"
+            contacts: ["Security Lead"]
+        escalation_to: "security-lead"
+        
+      - step: 3
+        delay: 10m
+        notify:
+          - channel: "slack"
+            channel_name: "security"
+          - channel: "email"
+            recipients: ["ciso@x402.com", "cto@x402.com"]
+          - channel: "phone"
+            contacts: ["CISO"]
+        escalation_to: "ciso"
+
+  # 业务告警升级流程
+  business_alerts:
+    name: "Business Alert Escalation"
+    description: "业务告警升级流程"
+    
+    steps:
+      - step: 1
+        delay: 0m
+        notify:
+          - channel: "slack"
+            channel_name: "business"
+          - channel: "email"
+            recipients: ["business@x402.com"]
+        escalation_to: "business-team"
+        
+      - step: 2
+        delay: 10m
+        notify:
+          - channel: "slack"
+            channel_name: "business"
+          - channel: "email"
+            recipients: ["product@x402.com", "business-lead@x402.com"]
+        escalation_to: "business-lead"
+        
+      - step: 3
+        delay: 30m
+        notify:
+          - channel: "slack"
+            channel_name: "business"
+          - channel: "email"
+            recipients: ["ceo@x402.com", "cto@x402.com"]
+        escalation_to: "executives"
+
+# 告警抑制规则
+alert_inhibition:
+  # 基础服务不可用时抑制相关告警
+  - alertname: "ServiceDown"
+    equal: ["instance"]
+    inhibited_by:
+      - alertname: "DatabaseDown"
+      - alertname: "RedisDown"
+      
+  # 网络问题抑制应用层告警
+  - alertname: "NetworkDown"
+    equal: ["instance"]
+    inhibited_by:
+      - alertname: "HighHTTPErrorRate"
+      - alertname: "HighResponseTime"
+
+# 告警分组规则
+alert_grouping:
+  # 按服务分组
+  - name: "service-grouping"
+    rules:
+      - group_by: ["service", "instance"]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      
+  # 按严重程度分组
+  - name: "severity-grouping"
+    rules:
+      - group_by: ["severity"]
+        group_wait: 10s
+        group_interval: 2m
+        repeat_interval: 1h
+
+# 响应流程手册
+response_playbooks:
+  # 系统基础设施问题
+  infrastructure_issues:
+    name: "基础设施问题响应手册"
+    triggers:
+      - "HighCPUUsage"
+      - "HighMemoryUsage"
+      - "LowDiskSpace"
+      - "ServiceDown"
+    
+    response_steps:
+      - step: 1
+        action: "初步诊断"
+        description: "检查系统资源和状态"
+        commands:
+          - "kubectl top nodes"
+          - "kubectl get pods --all-namespaces"
+          - "df -h"
+          - "free -m"
+          
+      - step: 2
+        action: "查看告警详情"
+        description: "检查Grafana和Prometheus"
+        links:
+          - "https://grafana.x402.com"
+          - "https://prometheus.x402.com"
+          
+      - step: 3
+        action: "执行初步修复"
+        description: "根据问题类型执行相应修复"
+        actions:
+          - cpu_high: "重启高CPU服务"
+          - memory_high: "清理缓存或重启服务"
+          - disk_low: "清理日志或扩容磁盘"
+          - service_down: "重启服务或回滚版本"
+          
+      - step: 4
+        action: "通知相关团队"
+        description: "通知运维和开发团队"
+        contacts:
+          - "ops-team"
+          - "dev-team"
+          
+      - step: 5
+        action: "创建事件记录"
+        description: "在事件管理系统中记录"
+        links:
+          - "https://incidents.x402.com"
+
+  # 安全事件响应
+  security_incidents:
+    name: "安全事件响应手册"
+    triggers:
+      - "FrequentLoginFailures"
+      - "SQLInjectionAttempt"
+      - "DDoSAttack"
+      - "PrivilegeEscalation"
+      - "SuspiciousIPAccess"
+    
+    response_steps:
+      - step: 1
+        action: "立即响应"
+        description: "立即隔离受影响系统"
+        commands:
+          - "iptables -A INPUT -s <suspicious_ip> -j DROP"
+          - "kubectl drain <affected_node>"
+          
+      - step: 2
+        action: "收集证据"
+        description: "收集攻击证据和日志"
+        commands:
+          - "kubectl logs --since=1h > security_logs.txt"
+          - "netstat -an > network_connections.txt"
+          - "ps aux > running_processes.txt"
+          
+      - step: 3
+        action: "分析攻击"
+        description: "分析攻击类型和影响范围"
+        tools:
+          - "WAF日志分析"
+          - "入侵检测系统"
+          - "威胁情报查询"
+          
+      - step: 4
+        action: "通知安全团队"
+        description: "立即通知安全团队和管理层"
+        contacts:
+          - "security-team"
+          - "ciso"
+          - "cto"
+          
+      - step: 5
+        action: "执行修复"
+        description: "根据攻击类型执行修复措施"
+        actions:
+          - ddos: "启用DDoS防护"
+          - injection: "修复SQL注入漏洞"
+          - brute_force: "加强认证机制"
+          - privilege: "审计权限变更"
+          
+      - step: 6
+        action: "事后分析"
+        description: "进行事后分析和改进"
+        tasks:
+          - "编写安全事件报告"
+          - "更新安全策略"
+          - "加强监控规则"
+          - "进行安全培训"
+
+  # 支付业务问题
+  payment_issues:
+    name: "支付业务问题响应手册"
+    triggers:
+      - "HighPaymentFailureRate"
+      - "HighPaymentLatency"
+      - "PaymentAmountAnomaly"
+      - "PaymentQueueBacklog"
+    
+    response_steps:
+      - step: 1
+        action: "检查支付系统状态"
+        description: "检查支付服务和数据库状态"
+        commands:
+          - "kubectl get pods -l app=payment"
+          - "pg_stat_activity | grep payment"
+          
+      - step: 2
+        action: "查看支付日志"
+        description: "检查支付相关日志"
+        commands:
+          - "tail -f /var/log/payment/payment.log"
+          - "tail -f /var/log/payment/error.log"
+          
+      - step: 3
+        action: "检查区块链状态"
+        description: "检查区块链网络连接和同步状态"
+        commands:
+          - "curl -X POST https://api.etherscan.io/api?module=proxy&action=eth_blockNumber"
+          - "curl -X POST https://api.polygonscan.com/api?module=proxy&action=eth_blockNumber"
+          
+      - step: 4
+        action: "通知业务团队"
+        description: "通知支付和业务团队"
+        contacts:
+          - "payment-team"
+          - "business-team"
+          
+      - step: 5
+        action: "执行修复措施"
+        description: "根据问题类型执行修复"
+        actions:
+          - high_failure: "检查支付网关状态"
+          - high_latency: "优化支付处理流程"
+          - amount_anomaly: "人工审核异常交易"
+          - queue_backlog: "增加处理节点或优化算法"
+
+  # 数据库问题
+  database_issues:
+    name: "数据库问题响应手册"
+    triggers:
+      - "DatabaseConnectionHigh"
+      - "DatabaseSlowQueries"
+      - "DatabaseDown"
+    
+    response_steps:
+      - step: 1
+        action: "检查数据库状态"
+        description: "检查PostgreSQL状态"
+        commands:
+          - "pg_isready -h localhost -p 5432"
+          - "psql -c 'SELECT version();'"
+          
+      - step: 2
+        action: "查看数据库指标"
+        description: "检查数据库性能指标"
+        commands:
+          - "psql -c 'SELECT * FROM pg_stat_activity;'"
+          - "psql -c 'SELECT * FROM pg_stat_database;'"
+          
+      - step: 3
+        action: "分析慢查询"
+        description: "识别和优化慢查询"
+        commands:
+          - "psql -c 'SELECT query, mean_time, calls FROM pg_stat_statements ORDER BY mean_time DESC LIMIT 10;'"
+          
+      - step: 4
+        action: "通知DBA团队"
+        description: "通知数据库管理员"
+        contacts:
+          - "dba-team"
+          
+      - step: 5
+        action: "执行修复"
+        description: "根据问题执行相应修复"
+        actions:
+          - connection_high: "增加连接池或重启应用"
+          - slow_queries: "优化查询或添加索引"
+          - database_down: "重启数据库或切换到备库"
+
+# 告警静默规则
+silence_rules:
+  # 计划维护窗口
+  - name: "Planned Maintenance"
+    matchers:
+      - "instance=~'prod-.*'"
+      - "alertname=~'.*'"
+    start_time: "2024-01-15T02:00:00Z"
+    end_time: "2024-01-15T06:00:00Z"
+    created_by: "ops-team"
+    comment: "计划维护窗口 - 系统升级"
+    
+  # 已知问题
+  - name: "Known Issue - Payment Gateway"
+    matchers:
+      - "alertname=HighPaymentFailureRate"
+      - "service=payment-gateway"
+    start_time: "2024-01-10T10:00:00Z"
+    end_time: "2024-01-10T18:00:00Z"
+    created_by: "payment-team"
+    comment: "已知问题 - 支付网关维护中"
+
+# 告警模板
+alert_templates:
+  # 邮件模板
+  email:
+    subject: "[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }} - {{ .CommonAnnotations.summary }}"
+    body: |
+      {{ range .Alerts }}
+      告警: {{ .Annotations.summary }}
+      描述: {{ .Annotations.description }}
+      严重程度: {{ .Labels.severity }}
+      服务: {{ .Labels.service }}
+      实例: {{ .Labels.instance }}
+      时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+      {{ end }}
+      
+      更多信息请访问: {{ .ExternalURL }}
+      
+      X402 Alert System
+
+  # Slack模板
+  slack:
+    text: "{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}"
+    attachments:
+      - color: "{{ if eq .Status \"firing\" }}danger{{ else }}good{{ end }}"
+        fields:
+          - title: "告警状态"
+            value: "{{ .Status }}"
+            short: true
+          - title: "告警数量"
+            value: "{{ len .Alerts }}"
+            short: true
+        {{ range .Alerts }}
+        fields:
+          - title: "描述"
+            value: "{{ .Annotations.description }}"
+          - title: "严重程度"
+            value: "{{ .Labels.severity }}"
+            short: true
+          - title: "服务"
+            value: "{{ .Labels.service }}"
+            short: true
+          - title: "实例"
+            value: "{{ .Labels.instance }}"
+            short: true
+        {{ end }}
+
+# 值班轮换配置
+on_call_schedule:
+  # 值班组
+  primary_on_call:
+    rotation: "weekly"
+    members:
+      - name: "张三"
+        email: "zhangsan@x402.com"
+        phone: "+1234567891"
+      - name: "李四"
+        email: "lisi@x402.com"
+        phone: "+1234567892"
+      - name: "王五"
+        email: "wangwu@x402.com"
+        phone: "+1234567893"
+        
+  secondary_on_call:
+    rotation: "weekly"
+    members:
+      - name: "赵六"
+        email: "zhaoliu@x402.com"
+        phone: "+1234567894"
+      - name: "孙七"
+        email: "sunqi@x402.com"
+        phone: "+1234567895"
+
+  # 交接时间
+  handoff:
+    time: "09:00"
+    timezone: "Asia/Shanghai"
+    notification_advance: "30m"  # 提前30分钟通知
+
+# 告警统计和报告
+reporting:
+  # 每日报告
+  daily_report:
+    enabled: true
+    schedule: "0 9 * * *"  # 每天上午9点
+    recipients:
+      - "ops@x402.com"
+      - "security@x402.com"
+      - "management@x402.com"
+    content:
+      - "告警总数"
+      - "告警分布"
+      - "平均响应时间"
+      - "未解决告警"
+      
+  # 每周报告
+  weekly_report:
+    enabled: true
+    schedule: "0 9 * * 1"  # 每周一上午9点
+    recipients:
+      - "management@x402.com"
+      - "cto@x402.com"
+    content:
+      - "告警趋势分析"
+      - "服务质量报告"
+      - "改进建议"
+      
+  # 月度报告
+  monthly_report:
+    enabled: true
+    schedule: "0 9 1 * *"  # 每月1号上午9点
+    recipients:
+      - "executives@x402.com"
+    content:
+      - "系统可靠性报告"
+      - "安全事件总结"
+      - "成本分析"
+      - "路线图建议"

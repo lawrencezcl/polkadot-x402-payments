@@ -6,14 +6,71 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>X402支付系统 - 机器对机器支付管理平台</title>
   <meta name="description" content="基于波卡区块链的X402协议支付管理系统" />
+  
+  <!-- 性能优化 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.supabase.io">
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="dns-prefetch" href="https://api.supabase.io">
+  <link rel="dns-prefetch" href="https://cdn.supabase.io">
+  
+  <!-- 预加载关键资源 -->
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
+  
+  <!-- PWA支持 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="X402支付系统">
+  <link rel="apple-touch-icon" href="/icon-192x192.png">
+  
+  <!-- 性能监控 -->
+  <meta name="format-detection" content="telephone=no">
+  <meta name="msapplication-tap-highlight" content="no">
+  
+  <!-- 安全 -->
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  
+  <!-- 预加载关键路由 -->
+  <link rel="prefetch" href="/dashboard" as="document">
+  <link rel="prefetch" href="/transactions" as="document">
+  
+  <!-- Service Worker注册 -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js')
+          .then(function(registration) {
+            console.log('SW registered: ', registration);
+          })
+          .catch(function(registrationError) {
+            console.log('SW registration failed: ', registrationError);
+          });
+      });
+    }
+  </script>
 </head>
 
 <body>
   <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
+  
+  <!-- 性能监控脚本 -->
+  <script>
+    // 监控页面加载性能
+    window.addEventListener('load', function() {
+      if ('performance' in window) {
+        const perfData = performance.getEntriesByType('navigation')[0];
+        console.log('页面加载时间:', perfData.loadEventEnd - perfData.loadEventStart, 'ms');
+        console.log('DOM解析时间:', perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart, 'ms');
+      }
+    });
+  </script>
 </body>
 
 </html>

@@ -1,0 +1,375 @@
+# Traefik 动态配置文件
+# 服务路由和负载均衡配置
+
+http:
+  # 服务定义
+  services:
+    # X402前端服务
+    x402-frontend:
+      loadBalancer:
+        servers:
+          - url: "http://x402-frontend:80"
+        healthCheck:
+          path: "/health"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+        sticky:
+          cookie:
+            name: "frontend_session"
+            secure: true
+            httpOnly: true
+            sameSite: "lax"
+    
+    # X402 API服务
+    x402-api:
+      loadBalancer:
+        servers:
+          - url: "http://x402-api:3000"
+        healthCheck:
+          path: "/health"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+        sticky:
+          cookie:
+            name: "api_session"
+            secure: true
+            httpOnly: true
+            sameSite: "lax"
+    
+    # 跨链桥服务
+    bridge-service:
+      loadBalancer:
+        servers:
+          - url: "http://bridge-service:3001"
+          - url: "http://bridge-service:3002"
+          - url: "http://bridge-service:3003"
+          - url: "http://bridge-service:3004"
+          - url: "http://bridge-service:3005"
+        healthCheck:
+          path: "/health"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+        sticky:
+          cookie:
+            name: "bridge_session"
+            secure: true
+            httpOnly: true
+            sameSite: "lax"
+    
+    # Prometheus监控服务
+    prometheus:
+      loadBalancer:
+        servers:
+          - url: "http://prometheus:9090"
+        healthCheck:
+          path: "/-/healthy"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+    
+    # Grafana仪表板服务
+    grafana:
+      loadBalancer:
+        servers:
+          - url: "http://grafana:3000"
+        healthCheck:
+          path: "/api/health"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+    
+    # Loki日志服务
+    loki:
+      loadBalancer:
+        servers:
+          - url: "http://loki:3100"
+        healthCheck:
+          path: "/ready"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+    
+    # AlertManager告警服务
+    alertmanager:
+      loadBalancer:
+        servers:
+          - url: "http://alertmanager:9093"
+        healthCheck:
+          path: "/-/healthy"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+    
+    # Jaeger追踪服务
+    jaeger:
+      loadBalancer:
+        servers:
+          - url: "http://jaeger:16686"
+        healthCheck:
+          path: "/"
+          interval: "30s"
+          timeout: "10s"
+          retries: 3
+    
+    # 错误页面服务
+    error-pages:
+      loadBalancer:
+        servers:
+          - url: "http://nginx:80"
+
+  # 路由定义
+  routers:
+    # X402前端路由
+    x402-frontend:
+      rule: "Host(`x402.example.com`) && PathPrefix(`/`)"
+      service: "x402-frontend"
+      priority: 1000
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - compress
+        - rate-limit
+    
+    # X402 API路由
+    x402-api:
+      rule: "Host(`api.x402.example.com`) && PathPrefix(`/api/`)"
+      service: "x402-api"
+      priority: 900
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - cors
+        - rate-limit
+    
+    # 跨链桥服务路由
+    bridge-service:
+      rule: "Host(`bridge.x402.example.com`) && PathPrefix(`/`)"
+      service: "bridge-service"
+      priority: 800
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - rate-limit
+    
+    # Prometheus监控路由
+    prometheus:
+      rule: "Host(`prometheus.x402.example.com`)"
+      service: "prometheus"
+      priority: 700
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - basic-auth
+        - ip-whitelist
+    
+    # Grafana仪表板路由
+    grafana:
+      rule: "Host(`grafana.x402.example.com`)"
+      service: "grafana"
+      priority: 700
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - basic-auth
+        - ip-whitelist
+    
+    # Loki日志路由
+    loki:
+      rule: "Host(`loki.x402.example.com`)"
+      service: "loki"
+      priority: 700
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - basic-auth
+        - ip-whitelist
+    
+    # AlertManager告警路由
+    alertmanager:
+      rule: "Host(`alertmanager.x402.example.com`)"
+      service: "alertmanager"
+      priority: 700
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - basic-auth
+        - ip-whitelist
+    
+    # Jaeger追踪路由
+    jaeger:
+      rule: "Host(`jaeger.x402.example.com`)"
+      service: "jaeger"
+      priority: 700
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - basic-auth
+        - ip-whitelist
+    
+    # Traefik仪表板路由
+    traefik:
+      rule: "Host(`traefik.x402.example.com`)"
+      service: "api@internal"
+      priority: 600
+      tls:
+        options: default
+        certresolver: letsencrypt
+      middlewares:
+        - security-headers
+        - basic-auth
+        - ip-whitelist
+
+  # 中间件定义
+  middlewares:
+    # 认证中间件
+    admin-auth:
+      basicAuth:
+        users:
+          - "admin:$2y$10$hashed_password_here"
+    
+    # API认证中间件
+    api-auth:
+      basicAuth:
+        users:
+          - "api:$2y$10$hashed_api_password_here"
+    
+    # IP白名单中间件
+    admin-ip-whitelist:
+      ipWhiteList:
+        sourceRange:
+          - "172.20.0.0/16"
+          - "172.21.0.0/16"
+          - "172.24.0.0/16"
+          - "10.0.0.0/8"
+          - "192.168.0.0/16"
+    
+    # API限流中间件
+    api-rate-limit:
+      rateLimit:
+        burst: 100
+        average: 50
+        period: "1m"
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
+    
+    # 登录限流中间件
+    login-rate-limit:
+      rateLimit:
+        burst: 5
+        average: 2
+        period: "1m"
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
+    
+    # 压缩中间件
+    gzip-compress:
+      compress: {}
+    
+    # 安全头中间件
+    security-headers:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+        accessControlAllowOriginList:
+          - "https://x402.example.com"
+          - "https://api.x402.example.com"
+          - "https://bridge.x402.example.com"
+        accessControlMaxAge: 100
+        hostsProxyHeaders:
+          - "X-Forwarded-Host"
+        referrerPolicy: "strict-origin-when-cross-origin"
+        stsSeconds: 63072000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        customRequestHeaders:
+          X-Forwarded-Proto: "https"
+        customResponseHeaders:
+          X-Frame-Options: "SAMEORIGIN"
+          X-Content-Type-Options: "nosniff"
+          X-XSS-Protection: "1; mode=block"
+          Referrer-Policy: "strict-origin-when-cross-origin"
+          Content-Security-Policy: "default-src 'self' https: data: blob: 'unsafe-inline'; frame-ancestors 'self';"
+    
+    # CORS中间件
+    cors:
+      headers:
+        accessControlAllowCredentials: true
+        accessControlAllowHeaders:
+          - "Content-Type"
+          - "Authorization"
+          - "X-Requested-With"
+          - "X-API-Key"
+        accessControlAllowMethods:
+          - "GET"
+          - "POST"
+          - "PUT"
+          - "DELETE"
+          - "OPTIONS"
+        accessControlAllowOriginList:
+          - "https://x402.example.com"
+          - "https://api.x402.example.com"
+        accessControlMaxAge: 86400
+
+# TCP配置（如果需要）
+tcp:
+  services:
+    # SSH服务（如果需要）
+    ssh:
+      loadBalancer:
+        servers:
+          - address: "x402-ssh:22"
+
+  routers:
+    # SSH路由
+    ssh:
+      rule: "HostSNI(`ssh.x402.example.com`)"
+      service: "ssh"
+      priority: 1000
+      tls:
+        options: default
+        certresolver: letsencrypt
+
+# UDP配置（如果需要）
+udp:
+  services:
+    # DNS服务（如果需要）
+    dns:
+      loadBalancer:
+        servers:
+          - address: "8.8.8.8:53"
+
+  routers:
+    # DNS路由
+    dns:
+      rule: "HostSNI(`dns.x402.example.com`)"
+      service: "dns"
+      priority: 1000

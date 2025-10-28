@@ -1,0 +1,413 @@
+# Docker Swarm 自动扩展配置
+# 基于负载和资源使用率的自动扩展策略
+
+version: '3.8'
+
+# 扩展配置
+configs:
+  # 扩展策略配置
+  scaling_policy:
+    file: ./configs/scaling-policy.json
+  # 监控配置
+  monitoring_config:
+    file: ./configs/monitoring-config.json
+
+# 部署配置
+deploy:
+  # 部署约束
+  placement:
+    constraints:
+      - node.role == worker
+      - node.labels.datacenter == production
+  
+  # 更新策略
+  update_config:
+    parallelism: 1
+    delay: 10s
+    failure_action: rollback
+    order: start-first
+  
+  # 回滚策略
+  rollback_config:
+    parallelism: 1
+    delay: 5s
+    failure_action: pause
+    order: start-first
+  
+  # 重启策略
+  restart_policy:
+    condition: any
+    delay: 5s
+    max_attempts: 3
+    window: 120s
+  
+  # 资源限制
+  resources:
+    limits:
+      cpus: '2'
+      memory: 2G
+    reservations:
+      cpus: '0.5'
+      memory: 512M
+
+services:
+  # 前端服务 - 多副本部署
+  x402-frontend:
+    image: x402-frontend:latest
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '1'
+          memory: 1G
+        reservations:
+          cpus: '0.2'
+          memory: 256M
+      placement:
+        constraints:
+          - node.role == worker
+      labels:
+        # 负载均衡标签
+        - "traefik.enable=true"
+        - "traefik.http.routers.x402-frontend.rule=Host(`x402.example.com`)"
+        - "traefik.http.routers.x402-frontend.tls=true"
+        - "traefik.http.routers.x402-frontend.tls.certresolver=letsencrypt"
+        - "traefik.http.services.x402-frontend.loadbalancer.server.port=80"
+        - "traefik.http.services.x402-frontend.loadbalancer.healthcheck.path=/health"
+        - "traefik.http.services.x402-frontend.loadbalancer.healthcheck.interval=30s"
+        - "traefik.http.services.x402-frontend.loadbalancer.sticky.cookie.name=frontend-sticky"
+        - "traefik.http.services.x402-frontend.loadbalancer.sticky.cookie.secure=true"
+        
+        # 扩展标签
+        - "com.x402.scaling.enabled=true"
+        - "com.x402.scaling.min-replicas=2"
+        - "com.x402.scaling.max-replicas=10"
+        - "com.x402.scaling.target-cpu=70"
+        - "com.x402.scaling.target-memory=80"
+        - "com.x402.scaling.scale-up-policy=50% per 60s"
+        - "com.x402.scaling.scale-down-policy=10% per 300s"
+        
+        # 监控标签
+        - "com.x402.monitoring.enabled=true"
+        - "com.x402.monitoring.prometheus=true"
+        - "com.x402.metrics.path=/metrics"
+        - "com.x402.healthcheck.path=/health"
+        - "com.x402.healthcheck.interval=30s"
+        - "com.x402.healthcheck.timeout=10s"
+        - "com.x402.healthcheck.retries=3"
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - x402-network
+    
+    environment:
+      - NODE_ENV=production
+      - PORT=80
+      - REPLICA_ID=${REPLICA_ID:-1}
+
+  # API服务 - 多副本部署
+  x402-api:
+    image: x402-api:latest
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 15s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 1.5G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.x402-api.rule=Host(`api.x402.example.com`)"
+        - "traefik.http.routers.x402-api.tls=true"
+        - "traefik.http.routers.x402-api.tls.certresolver=letsencrypt"
+        - "traefik.http.services.x402-api.loadbalancer.server.port=3000"
+        - "traefik.http.services.x402-api.loadbalancer.healthcheck.path=/api/health"
+        - "traefik.http.services.x402-api.loadbalancer.healthcheck.interval=30s"
+        - "traefik.http.services.x402-api.loadbalancer.sticky.cookie.name=api-sticky"
+        
+        - "com.x402.scaling.enabled=true"
+        - "com.x402.scaling.min-replicas=3"
+        - "com.x402.scaling.max-replicas=20"
+        - "com.x402.scaling.target-cpu=60"
+        - "com.x402.scaling.target-memory=75"
+        
+        - "com.x402.monitoring.enabled=true"
+        - "com.x402.monitoring.prometheus=true"
+        - "com.x402.metrics.path=/metrics"
+        - "com.x402.healthcheck.path=/api/health"
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    networks:
+      - x402-network
+    
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - REPLICA_ID=${REPLICA_ID:-1}
+
+  # 支付服务 - 高可用部署
+  x402-payment:
+    image: x402-payment:latest
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 20s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+      placement:
+        constraints:
+          - node.role == worker
+          - node.labels.zone != disaster-recovery
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.x402-payment.rule=Host(`payment.x402.example.com`)"
+        - "traefik.http.routers.x402-payment.tls=true"
+        - "traefik.http.routers.x402-payment.tls.certresolver=letsencrypt"
+        - "traefik.http.services.x402-payment.loadbalancer.server.port=8080"
+        - "traefik.http.services.x402-payment.loadbalancer.healthcheck.path=/health"
+        - "traefik.http.services.x402-payment.loadbalancer.healthcheck.interval=30s"
+        - "traefik.http.services.x402-payment.loadbalancer.sticky.cookie.name=payment-sticky"
+        - "traefik.http.services.x402-payment.loadbalancer.sticky.cookie.secure=true"
+        - "traefik.http.services.x402-payment.loadbalancer.sticky.cookie.samesite=strict"
+        
+        - "com.x402.scaling.enabled=true"
+        - "com.x402.scaling.min-replicas=2"
+        - "com.x402.scaling.max-replicas=15"
+        - "com.x402.scaling.target-cpu=50"
+        - "com.x402.scaling.target-memory=70"
+        
+        - "com.x402.monitoring.enabled=true"
+        - "com.x402.monitoring.prometheus=true"
+        - "com.x402.metrics.path=/metrics"
+        - "com.x402.healthcheck.path=/health"
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    networks:
+      - x402-network
+    
+    environment:
+      - NODE_ENV=production
+      - PORT=8080
+      - REPLICA_ID=${REPLICA_ID:-1}
+
+  # Redis集群 - 高可用缓存
+  redis:
+    image: redis:7-alpine
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 30s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+      placement:
+        constraints:
+          - node.role == worker
+          - node.labels.zone != disaster-recovery
+      labels:
+        - "com.x402.scaling.enabled=false"
+        - "com.x402.monitoring.enabled=true"
+        - "com.x402.healthcheck.path=/health"
+    
+    command: >
+      redis-server 
+      --appendonly yes 
+      --requirepass ${REDIS_PASSWORD}
+      --maxmemory 1gb
+      --maxmemory-policy allkeys-lru
+      --tcp-keepalive 60
+      --timeout 300
+    
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    
+    volumes:
+      - redis-data:/data
+    networks:
+      - x402-network
+
+  # 监控服务 - Prometheus
+  monitoring:
+    image: prom/prometheus:latest
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: '1'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 1G
+      placement:
+        constraints:
+          - node.role == manager
+    
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+      - '--storage.tsdb.wal-compression'
+      - '--query.timeout=2m'
+    
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    
+    networks:
+      - x402-network
+    
+    ports:
+      - "9090:9090"
+
+  # 负载均衡器 - Traefik
+  traefik:
+    image: traefik:v3.0
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.2'
+          memory: 256M
+    
+    command:
+      - "--api.dashboard=true"
+      - "--api.insecure=false"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.file.filename=/etc/traefik/traefik.yml"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.traefik.address=:8080"
+      - "--certificatesresolvers.letsencrypt.acme.email=admin@x402.example.com"
+      - "--certificatesresolvers.letsencrypt.acme.storage=/etc/traefik/acme.json"
+      - "--certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web"
+      - "--metrics.prometheus=true"
+      - "--metrics.prometheus.addEntryPointsLabels=true"
+      - "--metrics.prometheus.addServicesLabels=true"
+      - "--log.level=INFO"
+      - "--accesslog=true"
+    
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/load-balancer.yml:/etc/traefik/traefik.yml
+      - ./ssl:/etc/ssl/certs
+      - acme-data:/etc/traefik
+    
+    networks:
+      - x402-network
+    
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+
+  # 自动扩展控制器
+  auto-scaler:
+    image: x402-auto-scaler:latest
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+    
+    environment:
+      - SCALING_ENABLED=true
+      - MONITORING_ENDPOINT=http://monitoring:9090
+      - SLACK_WEBHOOK=${SLACK_WEBHOOK}
+      - EMAIL_SMTP=${EMAIL_SMTP}
+    
+    volumes:
+      - ./auto-scaling:/etc/auto-scaler
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    
+    networks:
+      - x402-network
+    
+    depends_on:
+      - monitoring
+
+volumes:
+  redis-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  acme-data:
+    driver: local
+
+networks:
+  x402-network:
+    driver: overlay
+    attachable: true

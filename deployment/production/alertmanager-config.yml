@@ -1,0 +1,375 @@
+# X402支付系统AlertManager配置
+# 告警管理和通知配置
+
+global:
+  # 全局SMTP配置
+  smtp_smarthost: 'smtp.x402.com:587'
+  smtp_from: 'alerts@x402.com'
+  smtp_auth_username: '${SMTP_USERNAME}'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+  smtp_require_tls: true
+  
+  # 全局Slack配置
+  slack_api_url: '${SLACK_API_URL}'
+  
+  # 全局HTTP配置
+  http_config:
+    proxy_url: 'http://proxy.x402.com:8080'
+
+# 路由配置
+route:
+  # 根路由
+  group_by: ['alertname', 'cluster', 'service']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'default-receiver'
+  
+  # 子路由
+  routes:
+    # 严重告警
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 0s
+      repeat_interval: 15m
+      continue: true
+      
+    # 安全告警
+    - match:
+        category: security
+      receiver: 'security-alerts'
+      group_wait: 0s
+      repeat_interval: 5m
+      continue: true
+      
+    # 支付告警
+    - match:
+        category: business
+      receiver: 'business-alerts'
+      group_wait: 30s
+      repeat_interval: 30m
+      
+    # 审计告警
+    - match:
+        category: audit
+      receiver: 'audit-alerts'
+      group_wait: 10s
+      repeat_interval: 1h
+      
+    # 基础设施告警
+    - match:
+        category: infrastructure
+      receiver: 'ops-alerts'
+      group_wait: 30s
+      repeat_interval: 2h
+      
+    # 数据库告警
+    - match:
+        category: database
+      receiver: 'dba-alerts'
+      group_wait: 30s
+      repeat_interval: 1h
+
+# 接收器配置
+receivers:
+  # 默认接收器
+  - name: 'default-receiver'
+    email_configs:
+      - to: 'ops@x402.com'
+        subject: '[X402] {{ .GroupLabels.alertname }}'
+        body: |
+          {{ range .Alerts }}
+          告警: {{ .Annotations.summary }}
+          描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          服务: {{ .Labels.service }}
+          实例: {{ .Labels.instance }}
+          开始时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          更多信息: {{ .ExternalURL }}
+
+  # 严重告警接收器
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'oncall-primary@x402.com,oncall-secondary@x402.com,cto@x402.com'
+        subject: '[CRITICAL] X402 {{ .GroupLabels.alertname }}'
+        body: |
+          🚨 严重告警 🚨
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          详细描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          影响服务: {{ .Labels.service }}
+          发生实例: {{ .Labels.instance }}
+          告警时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          请立即处理！
+          监控面板: {{ .ExternalURL }}
+          运行手册: {{ .Annotations.runbook_url }}
+          
+          X402 Alert System
+    slack_configs:
+      - channel: '#alerts-critical'
+        title: '🚨 严重告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *描述*: {{ .Annotations.description }}
+          *服务*: {{ .Labels.service }}
+          *实例*: {{ .Labels.instance }}
+          {{ end }}
+        send_resolved: true
+    pagerduty_configs:
+      - routing_key: '${PAGERDUTY_CRITICAL_KEY}'
+        description: '{{ .GroupLabels.alertname }} - {{ .CommonAnnotations.summary }}'
+        severity: 'critical'
+        component: '{{ .GroupLabels.service }}'
+        group: 'x402-production'
+        class: 'availability'
+    webhook_configs:
+      - url: '${INCIDENT_WEBHOOK_URL}'
+        send_resolved: true
+
+  # 安全告警接收器
+  - name: 'security-alerts'
+    email_configs:
+      - to: 'security@x402.com,security-lead@x402.com,ciso@x402.com'
+        subject: '[SECURITY] X402 {{ .GroupLabels.alertname }}'
+        body: |
+          🔒 安全告警 🔒
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          详细描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          影响服务: {{ .Labels.service }}
+          发生实例: {{ .Labels.instance }}
+          告警时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          请立即处理！
+          监控面板: {{ .ExternalURL }}
+          安全仪表板: https://security.x402.com/dashboard
+          
+          X402 Security Team
+    slack_configs:
+      - channel: '#security-alerts'
+        title: '🔒 安全告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *描述*: {{ .Annotations.description }}
+          *服务*: {{ .Labels.service }}
+          *实例*: {{ .Labels.instance }}
+          {{ end }}
+        send_resolved: true
+    webhook_configs:
+      - url: '${SECURITY_WEBHOOK_URL}'
+        send_resolved: true
+
+  # 业务告警接收器
+  - name: 'business-alerts'
+    email_configs:
+      - to: 'business@x402.com,payment-team@x402.com,product@x402.com'
+        subject: '[BUSINESS] X402 {{ .GroupLabels.alertname }}'
+        body: |
+          💼 业务告警 💼
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          详细描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          影响服务: {{ .Labels.service }}
+          发生实例: {{ .Labels.instance }}
+          告警时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          业务监控面板: {{ .ExternalURL }}
+          支付仪表板: https://payment.x402.com/dashboard
+          
+          X402 Business Team
+    slack_configs:
+      - channel: '#business-alerts'
+        title: '💼 业务告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *描述*: {{ .Annotations.description }}
+          *服务*: {{ .Labels.service }}
+          *实例*: {{ .Labels.instance }}
+          {{ end }}
+        send_resolved: true
+
+  # 审计告警接收器
+  - name: 'audit-alerts'
+    email_configs:
+      - to: 'audit@x402.com,compliance@x402.com,security@x402.com'
+        subject: '[AUDIT] X402 {{ .GroupLabels.alertname }}'
+        body: |
+          📋 审计告警 📋
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          详细描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          影响服务: {{ .Labels.service }}
+          发生实例: {{ .Labels.instance }}
+          告警时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          审计仪表板: {{ .ExternalURL }}
+          合规仪表板: https://compliance.x402.com/dashboard
+          
+          X402 Audit Team
+    slack_configs:
+      - channel: '#audit-alerts'
+        title: '📋 审计告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *描述*: {{ .Annotations.description }}
+          *服务*: {{ .Labels.service }}
+          *实例*: {{ .Labels.instance }}
+          {{ end }}
+        send_resolved: true
+
+  # 运维告警接收器
+  - name: 'ops-alerts'
+    email_configs:
+      - to: 'ops@x402.com,ops-lead@x402.com'
+        subject: '[OPS] X402 {{ .GroupLabels.alertname }}'
+        body: |
+          🛠️ 运维告警 🛠️
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          详细描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          影响服务: {{ .Labels.service }}
+          发生实例: {{ .Labels.instance }}
+          告警时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          运维仪表板: {{ .ExternalURL }}
+          运行手册: {{ .Annotations.runbook_url }}
+          
+          X402 Ops Team
+    slack_configs:
+      - channel: '#ops-alerts'
+        title: '🛠️ 运维告警'
+        text: |
+          {{ range .Alerts }}
+          *告警*: {{ .Annotations.summary }}
+          *描述*: {{ .Annotations.description }}
+          *服务*: {{ .Labels.service }}
+          *实例*: {{ .Labels.instance }}
+          {{ end }}
+        send_resolved: true
+
+  # 数据库告警接收器
+  - name: 'dba-alerts'
+    email_configs:
+      - to: 'dba@x402.com,dba-lead@x402.com'
+        subject: '[DBA] X402 {{ .GroupLabels.alertname }}'
+        body: |
+          🗄️ 数据库告警 🗄️
+          
+          {{ range .Alerts }}
+          告警名称: {{ .Annotations.summary }}
+          详细描述: {{ .Annotations.description }}
+          严重程度: {{ .Labels.severity }}
+          影响服务: {{ .Labels.service }}
+          发生实例: {{ .Labels.instance }}
+          告警时间: {{ .StartsAt.Format "2006-01-02 15:04:05" }}
+          {{ end }}
+          
+          数据库仪表板: {{ .ExternalURL }}
+          DBA控制台: https://dba.x402.com
+          
+          X402 DBA Team
+
+# 抑制规则
+inhibit_rules:
+  # 服务不可用时抑制相关告警
+  - source_match:
+      alertname: 'ServiceDown'
+    target_match:
+      alertname: ['HighCPUUsage', 'HighMemoryUsage', 'HighHTTPErrorRate']
+    equal: ['instance']
+    
+  # 数据库不可用时抑制应用层告警
+  - source_match:
+      alertname: 'DatabaseDown'
+    target_match:
+      alertname: ['HighHTTPErrorRate', 'HighPaymentFailureRate']
+    equal: ['service']
+    
+  # 网络问题抑制应用层告警
+  - source_match:
+      alertname: 'NetworkDown'
+    target_match:
+      alertname: ['HighHTTPErrorRate', 'HighResponseTime']
+    equal: ['instance']
+
+# 模板配置
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# 静默配置
+silence:
+  # 计划维护窗口
+  - matchers:
+      - alertname=~'.*'
+      - instance=~'prod-.*'
+    starts_at: '2024-01-15T02:00:00Z'
+    ends_at: '2024-01-15T06:00:00Z'
+    created_by: 'ops-team'
+    comment: '计划维护窗口 - 系统升级'
+
+# 时间间隔
+time_intervals:
+  # 工作时间
+  - name: 'business-hours'
+    time_intervals:
+      - times:
+          - start_time: '09:00'
+            end_time: '17:00'
+        weekdays: ['monday:friday']
+        
+  # 非工作时间
+  - name: 'after-hours'
+    time_intervals:
+      - times:
+          - start_time: '17:00'
+            end_time: '09:00'
+        weekdays: ['monday:friday']
+      - times:
+          - start_time: '00:00'
+            end_time: '23:59'
+        weekdays: ['saturday', 'sunday']
+
+# 集群配置（高可用）
+cluster:
+  listen_address: '0.0.0.0:9094'
+  advertise_address: 'alertmanager-0:9094'
+  peers:
+    - 'alertmanager-1:9094'
+    - 'alertmanager-2:9094'
+
+# 存储配置
+storage:
+  path: '/alertmanager'
+  retention: '120h'
+
+# Web配置
+web:
+  read_timeout: 5s
+  max_connections: 10
+
+# 特性标志
+feature_flags:
+  - silence-grafana-alerts

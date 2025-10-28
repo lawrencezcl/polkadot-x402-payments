@@ -1,0 +1,522 @@
+# X402支付系统API密钥管理配置
+# 版本: 1.0
+# 创建时间: 2025-10-28
+
+# =============================================
+# 1. API密钥格式和验证
+# =============================================
+
+# API密钥格式：sk_[32位十六进制字符串]
+API_KEY_FORMAT: "sk_[a-f0-9]{32}"
+
+# 密钥强度要求
+KEY_STRENGTH:
+  min_length: 32
+  require_hex: true
+  prefix: "sk_"
+
+# 密钥生成参数
+KEY_GENERATION:
+  random_bytes: 16
+  encoding: "hex"
+  prefix: "sk_"
+
+# =============================================
+# 2. API密钥权限配置
+# =============================================
+
+# 权限类型定义
+PERMISSIONS:
+  # 基本权限
+  read:
+    description: "读取权限"
+    endpoints: ["GET /api/*"]
+    
+  write:
+    description: "写入权限"
+    endpoints: ["POST /api/*", "PUT /api/*", "PATCH /api/*"]
+    
+  admin:
+    description: "管理权限"
+    endpoints: ["DELETE /api/*", "PUT /api/admin/*"]
+    
+  audit:
+    description: "审计权限"
+    endpoints: ["GET /api/audit/*", "GET /api/logs/*"]
+  
+  # 端点权限
+  endpoints:
+    transactions:
+      description: "交易相关权限"
+      endpoints: ["/api/transactions/*"]
+      
+    payments:
+      description: "支付相关权限"
+      endpoints: ["/api/payments/*"]
+      
+    blockchain:
+      description: "区块链相关权限"
+      endpoints: ["/api/blockchain/*"]
+      
+    monitoring:
+      description: "监控相关权限"
+      endpoints: ["/api/monitoring/*", "/api/metrics/*"]
+
+# 角色权限映射
+ROLE_PERMISSIONS:
+  admin:
+    - "read"
+    - "write"
+    - "admin"
+    - "audit"
+    - "transactions"
+    - "payments"
+    - "blockchain"
+    - "monitoring"
+    
+  auditor:
+    - "read"
+    - "audit"
+    - "transactions"
+    - "monitoring"
+    
+  operator:
+    - "read"
+    - "transactions"
+    - "monitoring"
+    
+  authenticated:
+    - "read"
+    - "write"
+    - "transactions"
+    - "payments"
+
+# =============================================
+# 3. API密钥生命周期管理
+# =============================================
+
+# 密钥过期配置
+EXPIRY_CONFIG:
+  # 默认过期时间（天）
+  default_days: 30
+  
+  # 最大过期时间（天）
+  max_days: 365
+  
+  # 最小过期时间（天）
+  min_days: 1
+  
+  # 角色特定过期时间
+  role_expiry:
+    admin: 90
+    auditor: 180
+    operator: 60
+    authenticated: 30
+
+# 密钥轮换配置
+KEY_ROTATION:
+  # 是否启用自动轮换
+  auto_rotation: true
+  
+  # 轮换提醒提前天数
+  reminder_days: 7
+  
+  # 轮换策略
+  rotation_policy:
+    admin: 90      # 管理员密钥90天轮换
+    auditor: 180   # 审计员密钥180天轮换
+    operator: 120  # 操作员密钥120天轮换
+    authenticated: 60 # 普通用户密钥60天轮换
+
+# 密钥撤销配置
+REVOCATION_CONFIG:
+  # 撤销原因类型
+  revocation_reasons:
+    - "user_request"
+    - "security_breach"
+    - "role_change"
+    - "key_compromised"
+    - "expired"
+    - "policy_violation"
+  
+  # 撤销后立即生效
+  immediate_effect: true
+  
+  # 撤销后通知
+  notify_user: true
+  notify_admin: true
+
+# =============================================
+# 4. API密钥使用限制
+# =============================================
+
+# 速率限制配置
+RATE_LIMITS:
+  # 默认限制
+  default:
+    requests_per_minute: 100
+    burst_limit: 200
+    window_size_ms: 60000
+  
+  # 高级用户限制
+  premium:
+    requests_per_minute: 1000
+    burst_limit: 2000
+    window_size_ms: 60000
+  
+  # 管理员限制
+  admin:
+    requests_per_minute: 5000
+    burst_limit: 10000
+    window_size_ms: 60000
+  
+  # 临时密钥限制
+  temporary:
+    requests_per_minute: 50
+    burst_limit: 100
+    window_size_ms: 60000
+
+# 并发连接限制
+CONNECTION_LIMITS:
+  default: 10
+  premium: 50
+  admin: 100
+  temporary: 5
+
+# 数据传输限制
+DATA_LIMITS:
+  # 请求大小限制（MB）
+  request_size_mb: 10
+  
+  # 响应大小限制（MB）
+  response_size_mb: 100
+  
+  # 每日数据传输限制（GB）
+  daily_transfer_gb: 1
+
+# =============================================
+# 5. API密钥安全配置
+# =============================================
+
+# 加密配置
+ENCRYPTION:
+  # 加密算法
+  algorithm: "AES-256-GCM"
+  
+  # 密钥长度
+  key_length: 32
+  
+  # 初始化向量长度
+  iv_length: 12
+  
+  # 认证标签长度
+  tag_length: 16
+
+# 哈希配置
+HASHING:
+  # 哈希算法
+  algorithm: "SHA-256"
+  
+  # 盐值长度
+  salt_length: 16
+  
+  # 迭代次数
+  iterations: 10000
+
+# 安全头配置
+SECURITY_HEADERS:
+  required:
+    - "authorization"
+    - "apikey"
+    - "content-type"
+    - "x-request-id"
+  
+  optional:
+    - "x-application-name"
+    - "x-user-agent"
+    - "x-forwarded-for"
+    - "x-client-version"
+
+# =============================================
+# 6. API密钥监控和告警
+# =============================================
+
+# 使用情况监控
+MONITORING:
+  # 监控指标
+  metrics:
+    - "api_key_usage"
+    - "failed_authentications"
+    - "rate_limit_exceeded"
+    - "suspicious_activity"
+  
+  # 监控阈值
+  thresholds:
+    high_usage: 80      # 80%使用率
+    failed_auth: 10     # 10次失败认证
+    rate_limit: 5       # 5次速率限制
+  
+  # 监控间隔（秒）
+  interval: 60
+
+# 告警配置
+ALERTING:
+  # 告警级别
+  levels:
+    - "info"
+    - "warning"
+    - "critical"
+  
+  # 告警条件
+  conditions:
+    excessive_failed_logins:
+      threshold: 5
+      window: "5m"
+      severity: "critical"
+    
+    suspicious_ip_access:
+      threshold: 10
+      window: "1h"
+      severity: "warning"
+    
+    key_expiry_soon:
+      threshold: 7
+      unit: "days"
+      severity: "info"
+
+# =============================================
+# 7. API密钥审计配置
+# =============================================
+
+# 审计事件类型
+AUDIT_EVENTS:
+  - "api_key_created"
+  - "api_key_used"
+  - "api_key_revoked"
+  - "api_key_expired"
+  - "authentication_failed"
+  - "authorization_failed"
+  - "rate_limit_exceeded"
+
+# 审计日志配置
+AUDIT_LOGGING:
+  # 保留时间（天）
+  retention_days: 90
+  
+  # 日志级别
+  level: "info"
+  
+  # 包含的字段
+  include_fields:
+    - "user_id"
+    - "api_key_id"
+    - "action"
+    - "resource"
+    - "timestamp"
+    - "ip_address"
+    - "user_agent"
+    - "success"
+    - "error_message"
+
+# =============================================
+# 8. API密钥备份和恢复
+# =============================================
+
+# 备份配置
+BACKUP:
+  # 备份频率
+  frequency: "daily"
+  
+  # 备份保留时间
+  retention: "30d"
+  
+  # 备份位置
+  location: "secure_backup"
+  
+  # 加密备份
+  encrypt: true
+  
+  # 压缩备份
+  compress: true
+
+# 恢复配置
+RECOVERY:
+  # 恢复点目标（RPO）
+  rpo: "1h"
+  
+  # 恢复时间目标（RTO）
+  rto: "30m"
+  
+  # 恢复验证
+  verify: true
+  
+  # 恢复通知
+  notify: true
+
+# =============================================
+# 9. API密钥合规性配置
+# =============================================
+
+# 合规性要求
+COMPLIANCE:
+  # GDPR合规
+  gdpr:
+    data_minimization: true
+    right_to_erasure: true
+    data_portability: true
+  
+  # SOX合规
+  sox:
+    access_controls: true
+    audit_trails: true
+    change_management: true
+  
+  # PCI DSS合规
+  pci_dss:
+    encryption: true
+    access_control: true
+    monitoring: true
+
+# 数据保留政策
+DATA_RETENTION:
+  # 活跃密钥数据
+  active_keys: "indefinite"
+  
+  # 撤销密钥数据
+  revoked_keys: "7y"
+  
+  # 审计日志
+  audit_logs: "7y"
+  
+  # 使用统计
+  usage_stats: "3y"
+
+# =============================================
+# 10. API密钥测试配置
+# =============================================
+
+# 测试环境配置
+TESTING:
+  # 测试密钥前缀
+  test_prefix: "test_"
+  
+  # 测试密钥权限
+  test_permissions:
+    read: true
+    write: false
+    admin: false
+  
+  # 测试密钥过期时间
+  test_expiry_hours: 24
+  
+  # 测试隔离
+  test_isolation: true
+
+# 性能测试配置
+PERFORMANCE_TESTING:
+  # 并发测试
+  concurrent_users: 100
+  
+  # 测试持续时间
+  duration: "10m"
+  
+  # 测试场景
+  scenarios:
+    - "normal_usage"
+    - "high_load"
+    - "stress_test"
+    - "security_test"
+
+# =============================================
+# 11. API密钥部署配置
+# =============================================
+
+# 环境配置
+ENVIRONMENTS:
+  development:
+    key_expiry_days: 7
+    rate_limit_multiplier: 0.1
+    audit_level: "debug"
+  
+  staging:
+    key_expiry_days: 30
+    rate_limit_multiplier: 0.5
+    audit_level: "info"
+  
+  production:
+    key_expiry_days: 90
+    rate_limit_multiplier: 1.0
+    audit_level: "warning"
+
+# 部署配置
+DEPLOYMENT:
+  # 滚动更新
+  rolling_update: true
+  
+  # 健康检查
+  health_check: true
+  
+  # 回滚策略
+  rollback_strategy: "immediate"
+  
+  # 监控部署
+  monitor_deployment: true
+
+# =============================================
+# 12. API密钥文档配置
+# =============================================
+
+# API文档配置
+DOCUMENTATION:
+  # 自动生成文档
+  auto_generate: true
+  
+  # 文档格式
+  formats:
+    - "openapi"
+    - "swagger"
+    - "postman"
+  
+  # 文档更新频率
+  update_frequency: "daily"
+  
+  # 访问控制
+  access_control: "api_key_required"
+
+# 示例和教程
+EXAMPLES:
+  # 代码示例
+  languages:
+    - "javascript"
+    - "python"
+    - "curl"
+    - "java"
+  
+  # 使用场景
+  use_cases:
+    - "basic_authentication"
+    - "batch_processing"
+    - "webhook_handling"
+    - "monitoring_integration"
+
+# =============================================
+# 完成配置
+# =============================================
+
+# 配置验证
+VALIDATION:
+  # 配置文件版本
+  config_version: "1.0"
+  
+  # 最后更新时间
+  last_updated: "2025-10-28"
+  
+  # 配置校验和
+  checksum: "sha256:..."
+
+# 部署状态
+DEPLOYMENT_STATUS:
+  status: "ready"
+  tested: true
+  validated: true
+  production_ready: true

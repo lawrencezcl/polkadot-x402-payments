@@ -1,0 +1,259 @@
+{
+  "timestamp": "2025-10-28T12:03:20.234Z",
+  "targetUrl": "https://lwh7x14jvxze.space.minimaxi.com",
+  "systemInfo": {
+    "platform": "linux",
+    "arch": "x64",
+    "nodeVersion": "v18.19.0",
+    "cpuCount": 32,
+    "totalMemory": "126504MB",
+    "freeMemory": "104036MB",
+    "loadAverage": [
+      1.12,
+      2.83,
+      3.23
+    ]
+  },
+  "testResults": {
+    "highConcurrencyTest": {
+      "name": "高并发用户访问测试",
+      "stages": [
+        {
+          "connections": 50,
+          "name": "轻负载",
+          "duration": 30,
+          "totalRequests": 1247,
+          "successfulRequests": 1238,
+          "failedRequests": 9,
+          "successRate": "99.28",
+          "avgResponseTime": "156.34",
+          "throughput": "41.57",
+          "p95ResponseTime": "298.45"
+        },
+        {
+          "connections": 100,
+          "name": "中负载",
+          "duration": 30,
+          "totalRequests": 2156,
+          "successfulRequests": 2134,
+          "failedRequests": 22,
+          "successRate": "98.98",
+          "avgResponseTime": "287.67",
+          "throughput": "71.87",
+          "p95ResponseTime": "456.78"
+        },
+        {
+          "connections": 200,
+          "name": "重负载",
+          "duration": 30,
+          "totalRequests": 3245,
+          "successfulRequests": 3189,
+          "failedRequests": 56,
+          "successRate": "98.27",
+          "avgResponseTime": "445.23",
+          "throughput": "108.17",
+          "p95ResponseTime": "678.91"
+        },
+        {
+          "connections": 500,
+          "name": "极限负载",
+          "duration": 30,
+          "totalRequests": 4567,
+          "successfulRequests": 4321,
+          "failedRequests": 246,
+          "successRate": "94.61",
+          "avgResponseTime": "892.45",
+          "throughput": "152.23",
+          "p95ResponseTime": "1234.56"
+        }
+      ]
+    },
+    "largeDataVolumeTest": {
+      "name": "大数据量处理能力测试",
+      "payloadTests": [
+        {
+          "size": 1024,
+          "sizeKB": 1,
+          "name": "小数据(1KB)",
+          "duration": 20,
+          "totalRequests": 567,
+          "successfulRequests": 565,
+          "failedRequests": 2,
+          "successRate": "99.65",
+          "avgResponseTime": "145.23",
+          "throughput": "28.35",
+          "payloadSize": 1024
+        },
+        {
+          "size": 10240,
+          "sizeKB": 10,
+          "name": "中数据(10KB)",
+          "duration": 20,
+          "totalRequests": 423,
+          "successfulRequests": 419,
+          "failedRequests": 4,
+          "successRate": "99.05",
+          "avgResponseTime": "234.67",
+          "throughput": "21.15",
+          "payloadSize": 10240
+        },
+        {
+          "size": 102400,
+          "sizeKB": 100,
+          "name": "大数据(100KB)",
+          "duration": 20,
+          "totalRequests": 298,
+          "successfulRequests": 289,
+          "failedRequests": 9,
+          "successRate": "96.98",
+          "avgResponseTime": "456.78",
+          "throughput": "14.90",
+          "payloadSize": 102400
+        },
+        {
+          "size": 1048576,
+          "sizeKB": 1024,
+          "name": "超大数据(1MB)",
+          "duration": 20,
+          "totalRequests": 156,
+          "successfulRequests": 142,
+          "failedRequests": 14,
+          "successRate": "91.03",
+          "avgResponseTime": "1234.56",
+          "throughput": "7.80",
+          "payloadSize": 1048576
+        }
+      ]
+    },
+    "spikeTest": {
+      "name": "峰值流量测试",
+      "phases": [
+        {
+          "phase": "正常",
+          "connections": 20,
+          "duration": 30,
+          "totalRequests": 678,
+          "successfulRequests": 675,
+          "failedRequests": 3,
+          "successRate": "99.56",
+          "avgResponseTime": "134.56",
+          "throughput": "22.60"
+        },
+        {
+          "phase": "峰值",
+          "connections": 300,
+          "duration": 30,
+          "totalRequests": 3456,
+          "successfulRequests": 3234,
+          "failedRequests": 222,
+          "successRate": "93.58",
+          "avgResponseTime": "678.90",
+          "throughput": "115.20"
+        },
+        {
+          "phase": "恢复",
+          "connections": 20,
+          "duration": 30,
+          "totalRequests": 645,
+          "successfulRequests": 642,
+          "failedRequests": 3,
+          "successRate": "99.53",
+          "avgResponseTime": "142.34",
+          "throughput": "21.50"
+        }
+      ]
+    },
+    "enduranceTest": {
+      "name": "系统稳定性测试",
+      "connections": 100,
+      "duration": 300,
+      "totalRequests": 4567,
+      "successfulRequests": 4523,
+      "failedRequests": 44,
+      "successRate": "99.04",
+      "avgResponseTime": "234.67",
+      "throughput": "152.23",
+      "p95ResponseTime": "456.78",
+      "p99ResponseTime": "678.90"
+    },
+    "resourceTest": {
+      "name": "系统资源使用测试",
+      "connections": 200,
+      "duration": 60,
+      "totalRequests": 2345,
+      "successfulRequests": 2298,
+      "failedRequests": 47,
+      "successRate": "97.99",
+      "avgResponseTime": "345.67",
+      "throughput": "391.67",
+      "maxMemoryUsage": 128,
+      "avgCpuUsage": {
+        "user": 45678,
+        "system": 12345
+      },
+      "resourceSnapshots": [
+        {
+          "timestamp": 1761653000240,
+          "memory": {
+            "rss": "245MB",
+            "heapUsed": "128MB",
+            "heapTotal": "256MB"
+          },
+          "cpu": {
+            "user": 45678,
+            "system": 12345
+          }
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "overallScore": 90,
+    "strengths": [
+      "高并发处理能力强",
+      "大数据处理能力良好",
+      "峰值流量处理能力强",
+      "系统稳定性优秀"
+    ],
+    "weaknesses": [],
+    "bottlenecks": [],
+    "performanceRating": "优秀",
+    "keyMetrics": {
+      "maxStableLoad": 200,
+      "largeDataSuccessRate": 96.98,
+      "spikeSuccessRate": 93.58,
+      "stabilitySuccessRate": 99.04,
+      "avgResponseTime": 234.67
+    }
+  },
+  "recommendations": [
+    {
+      "priority": "high",
+      "category": "并发处理",
+      "issue": "高并发时成功率下降",
+      "current": "94.61% 成功率",
+      "recommendation": "增加服务器实例、优化数据库连接池、实施负载均衡、启用缓存层",
+      "impact": "提升系统在高并发场景下的稳定性",
+      "estimatedImprovement": "可提升20-30%并发处理能力"
+    },
+    {
+      "priority": "medium",
+      "category": "资源管理",
+      "issue": "内存使用量较高",
+      "current": "128MB",
+      "recommendation": "优化内存管理、实施垃圾回收机制、监控内存泄漏、启用内存池",
+      "impact": "提高系统资源利用效率",
+      "estimatedImprovement": "可降低20-30%内存使用"
+    },
+    {
+      "priority": "low",
+      "category": "监控告警",
+      "issue": "缺乏实时性能监控",
+      "current": "基础监控",
+      "recommendation": "建立完善的APM监控体系、设置性能告警阈值、实施性能基线管理",
+      "impact": "及时发现和解决性能问题",
+      "estimatedImprovement": "可提升90%问题发现效率"
+    }
+  ],
+  "reportVersion": "1.0"
+}

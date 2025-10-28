@@ -1,0 +1,514 @@
+# X402支付系统完整告警规则配置
+# 包含系统监控、业务监控、安全监控、审计告警
+
+groups:
+  # ==================== 系统基础监控告警 ====================
+  - name: system_infrastructure
+    rules:
+      # CPU使用率告警
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: infrastructure
+          team: ops
+        annotations:
+          summary: "CPU使用率过高"
+          description: "实例 {{ $labels.instance }} CPU使用率超过80%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/cpu-usage"
+
+      # 内存使用率告警
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: infrastructure
+          team: ops
+        annotations:
+          summary: "内存使用率过高"
+          description: "实例 {{ $labels.instance }} 内存使用率超过85%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/memory-usage"
+
+      # 磁盘空间告警
+      - alert: LowDiskSpace
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          category: infrastructure
+          team: ops
+        annotations:
+          summary: "磁盘空间不足"
+          description: "实例 {{ $labels.instance }} 磁盘使用率超过90%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/disk-space"
+
+      # 服务不可用告警
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: availability
+          team: ops
+        annotations:
+          summary: "服务不可用"
+          description: "服务 {{ $labels.job }} 在实例 {{ $labels.instance }} 上不可用"
+          runbook_url: "https://docs.x402.com/runbooks/service-down"
+
+  # ==================== 应用性能监控告警 ====================
+  - name: application_performance
+    rules:
+      # HTTP错误率告警
+      - alert: HighHTTPErrorRate
+        expr: rate(nginx_http_requests_total{status=~"5.."}[5m]) / rate(nginx_http_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+          team: backend
+        annotations:
+          summary: "HTTP错误率过高"
+          description: "X402应用HTTP 5xx错误率超过5%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/http-errors"
+
+      # 响应时间告警
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          category: performance
+          team: backend
+        annotations:
+          summary: "响应时间过长"
+          description: "X402应用95%请求响应时间超过2秒，当前值：{{ $value }}s"
+          runbook_url: "https://docs.x402.com/runbooks/response-time"
+
+      # 吞吐量下降告警
+      - alert: LowThroughput
+        expr: rate(http_requests_total[5m]) < 10
+        for: 10m
+        labels:
+          severity: warning
+          category: performance
+          team: backend
+        annotations:
+          summary: "系统吞吐量下降"
+          description: "系统吞吐量低于10请求/秒，当前值：{{ $value }}"
+          runbook_url: "https://docs.x402.com/runbooks/throughput"
+
+  # ==================== 数据库监控告警 ====================
+  - name: database_monitoring
+    rules:
+      # 数据库连接告警
+      - alert: DatabaseConnectionHigh
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+          team: dba
+        annotations:
+          summary: "数据库连接数过高"
+          description: "数据库连接数使用率超过80%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/db-connections"
+
+      # 数据库慢查询告警
+      - alert: DatabaseSlowQueries
+        expr: rate(pg_stat_activity_max_tx_duration[5m]) > 30
+        for: 5m
+        labels:
+          severity: warning
+          category: database
+          team: dba
+        annotations:
+          summary: "数据库慢查询过多"
+          description: "数据库慢查询数量过多，当前值：{{ $value }}"
+          runbook_url: "https://docs.x402.com/runbooks/slow-queries"
+
+      # 数据库不可用告警
+      - alert: DatabaseDown
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: database
+          team: dba
+        annotations:
+          summary: "数据库不可用"
+          description: "PostgreSQL数据库连接失败"
+          runbook_url: "https://docs.x402.com/runbooks/database-down"
+
+  # ==================== 支付业务监控告警 ====================
+  - name: payment_business
+    rules:
+      # 支付失败率告警
+      - alert: HighPaymentFailureRate
+        expr: rate(payment_failures_total[5m]) / rate(payment_attempts_total[5m]) * 100 > 10
+        for: 2m
+        labels:
+          severity: critical
+          category: business
+          team: payment
+        annotations:
+          summary: "支付失败率过高"
+          description: "X402支付失败率超过10%，当前值：{{ $value }}%"
+          runbook_url: "https://docs.x402.com/runbooks/payment-failures"
+
+      # 支付延迟告警
+      - alert: HighPaymentLatency
+        expr: histogram_quantile(0.95, rate(payment_processing_duration_seconds_bucket[5m])) > 30
+        for: 5m
+        labels:
+          severity: warning
+          category: business
+          team: payment
+        annotations:
+          summary: "支付处理延迟过高"
+          description: "支付处理95%延迟超过30秒，当前值：{{ $value }}s"
+          runbook_url: "https://docs.x402.com/runbooks/payment-latency"
+
+      # 支付金额异常告警
+      - alert: PaymentAmountAnomaly
+        expr: abs(rate(payment_amount_total[5m]) - rate(payment_amount_total[1h] offset 1h)) / rate(payment_amount_total[1h] offset 1h) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          category: business
+          team: payment
+        annotations:
+          summary: "支付金额异常波动"
+          description: "支付金额相比历史同期波动超过50%"
+          runbook_url: "https://docs.x402.com/runbooks/payment-anomaly"
+
+      # 支付队列积压告警
+      - alert: PaymentQueueBacklog
+        expr: payment_queue_size > 100
+        for: 5m
+        labels:
+          severity: warning
+          category: business
+          team: payment
+        annotations:
+          summary: "支付队列积压"
+          description: "支付处理队列积压超过100笔，当前队列大小：{{ $value }}"
+          runbook_url: "https://docs.x402.com/runbooks/queue-backlog"
+
+  # ==================== 区块链网络监控告警 ====================
+  - name: blockchain_monitoring
+    rules:
+      # 区块链连接告警
+      - alert: BlockchainConnectionDown
+        expr: up{job="blockchain"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: blockchain
+          team: blockchain
+        annotations:
+          summary: "区块链连接中断"
+          description: "区块链网络 {{ $labels.network }} 连接中断"
+          runbook_url: "https://docs.x402.com/runbooks/blockchain-connection"
+
+      # 区块链交易延迟告警
+      - alert: BlockchainTransactionDelay
+        expr: histogram_quantile(0.95, rate(blockchain_transaction_duration_seconds_bucket[5m])) > 60
+        for: 5m
+        labels:
+          severity: warning
+          category: blockchain
+          team: blockchain
+        annotations:
+          summary: "区块链交易延迟过高"
+          description: "区块链交易95%延迟超过60秒，当前值：{{ $value }}s"
+          runbook_url: "https://docs.x402.com/runbooks/blockchain-delay"
+
+      # 区块链同步状态异常
+      - alert: BlockchainSyncStatus
+        expr: blockchain_sync_status != 1
+        for: 2m
+        labels:
+          severity: critical
+          category: blockchain
+          team: blockchain
+        annotations:
+          summary: "区块链同步状态异常"
+          description: "区块链节点 {{ $labels.node }} 同步状态异常"
+          runbook_url: "https://docs.x402.com/runbooks/blockchain-sync"
+
+  # ==================== 安全监控告警 ====================
+  - name: security_monitoring
+    rules:
+      # 频繁登录失败告警
+      - alert: FrequentLoginFailures
+        expr: rate(authentication_failures_total[5m]) > 20
+        for: 2m
+        labels:
+          severity: warning
+          category: security
+          team: security
+        annotations:
+          summary: "频繁登录失败"
+          description: "登录失败频率超过20次/分钟，可能存在暴力破解攻击"
+          runbook_url: "https://docs.x402.com/runbooks/login-failures"
+
+      # 可疑IP访问告警
+      - alert: SuspiciousIPAccess
+        expr: rate(suspicious_ip_requests_total[5m]) > 10
+        for: 3m
+        labels:
+          severity: warning
+          category: security
+          team: security
+        annotations:
+          summary: "可疑IP访问检测"
+          description: "检测到来自可疑IP的异常访问模式"
+          runbook_url: "https://docs.x402.com/runbooks/suspicious-ip"
+
+      # 权限提升告警
+      - alert: PrivilegeEscalation
+        expr: increase(privilege_escalation_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: security
+          team: security
+        annotations:
+          summary: "检测到权限提升行为"
+          description: "检测到用户 {{ $labels.user_id }} 尝试提升权限"
+          runbook_url: "https://docs.x402.com/runbooks/privilege-escalation"
+
+      # SQL注入攻击告警
+      - alert: SQLInjectionAttempt
+        expr: increase(sql_injection_attempts_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: security
+          team: security
+        annotations:
+          summary: "检测到SQL注入攻击"
+          description: "检测到来自IP {{ $labels.source_ip }} 的SQL注入攻击尝试"
+          runbook_url: "https://docs.x402.com/runbooks/sql-injection"
+
+      # DDoS攻击告警
+      - alert: DDoSAttack
+        expr: rate(http_requests_total[1m]) > 1000
+        for: 2m
+        labels:
+          severity: critical
+          category: security
+          team: security
+        annotations:
+          summary: "疑似DDoS攻击"
+          description: "请求速率异常高，疑似DDoS攻击，当前速率：{{ $value }}请求/分钟"
+          runbook_url: "https://docs.x402.com/runbooks/ddos-attack"
+
+  # ==================== 审计日志告警 ====================
+  - name: audit_logging_alerts
+    rules:
+      # 审计日志写入失败告警
+      - alert: AuditLogWriteFailure
+        expr: rate(audit_log_write_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          category: audit
+          team: security
+        annotations:
+          summary: "审计日志写入失败"
+          description: "审计日志写入失败，可能影响合规性"
+          runbook_url: "https://docs.x402.com/runbooks/audit-log-failure"
+
+      # 审计日志积压告警
+      - alert: AuditLogBacklog
+        expr: audit_log_queue_size > 10000
+        for: 5m
+        labels:
+          severity: warning
+          category: audit
+          team: security
+        annotations:
+          summary: "审计日志积压"
+          description: "审计日志处理队列积压超过10000条"
+          runbook_url: "https://docs.x402.com/runbooks/audit-backlog"
+
+      # 敏感数据访问告警
+      - alert: SensitiveDataAccess
+        expr: increase(sensitive_data_access_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          category: audit
+          team: security
+        annotations:
+          summary: "敏感数据访问"
+          description: "用户 {{ $labels.user_id }} 访问敏感数据 {{ $labels.data_type }}"
+          runbook_url: "https://docs.x402.com/runbooks/sensitive-access"
+
+      # 管理员操作审计
+      - alert: AdminActionAudit
+        expr: increase(admin_actions_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: info
+          category: audit
+          team: security
+        annotations:
+          summary: "管理员操作记录"
+          description: "管理员 {{ $labels.admin_id }} 执行了 {{ $labels.action }} 操作"
+          runbook_url: "https://docs.x402.com/runbooks/admin-actions"
+
+      # 配置变更审计
+      - alert: ConfigurationChangeAudit
+        expr: increase(configuration_changes_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: info
+          category: audit
+          team: security
+        annotations:
+          summary: "配置变更记录"
+          description: "检测到配置变更：{{ $labels.config_type }} 从 {{ $labels.old_value }} 变更为 {{ $labels.new_value }}"
+          runbook_url: "https://docs.x402.com/runbooks/config-changes"
+
+      # 审计日志完整性验证失败
+      - alert: AuditLogIntegrityFailure
+        expr: increase(audit_log_integrity_failures_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: audit
+          team: security
+        annotations:
+          summary: "审计日志完整性验证失败"
+          description: "审计日志完整性验证失败，可能存在篡改"
+          runbook_url: "https://docs.x402.com/runbooks/audit-integrity"
+
+      # 异常访问模式检测
+      - alert: AbnormalAccessPattern
+        expr: rate(abnormal_access_patterns_total[5m]) > 5
+        for: 3m
+        labels:
+          severity: warning
+          category: audit
+          team: security
+        annotations:
+          summary: "异常访问模式检测"
+          description: "检测到用户 {{ $labels.user_id }} 的异常访问模式"
+          runbook_url: "https://docs.x402.com/runbooks/abnormal-access"
+
+      # 审计日志存储空间不足
+      - alert: AuditLogStorageLow
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/var/log/audit"} / node_filesystem_size_bytes{mountpoint="/var/log/audit"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          category: audit
+          team: security
+        annotations:
+          summary: "审计日志存储空间不足"
+          description: "审计日志存储空间使用率超过85%"
+          runbook_url: "https://docs.x402.com/runbooks/audit-storage"
+
+  # ==================== 合规性监控告警 ====================
+  - name: compliance_monitoring
+    rules:
+      # 数据访问合规性告警
+      - alert: DataAccessComplianceViolation
+        expr: increase(data_access_violations_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+          category: compliance
+          team: compliance
+        annotations:
+          summary: "数据访问合规性违规"
+          description: "检测到数据访问合规性违规事件"
+          runbook_url: "https://docs.x402.com/runbooks/compliance-violation"
+
+      # 数据保留策略违规
+      - alert: DataRetentionPolicyViolation
+        expr: increase(data_retention_violations_total[1h]) > 0
+        for: 0m
+        labels:
+          severity: warning
+          category: compliance
+          team: compliance
+        annotations:
+          summary: "数据保留策略违规"
+          description: "检测到数据保留策略违规事件"
+          runbook_url: "https://docs.x402.com/runbooks/retention-violation"
+
+      # 审计追踪中断
+      - alert: AuditTrailInterruption
+        expr: increase(audit_trail_gaps_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+          category: compliance
+          team: compliance
+        annotations:
+          summary: "审计追踪中断"
+          description: "检测到审计追踪中断，可能影响合规性"
+          runbook_url: "https://docs.x402.com/runbooks/audit-trail-gap"
+
+  # ==================== 第三方服务监控告警 ====================
+  - name: third_party_services
+    rules:
+      # 第三方API不可用
+      - alert: ThirdPartyAPIDown
+        expr: up{job="third_party_api"} == 0
+        for: 2m
+        labels:
+          severity: warning
+          category: external
+          team: backend
+        annotations:
+          summary: "第三方API不可用"
+          description: "第三方服务 {{ $labels.service }} 不可用"
+          runbook_url: "https://docs.x402.com/runbooks/third-party-down"
+
+      # 第三方API响应时间过长
+      - alert: ThirdPartyAPILatency
+        expr: histogram_quantile(0.95, rate(third_party_api_duration_seconds_bucket[5m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+          category: external
+          team: backend
+        annotations:
+          summary: "第三方API响应时间过长"
+          description: "第三方服务 {{ $labels.service }} 响应时间过长，当前值：{{ $value }}s"
+          runbook_url: "https://docs.x402.com/runbooks/third-party-latency"
+
+  # ==================== 业务连续性监控告警 ====================
+  - name: business_continuity
+    rules:
+      # 业务关键功能不可用
+      - alert: CriticalBusinessFunctionDown
+        expr: up{job="critical_business_function"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          category: business
+          team: business
+        annotations:
+          summary: "业务关键功能不可用"
+          description: "业务关键功能 {{ $labels.function }} 不可用"
+          runbook_url: "https://docs.x402.com/runbooks/business-function-down"
+
+      # 业务指标异常
+      - alert: BusinessMetricsAnomaly
+        expr: abs(rate(business_metric_total[5m]) - rate(business_metric_total[1h] offset 1h)) / rate(business_metric_total[1h] offset 1h) > 0.3
+        for: 10m
+        labels:
+          severity: warning
+          category: business
+          team: business
+        annotations:
+          summary: "业务指标异常"
+          description: "业务指标 {{ $labels.metric }} 相比历史同期波动超过30%"
+          runbook_url: "https://docs.x402.com/runbooks/business-metrics"

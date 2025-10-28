@@ -1,0 +1,225 @@
+# Prometheus记录规则
+# X402支付系统预计算指标
+
+groups:
+  - name: x402-system-metrics
+    interval: 30s
+    rules:
+      # 系统资源使用率
+      - record: x402:cpu_usage_percent
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)
+
+      - record: x402:memory_usage_percent
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100
+
+      - record: x402:disk_usage_percent
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100
+
+      # 网络指标
+      - record: x402:network_receive_bytes_per_second
+        expr: rate(node_network_receive_bytes_total[5m])
+
+      - record: x402:network_transmit_bytes_per_second
+        expr: rate(node_network_transmit_bytes_total[5m])
+
+      # 容器资源使用
+      - record: x402:container_cpu_usage_percent
+        expr: rate(container_cpu_usage_seconds_total[5m]) * 100
+
+      - record: x402:container_memory_usage_bytes
+        expr: container_memory_working_set_bytes
+
+  - name: x402-http-metrics
+    interval: 30s
+    rules:
+      # HTTP请求率
+      - record: x402:http_requests_per_second
+        expr: rate(nginx_http_requests_total[5m])
+
+      # HTTP错误率
+      - record: x402:http_error_rate_percent
+        expr: rate(nginx_http_requests_total{status=~"5.."}[5m]) / rate(nginx_http_requests_total[5m]) * 100
+
+      # HTTP响应时间
+      - record: x402:http_response_time_p95_seconds
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))
+
+      - record: x402:http_response_time_p99_seconds
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))
+
+      # HTTP状态码分布
+      - record: x402:http_status_2xx_rate
+        expr: rate(nginx_http_requests_total{status=~"2.."}[5m])
+
+      - record: x402:http_status_4xx_rate
+        expr: rate(nginx_http_requests_total{status=~"4.."}[5m])
+
+      - record: x402:http_status_5xx_rate
+        expr: rate(nginx_http_requests_total{status=~"5.."}[5m])
+
+  - name: x402-database-metrics
+    interval: 30s
+    rules:
+      # 数据库连接数
+      - record: x402:db_connections_active
+        expr: pg_stat_database_numbackends
+
+      - record: x402:db_connections_max
+        expr: pg_settings_max_connections
+
+      - record: x402:db_connections_usage_percent
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100
+
+      # 数据库查询性能
+      - record: x402:db_query_time_p95_seconds
+        expr: histogram_quantile(0.95, rate(pg_stat_statements_mean_time_bucket[5m]))
+
+      # 数据库缓存命中率
+      - record: x402:db_cache_hit_ratio
+        expr: pg_stat_database_blks_hit / (pg_stat_database_blks_hit + pg_stat_database_blks_read)
+
+  - name: x402-redis-metrics
+    interval: 30s
+    rules:
+      # Redis内存使用
+      - record: x402:redis_memory_usage_bytes
+        expr: redis_memory_used_bytes
+
+      - record: x402:redis_memory_usage_percent
+        expr: redis_memory_used_bytes / redis_memory_max_bytes * 100
+
+      # Redis连接数
+      - record: x402:redis_connected_clients
+        expr: redis_connected_clients
+
+      # Redis操作率
+      - record: x402:redis_ops_per_second
+        expr: rate(redis_commands_processed_total[5m])
+
+      # Redis命中率
+      - record: x402:redis_keyspace_hit_ratio
+        expr: rate(redis_keyspace_hits_total[5m]) / (rate(redis_keyspace_hits_total[5m]) + rate(redis_keyspace_misses_total[5m]))
+
+  - name: x402-payment-metrics
+    interval: 30s
+    rules:
+      # 支付成功率
+      - record: x402:payment_success_rate_percent
+        expr: (rate(payment_successes_total[5m]) / rate(payment_attempts_total[5m])) * 100
+
+      # 支付失败率
+      - record: x402:payment_failure_rate_percent
+        expr: (rate(payment_failures_total[5m]) / rate(payment_attempts_total[5m])) * 100
+
+      # 支付处理时间
+      - record: x402:payment_processing_time_p95_seconds
+        expr: histogram_quantile(0.95, rate(payment_processing_duration_seconds_bucket[5m]))
+
+      - record: x402:payment_processing_time_p99_seconds
+        expr: histogram_quantile(0.99, rate(payment_processing_duration_seconds_bucket[5m]))
+
+      # 支付金额统计
+      - record: x402:payment_amount_total_dollars
+        expr: rate(payment_amount_total_dollars[5m])
+
+      # 支付队列长度
+      - record: x402:payment_queue_length
+        expr: payment_queue_length
+
+  - name: x402-blockchain-metrics
+    interval: 30s
+    rules:
+      # 区块链交易确认时间
+      - record: x402:blockchain_confirmation_time_p95_seconds
+        expr: histogram_quantile(0.95, rate(blockchain_confirmation_duration_seconds_bucket[5m]))
+
+      # 区块链交易成功率
+      - record: x402:blockchain_transaction_success_rate_percent
+        expr: (rate(blockchain_transaction_successes_total[5m]) / rate(blockchain_transaction_attempts_total[5m])) * 100
+
+      # 区块链网络延迟
+      - record: x402:blockchain_network_latency_ms
+        expr: blockchain_network_latency_ms
+
+      # 区块链节点状态
+      - record: x402:blockchain_nodes_healthy
+        expr: up{job="blockchain"}
+
+  - name: x402-business-metrics
+    interval: 60s
+    rules:
+      # 用户活跃度
+      - record: x402:users_active_per_hour
+        expr: rate(user_sessions_total[1h])
+
+      - record: x402:users_registered_total
+        expr: increase(user_registrations_total[24h])
+
+      # 交易量统计
+      - record: x402:transactions_per_hour
+        expr: rate(transaction_total[1h])
+
+      - record: x402:transactions_amount_per_hour_dollars
+        expr: rate(transaction_amount_dollars_total[1h])
+
+      # API调用统计
+      - record: x402:api_requests_per_minute
+        expr: rate(api_requests_total[1m])
+
+      - record: x402:api_response_time_p95_ms
+        expr: histogram_quantile(0.95, rate(api_request_duration_seconds_bucket[5m])) * 1000
+
+  - name: x402-alert-thresholds
+    interval: 30s
+    rules:
+      # 告警阈值检查
+      - record: x402:alert_cpu_high
+        expr: x402:cpu_usage_percent > 80
+
+      - record: x402:alert_memory_high
+        expr: x402:memory_usage_percent > 85
+
+      - record: x402:alert_disk_high
+        expr: x402:disk_usage_percent > 90
+
+      - record: x402:alert_http_error_high
+        expr: x402:http_error_rate_percent > 5
+
+      - record: x402:alert_payment_failure_high
+        expr: x402:payment_failure_rate_percent > 10
+
+      - record: x402:alert_db_connection_high
+        expr: x402:db_connections_usage_percent > 80
+
+  - name: x402-sli-slo
+    interval: 60s
+    rules:
+      # 服务等级指标 (SLI)
+      - record: x402:sli_availability_percent
+        expr: (rate(up[5m]) * 100)
+
+      - record: x402:sli_response_time_p99_seconds
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))
+
+      - record: x402:sli_payment_success_rate_percent
+        expr: x402:payment_success_rate_percent
+
+      # 服务等级目标 (SLO)
+      - record: x402:slo_availability_target
+        expr: 99.9
+
+      - record: x402:slo_response_time_target
+        expr: 2.0
+
+      - record: x402:slo_payment_success_target
+        expr: 99.0
+
+      # SLO违规检查
+      - record: x402:slo_availability_violation
+        expr: x402:sli_availability_percent < x402:slo_availability_target
+
+      - record: x402:slo_response_time_violation
+        expr: x402:sli_response_time_p99_seconds > x402:slo_response_time_target
+
+      - record: x402:slo_payment_success_violation
+        expr: x402:sli_payment_success_rate_percent < x402:slo_payment_success_target

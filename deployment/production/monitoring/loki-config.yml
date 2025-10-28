@@ -1,0 +1,366 @@
+# Loki日志聚合配置
+# X402支付系统日志收集和处理
+
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: info
+  log_format: json
+
+common:
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: inmemory
+
+query_range:
+  results_cache:
+    cache:
+      embedded_cache:
+        enabled: true
+        max_size_mb: 100
+
+schema_config:
+  configs:
+    - from: 2020-10-24
+      store: boltdb-shipper
+      object_store: filesystem
+      schema: v11
+      index:
+        prefix: index_
+        period: 24h
+
+ruler:
+  alertmanager_url: http://alertmanager:9093
+
+# 日志保留配置
+limits_config:
+  enforce_metric_name: false
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+  creation_grace_period: 10m
+  ingestion_rate_mb: 16
+  ingestion_burst_size_mb: 32
+  max_cache_freshness_per_query: 10m
+  max_global_streams_per_user: 5000
+  max_query_length: 721h
+  max_query_parallelism: 32
+  max_streams_per_user: 10000
+  max_line_size: 256000
+  split_queries_by_interval: 15m
+  query_timeout: 1m
+  volume_enabled: true
+
+# 分块配置
+chunk_store_config:
+  max_look_back_period: 0s
+
+# 存储配置
+storage_config:
+  boltdb_shipper:
+    active_index_directory: /loki/boltdb-shipper-active
+    cache_location: /loki/boltdb-shipper-cache
+    cache_ttl: 24h
+    shared_store: filesystem
+  filesystem:
+    directory: /loki/chunks
+
+# 活跃队列配置
+frontend_worker:
+  frontend_address: loki-query-frontend:9095
+
+# 查询调度器配置
+query_scheduler:
+  max_outstanding_requests_per_tenant: 2048
+
+# 查询前端配置
+frontend:
+  log_queries_longer_than: 5s
+  compress_responses: true
+  max_outstanding_requests_per_tenant: 200
+
+# 查询范围配置
+query_range:
+  align_queries_with_step: true
+  max_cache_freshness_per_query: 10m
+  results_cache:
+    cache:
+      embedded_cache:
+        enabled: true
+        max_size_mb: 100
+
+# 活跃性配置
+analytics:
+  reporting_enabled: false
+
+# 日志抓取配置
+scrape_configs:
+  # Docker容器日志
+  - job_name: containers
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: containerlogs
+          __path__: /var/log/app/*.log
+    pipeline_stages:
+      - json:
+          expressions:
+            output: log
+            stream: stream
+            attrs:
+      - json:
+          expressions:
+            tag:
+          source: attrs
+      - regex:
+          expression: (?P<container_name>(?:[^/]*/)*)(?P<pod_name>[^_]+)_(?P<namespace>[^_]+)_(?P<container_name_and_id>[a-z0-9]{64})-(?P<restart_count>\d+)
+          source: tag
+      - timestamp:
+          source: time
+          format: RFC3339Nano
+      - labels:
+          stream:
+          container_name:
+          namespace:
+          restart_count:
+      - output:
+          source: output
+
+  # 应用日志
+  - job_name: x402-frontend
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: x402-frontend
+          __path__: /var/log/nginx/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<remote_addr>[\w\.]+) - (?P<remote_user>[\w-]+) \[(?P<time_local>[^\]]+)\] "(?P<method>[A-Z]+) (?P<request>[^ ]*) (?P<protocol>[^ ]*)" (?P<status>\d+) (?P<body_bytes_sent>\d+) "(?P<http_referer>[^ ]*)" "(?P<http_user_agent>[^ ]*)"'
+      - timestamp:
+          source: time_local
+          format: '02/Jan/2006:15:04:05 -0700'
+      - labels:
+          method:
+          status:
+          remote_addr:
+      - output:
+          source: request
+
+  - job_name: x402-api
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: x402-api
+          __path__: /var/log/app/api/*.log
+    pipeline_stages:
+      - json:
+          expressions:
+            level:
+            message:
+            timestamp:
+            service:
+            trace_id:
+            span_id:
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+      - labels:
+          level:
+          service:
+          trace_id:
+          span_id:
+      - output:
+          source: message
+
+  - job_name: bridge-service
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: bridge-service
+          __path__: /var/log/app/bridge/*.log
+    pipeline_stages:
+      - json:
+          expressions:
+            level:
+            message:
+            timestamp:
+            service:
+            bridge_type:
+            transaction_id:
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+      - labels:
+          level:
+          service:
+          bridge_type:
+          transaction_id:
+      - output:
+          source: message
+
+  - job_name: postgres
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: postgres
+          __path__: /var/log/postgresql/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3} \w{3}) \[(?P<pid>\d+)\] (?P<level>\w+): (?P<message>.*)'
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02 15:04:05.000 MST'
+      - labels:
+          level:
+          pid:
+      - output:
+          source: message
+
+  - job_name: redis
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: redis
+          __path__: /var/log/redis/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4} \w{3} \d{2} \d{2}:\d{2}:\d{2}\.\d{3}) (?P<level>\w+) (?P<message>.*)'
+      - timestamp:
+          source: timestamp
+          format: '2006 Jan 02 15:04:05.000'
+      - labels:
+          level:
+      - output:
+          source: message
+
+  - job_name: traefik
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: traefik
+          __path__: /var/log/traefik/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) (?P<level>\w+) (?P<message>.*)'
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+      - labels:
+          level:
+      - output:
+          source: message
+
+  - job_name: nginx
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: nginx
+          __path__: /var/log/nginx/*.log
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<remote_addr>[\w\.]+) - (?P<remote_user>[\w-]+) \[(?P<time_local>[^\]]+)\] "(?P<method>[A-Z]+) (?P<request>[^ ]*) (?P<protocol>[^ ]*)" (?P<status>\d+) (?P<body_bytes_sent>\d+) "(?P<http_referer>[^ ]*)" "(?P<http_user_agent>[^ ]*)"'
+      - timestamp:
+          source: time_local
+          format: '02/Jan/2006:15:04:05 -0700'
+      - labels:
+          method:
+          status:
+          remote_addr:
+      - output:
+          source: request
+
+  - job_name: system
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: system
+          __path__: /var/log/syslog
+    pipeline_stages:
+      - regex:
+          expression: '^(?P<timestamp>\w{3} \d{1,2} \d{2}:\d{2}:\d{2}) (?P<hostname>\w+) (?P<service>[^:]+): (?P<message>.*)'
+      - timestamp:
+          source: timestamp
+          format: 'Jan 02 15:04:05'
+      - labels:
+          hostname:
+          service:
+      - output:
+          source: message
+
+  # Kubernetes日志（如果使用K8s）
+  - job_name: kubernetes-pods
+    kubernetes_sd_configs:
+      - role: pod
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: true
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        action: replace
+        target_label: __metrics_path__
+        regex: (.+)
+      - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        action: replace
+        regex: ([^:]+)(?::\d+)?;(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      - action: labelmap
+        regex: __meta_kubernetes_pod_label_(.+)
+      - source_labels: [__meta_kubernetes_namespace]
+        action: replace
+        target_label: kubernetes_namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        action: replace
+        target_label: kubernetes_pod_name
+
+# 日志聚合配置
+analytics:
+  reporting_enabled: false
+
+# 查询配置
+querier:
+  query_ingesters_within: 3h
+
+# 存储清理配置
+compactor:
+  working_directory: /loki/boltdb-shipper-compactor
+  shared_store: filesystem
+  compaction_interval: 10m
+  retention_enabled: true
+  retention_delete_delay: 2h
+  retention_delete_worker_count: 150
+
+# 日志保留策略
+limits_config:
+  enforce_metric_name: false
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+  creation_grace_period: 10m
+  ingestion_rate_mb: 16
+  ingestion_burst_size_mb: 32
+  max_cache_freshness_per_query: 10m
+  max_global_streams_per_user: 5000
+  max_query_length: 721h
+  max_query_parallelism: 32
+  max_streams_per_user: 10000
+  max_line_size: 256000
+  split_queries_by_interval: 15m
+  query_timeout: 1m
+  volume_enabled: true

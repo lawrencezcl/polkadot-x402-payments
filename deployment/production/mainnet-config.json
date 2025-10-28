@@ -1,0 +1,55 @@
+# 资产管理合约主网部署配置
+
+## 网络配置
+
+### 波卡主网配置
+```json
+{
+  "network": {
+    "name": "polkadot",
+    "chain_id": 0,
+    "rpc_endpoints": [
+      "wss://rpc.polkadot.io",
+      "wss://polkadot-rpc.dwellir.com",
+      "wss://polkadot.api.onfinality.io/public-ws",
+      "https://polkadot-rpc.publicnode.com",
+      "wss://1rpc.io/dot"
+    ],
+    "ws_endpoint": "wss://rpc.polkadot.io",
+    "explorer_url": "https://polkadot.subscan.io"
+  },
+  "deployment": {
+    "gas_limit": "100000000000",
+    "storage_deposit_limit": "1000000000000",
+    "contract_name": "asset_management",
+    "constructor": "new",
+    "args": {
+      "admin": "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY"
+    }
+  },
+  "assets": {
+    "DOT": {
+      "asset_id": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "asset_type": "DOT",
+      "name": "Polkadot",
+      "symbol": "DOT",
+      "decimals": 10,
+      "total_supply": "118406844830000000000",
+      "cross_chain_enabled": true,
+      "target_chain": null
+    }
+  },
+  "security": {
+    "max_transfer_amount": "1000000000000000000",
+    "max_daily_transfer": "100000000000000000000",
+    "cross_chain_fee_bps": 30,
+    "min_transfer_amount": "1000000000",
+    "supported_parachains": [2000, 2001, 2002, 2004],
+    "cross_chain_timeout": 3600
+  },
+  "monitoring": {
+    "health_check_interval": 300,
+    "alert_webhook": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK",
+    "metrics_endpoint": "/metrics"
+  }
+}
