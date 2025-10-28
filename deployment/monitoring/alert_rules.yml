@@ -1,0 +1,119 @@
+# Prometheus告警规则
+# X402支付系统监控告警
+
+groups:
+  - name: x402-system-alerts
+    rules:
+      # 高CPU使用率告警
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: x402-system
+        annotations:
+          summary: "高CPU使用率检测到"
+          description: "实例 {{ $labels.instance }} CPU使用率超过80%，当前值：{{ $value }}%"
+
+      # 高内存使用率告警
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+          service: x402-system
+        annotations:
+          summary: "高内存使用率检测到"
+          description: "实例 {{ $labels.instance }} 内存使用率超过85%，当前值：{{ $value }}%"
+
+      # 磁盘空间告警
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_avail_bytes / node_filesystem_size_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+          service: x402-system
+        annotations:
+          summary: "磁盘空间不足"
+          description: "实例 {{ $labels.instance }} 磁盘使用率超过90%，当前值：{{ $value }}%"
+
+      # 服务不可用告警
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: x402-system
+        annotations:
+          summary: "服务不可用"
+          description: "服务 {{ $labels.job }} 在实例 {{ $labels.instance }} 上不可用"
+
+  - name: x402-application-alerts
+    rules:
+      # HTTP错误率告警
+      - alert: HighHTTPErrorRate
+        expr: rate(nginx_http_requests_total{status=~"5.."}[5m]) / rate(nginx_http_requests_total[5m]) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: x402-app
+        annotations:
+          summary: "HTTP错误率过高"
+          description: "X402应用HTTP 5xx错误率超过5%，当前值：{{ $value }}%"
+
+      # 响应时间告警
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: x402-app
+        annotations:
+          summary: "响应时间过长"
+          description: "X402应用95%请求响应时间超过2秒，当前值：{{ $value }}s"
+
+      # 数据库连接告警
+      - alert: DatabaseConnectionHigh
+        expr: pg_stat_database_numbackends / pg_settings_max_connections * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: x402-database
+        annotations:
+          summary: "数据库连接数过高"
+          description: "数据库连接数使用率超过80%，当前值：{{ $value }}%"
+
+  - name: x402-payment-alerts
+    rules:
+      # 支付失败率告警
+      - alert: HighPaymentFailureRate
+        expr: rate(payment_failures_total[5m]) / rate(payment_attempts_total[5m]) * 100 > 10
+        for: 2m
+        labels:
+          severity: critical
+          service: x402-payment
+        annotations:
+          summary: "支付失败率过高"
+          description: "X402支付失败率超过10%，当前值：{{ $value }}%"
+
+      # 支付延迟告警
+      - alert: HighPaymentLatency
+        expr: histogram_quantile(0.95, rate(payment_processing_duration_seconds_bucket[5m])) > 30
+        for: 5m
+        labels:
+          severity: warning
+          service: x402-payment
+        annotations:
+          summary: "支付处理延迟过高"
+          description: "支付处理95%延迟超过30秒，当前值：{{ $value }}s"
+
+      # 区块链连接告警
+      - alert: BlockchainConnectionDown
+        expr: up{job="blockchain"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: x402-blockchain
+        annotations:
+          summary: "区块链连接中断"
+          description: "区块链网络 {{ $labels.network }} 连接中断"

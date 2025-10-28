@@ -1,0 +1,26 @@
+{
+  "name": "x402-performance-tools",
+  "version": "1.0.0",
+  "description": "X402支付系统性能测试工具",
+  "main": "performance-tester.js",
+  "scripts": {
+    "start": "node performance-tester.js",
+    "test": "jest performance-tests.test.js",
+    "load-test": "node load-test.js",
+    "stress-test": "node stress-test.js",
+    "endurance-test": "node endurance-test.js"
+  },
+  "dependencies": {
+    "axios": "^1.4.0",
+    "ws": "^8.13.0",
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.3",
+    "csv-writer": "^1.6.0",
+    "artillery": "^2.0.0",
+    "autocannon": "^7.10.0",
+    "p-limit": "^5.0.0"
+  },
+  "devDependencies": {
+    "jest": "^29.6.1"
+  }
+}

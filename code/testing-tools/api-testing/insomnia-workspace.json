@@ -1,0 +1,583 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2024-10-28T12:37:40.000Z",
+  "__export_source": "insomnia.desktop.app:2023.5.0",
+  "resources": [
+    {
+      "_id": "req_health_check",
+      "parentId": "fld_health_check",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/health",
+      "name": "Server Health",
+      "description": "检查服务器健康状态",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087460000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_health_check",
+      "parentId": "wrk_x402_api",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "Health Check",
+      "description": "健康检查接口",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1701087460000,
+      "children": [
+        "req_health_check"
+      ],
+      "isPrivate": false
+    },
+    {
+      "_id": "req_get_wallets",
+      "parentId": "fld_wallet_management",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/wallets",
+      "name": "Get All Wallets",
+      "description": "获取所有钱包列表",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087460000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get_wallet",
+      "parentId": "fld_wallet_management",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/wallets/{{ wallet_id }}",
+      "name": "Get Specific Wallet",
+      "description": "获取特定钱包信息",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087455000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_create_wallet",
+      "parentId": "fld_wallet_management",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/wallets",
+      "name": "Create New Wallet",
+      "description": "创建新钱包",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "json": "{\n  \"id\": \"test_wallet_{{ timestamp }}\"\n}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087450000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_wallet_management",
+      "parentId": "wrk_x402_api",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "Wallet Management",
+      "description": "钱包管理接口",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1701087450000,
+      "children": [
+        "req_get_wallets",
+        "req_get_wallet",
+        "req_create_wallet"
+      ],
+      "isPrivate": false
+    },
+    {
+      "_id": "req_get_transactions",
+      "parentId": "fld_transaction_management",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/transactions?limit=10&offset=0",
+      "name": "Get All Transactions",
+      "description": "获取所有交易列表",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [
+        {
+          "name": "limit",
+          "value": "10",
+          "description": "返回记录数量限制"
+        },
+        {
+          "name": "offset",
+          "value": "0",
+          "description": "偏移量"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087460000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_create_transaction",
+      "parentId": "fld_transaction_management",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/transactions",
+      "name": "Create Transaction",
+      "description": "创建新交易",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "json": "{\n  \"from\": \"{{ from_wallet }}\",\n  \"to\": \"{{ to_wallet }}\",\n  \"amount\": 50,\n  \"fee\": 1,\n  \"metadata\": {\n    \"test\": true,\n    \"description\": \"Insomnia测试交易\"\n  }\n}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087455000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get_transaction",
+      "parentId": "fld_transaction_management",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/transactions/{{ transaction_id }}",
+      "name": "Get Specific Transaction",
+      "description": "获取特定交易详情",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087450000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_transaction_management",
+      "parentId": "wrk_x402_api",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "Transaction Management",
+      "description": "交易管理接口",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1701087440000,
+      "children": [
+        "req_get_transactions",
+        "req_create_transaction",
+        "req_get_transaction"
+      ],
+      "isPrivate": false
+    },
+    {
+      "_id": "req_get_blockchain",
+      "parentId": "fld_blockchain",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/blockchain?limit=5&offset=0",
+      "name": "Get Blockchain Info",
+      "description": "获取区块链信息",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [
+        {
+          "name": "limit",
+          "value": "5",
+          "description": "返回区块数量限制"
+        },
+        {
+          "name": "offset",
+          "value": "0",
+          "description": "偏移量"
+        }
+      ],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087460000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get_block",
+      "parentId": "fld_blockchain",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/blockchain/{{ block_height }}",
+      "name": "Get Specific Block",
+      "description": "获取特定区块详情",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087455000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_blockchain",
+      "parentId": "wrk_x402_api",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "Blockchain",
+      "description": "区块链相关接口",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1701087430000,
+      "children": [
+        "req_get_blockchain",
+        "req_get_block"
+      ],
+      "isPrivate": false
+    },
+    {
+      "_id": "req_create_payment",
+      "parentId": "fld_x402_payment",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/x402/pay",
+      "name": "Create Payment",
+      "description": "创建X402支付",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "json": "{\n  \"merchantId\": \"{{ merchant_id }}\",\n  \"amount\": 99.99,\n  \"currency\": \"USD\",\n  \"description\": \"X402支付测试\",\n  \"returnUrl\": \"http://localhost:3000/payment/success\"\n}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087460000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_get_payment",
+      "parentId": "fld_x402_payment",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/x402/payment/{{ payment_id }}",
+      "name": "Get Payment Status",
+      "description": "获取支付状态",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087455000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_x402_payment",
+      "parentId": "wrk_x402_api",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "X402 Payment",
+      "description": "X402支付接口",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1701087420000,
+      "children": [
+        "req_create_payment",
+        "req_get_payment"
+      ],
+      "isPrivate": false
+    },
+    {
+      "_id": "req_invalid_wallet",
+      "parentId": "fld_error_handling",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/wallets/nonexistent_wallet",
+      "name": "Invalid Wallet",
+      "description": "测试无效钱包响应",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087460000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_invalid_transaction",
+      "parentId": "fld_error_handling",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/transactions/nonexistent_transaction",
+      "name": "Invalid Transaction",
+      "description": "测试无效交易响应",
+      "method": "GET",
+      "headers": [],
+      "body": {
+        "type": "json",
+        "json": "{}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087455000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "req_missing_fields",
+      "parentId": "fld_error_handling",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "url": "http://localhost:3001/api/transactions",
+      "name": "Missing Required Fields",
+      "description": "测试缺少必需字段的响应",
+      "method": "POST",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "body": {
+        "type": "json",
+        "json": "{\n  \"from\": \"wallet_1\"\n}"
+      },
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ token }}"
+      },
+      "metaSortKey": -1701087450000,
+      "isPrivate": false,
+      "settingStoreCookies": true,
+      "settingSendCookies": true,
+      "settingDisableRenderRequestBody": false,
+      "settingEncodeUrl": true,
+      "settingRebuildPath": true,
+      "settingFollowRedirects": "global"
+    },
+    {
+      "_id": "fld_error_handling",
+      "parentId": "wrk_x402_api",
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "Error Handling",
+      "description": "错误处理测试",
+      "environment": {},
+      "environmentPropertyOrder": null,
+      "metaSortKey": -1701087410000,
+      "children": [
+        "req_invalid_wallet",
+        "req_invalid_transaction",
+        "req_missing_fields"
+      ],
+      "isPrivate": false
+    },
+    {
+      "_id": "wrk_x402_api",
+      "parentId": null,
+      "modified": 1701087460000,
+      "created": 1701087460000,
+      "name": "X402 Payment System API",
+      "description": "X402支付系统API测试工作区",
+      "scope": "collection",
+      "environment": {
+        "base_url": "http://localhost:3001",
+        "token": "",
+        "wallet_id": "wallet_1",
+        "merchant_id": "test_merchant",
+        "from_wallet": "wallet_1",
+        "to_wallet": "wallet_2",
+        "transaction_id": "",
+        "payment_id": "",
+        "block_height": "0",
+        "timestamp": "{{ timestamp }}"
+      },
+      "environmentPropertyOrder": {
+        "base_url": null,
+        "token": null,
+        "wallet_id": null,
+        "merchant_id": null,
+        "from_wallet": null,
+        "to_wallet": null,
+        "transaction_id": null,
+        "payment_id": null,
+        "block_height": null,
+        "timestamp": null
+      },
+      "metaSortKey": -1701087460000,
+      "children": [
+        "fld_health_check",
+        "fld_wallet_management",
+        "fld_transaction_management",
+        "fld_blockchain",
+        "fld_x402_payment",
+        "fld_error_handling"
+      ],
+      "isPrivate": false
+    }
+  ]
+}

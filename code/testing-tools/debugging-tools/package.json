@@ -1,0 +1,23 @@
+{
+  "name": "x402-debugging-tools",
+  "version": "1.0.0",
+  "description": "X402支付系统调试助手",
+  "main": "debug-assistant.js",
+  "scripts": {
+    "start": "node debug-assistant.js",
+    "trace": "node transaction-tracer.js",
+    "analyze": "node log-analyzer.js",
+    "monitor": "node real-time-monitor.js"
+  },
+  "dependencies": {
+    "ws": "^8.13.0",
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.3",
+    "moment": "^2.29.4",
+    "winston": "^3.10.0",
+    "node-cron": "^3.0.2",
+    "diff": "^5.1.0",
+    "csv-parser": "^3.0.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

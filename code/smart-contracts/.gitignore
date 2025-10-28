@@ -1,0 +1,133 @@
+# 依赖目录
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 构建输出
+dist/
+build/
+target/
+*.wasm
+*.json.contract
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE和编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+
+# 缓存目录
+.cache/
+.parcel-cache/
+
+# 测试覆盖率
+coverage/
+.nyc_output/
+
+# 部署文件
+deployment-*.json
+deployment_output.tmp
+upgrade_output.tmp
+verify_output.tmp
+
+# 备份文件
+backups/
+*.tar.gz
+*.zip
+
+# 迁移文件
+migrations/
+migration_*.rs
+
+# 审计报告
+audit-report.html
+security-report.html
+performance-report.html
+
+# 性能分析
+*.prof
+*.pprof
+
+# 文档生成
+docs/build/
+
+# Rust
+Cargo.lock
+
+# 合约构建产物
+**/target/
+!**/target/**/build/
+!**/target/**/deps/
+
+# Ink! 特定
+*.contract
+*.wasm
+
+# 本地开发
+.local/
+local-*
+
+# 配置文件
+config.local.json
+settings.local.json
+
+# 测试文件
+test-results/
+playwright-report/
+screenshots/
+
+# 包管理器
+pnpm-lock.yaml
+yarn.lock
+
+# 临时部署文件
+deploy-*.log
+upgrade-*.log
+
+# 合约地址文件
+contract-addresses.json
+addresses.json
+
+# 私钥和敏感信息
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
+
+# 性能监控
+metrics/
+monitoring/
+
+# 事件监听日志
+event-logs/
+listener-*.log
+
+# 优化报告
+optimization-reports/
+gas-analysis/
+
+# 统计文件
+*.stats
+statistics.json

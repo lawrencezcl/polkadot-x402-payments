@@ -1,0 +1,748 @@
+{
+  "info": {
+    "name": "X402 Payment System API",
+    "description": "X402支付系统API测试集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "walletId",
+      "value": "wallet_1",
+      "type": "string"
+    },
+    {
+      "key": "merchantId",
+      "value": "test_merchant",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 设置默认请求头",
+          "pm.request.headers.add({",
+          "    key: 'Content-Type',",
+          "    value: 'application/json'",
+          "});",
+          "",
+          "// 生成随机ID",
+          "if (!pm.environment.get('randomId')) {",
+          "    pm.environment.set('randomId', Math.random().toString(36).substr(2, 9));",
+          "}",
+          "",
+          "// 记录请求开始时间",
+          "pm.environment.set('requestStartTime', Date.now());"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 记录响应时间",
+          "const responseTime = Date.now() - parseInt(pm.environment.get('requestStartTime'));",
+          "pm.test('响应时间 < 1000ms', function () {",
+          "    pm.expect(responseTime).to.be.below(1000);",
+          "});",
+          "",
+          "// 检查响应状态",
+          "pm.test('状态码正确', function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "// 检查响应格式",
+          "pm.test('响应为JSON格式', function () {",
+          "    pm.response.to.be.json;",
+          "});",
+          "",
+          "// 检查响应时间",
+          "pm.test('响应时间测试', function () {",
+          "    pm.expect(responseTime).to.be.a('number');",
+          "    console.log('响应时间:', responseTime + 'ms');",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Server Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('服务器状态正常', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.status).to.equal('ok');",
+                  "    pm.expect(responseJson.blockHeight).to.be.a('number');",
+                  "    pm.expect(responseJson.wallets).to.be.a('number');",
+                  "});",
+                  "",
+                  "// 保存环境变量",
+                  "if (pm.response.json().wallets > 0) {",
+                  "    pm.environment.set('walletCount', pm.response.json().wallets);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wallet Management",
+      "item": [
+        {
+          "name": "Get All Wallets",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallets"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取钱包列表成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson).to.be.an('array');",
+                  "    pm.expect(responseJson.length).to.be.above(0);",
+                  "});",
+                  "",
+                  "// 保存第一个钱包ID",
+                  "const wallets = pm.response.json();",
+                  "if (wallets.length > 0) {",
+                  "    pm.environment.set('firstWalletId', wallets[0].id);",
+                  "    pm.environment.set('firstWalletBalance', wallets[0].balance);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Specific Wallet",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallets/{{firstWalletId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "{{firstWalletId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取特定钱包成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.id).to.equal(pm.environment.get('firstWalletId'));",
+                  "    pm.expect(responseJson.balance).to.be.a('number');",
+                  "    pm.expect(responseJson.address).to.be.a('string');",
+                  "    pm.expect(responseJson.transactions).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create New Wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"test_wallet_{{randomId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/wallets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallets"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('创建钱包成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.id).to.be.a('string');",
+                  "    pm.expect(responseJson.balance).to.be.a('number');",
+                  "    pm.expect(responseJson.address).to.be.a('string');",
+                  "    pm.expect(responseJson.transactions).to.be.an('array');",
+                  "});",
+                  "",
+                  "// 保存新创建的钱包ID",
+                  "pm.environment.set('newWalletId', pm.response.json().id);",
+                  "pm.environment.set('newWalletBalance', pm.response.json().balance);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Transaction Management",
+      "item": [
+        {
+          "name": "Get All Transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions?limit=10&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取交易列表成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.transactions).to.be.an('array');",
+                  "    pm.expect(responseJson.total).to.be.a('number');",
+                  "    pm.expect(responseJson.limit).to.be.a('number');",
+                  "    pm.expect(responseJson.offset).to.be.a('number');",
+                  "});",
+                  "",
+                  "// 保存交易信息",
+                  "const transactions = pm.response.json().transactions;",
+                  "if (transactions.length > 0) {",
+                  "    pm.environment.set('firstTransactionId', transactions[0].id);",
+                  "    pm.environment.set('transactionCount', transactions.length);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Transaction",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"{{firstWalletId}}\",\n  \"to\": \"{{newWalletId}}\",\n  \"amount\": 50,\n  \"fee\": 1,\n  \"metadata\": {\n    \"test\": true,\n    \"description\": \"API测试交易\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('创建交易成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.id).to.be.a('string');",
+                  "    pm.expect(responseJson.from).to.equal(pm.environment.get('firstWalletId'));",
+                  "    pm.expect(responseJson.to).to.equal(pm.environment.get('newWalletId'));",
+                  "    pm.expect(responseJson.amount).to.equal(50);",
+                  "    pm.expect(responseJson.fee).to.equal(1);",
+                  "    pm.expect(responseJson.status).to.be.a('string');",
+                  "    pm.expect(responseJson.timestamp).to.be.a('number');",
+                  "});",
+                  "",
+                  "// 保存交易ID",
+                  "pm.environment.set('createdTransactionId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Specific Transaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/{{createdTransactionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "{{createdTransactionId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取特定交易成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.id).to.equal(pm.environment.get('createdTransactionId'));",
+                  "    pm.expect(responseJson.from).to.be.a('string');",
+                  "    pm.expect(responseJson.to).to.be.a('string');",
+                  "    pm.expect(responseJson.amount).to.be.a('number');",
+                  "    pm.expect(responseJson.status).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Blockchain",
+      "item": [
+        {
+          "name": "Get Blockchain Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/blockchain?limit=5&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "blockchain"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取区块链信息成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.blocks).to.be.an('array');",
+                  "    pm.expect(responseJson.total).to.be.a('number');",
+                  "    pm.expect(responseJson.currentHeight).to.be.a('number');",
+                  "    pm.expect(responseJson.limit).to.be.a('number');",
+                  "    pm.expect(responseJson.offset).to.be.a('number');",
+                  "});",
+                  "",
+                  "// 保存区块信息",
+                  "const blocks = pm.response.json().blocks;",
+                  "if (blocks.length > 0) {",
+                  "    pm.environment.set('firstBlockHeight', blocks[0].index);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Specific Block",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/blockchain/{{firstBlockHeight}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "blockchain",
+                "{{firstBlockHeight}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取特定区块成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.index).to.be.a('number');",
+                  "    pm.expect(responseJson.timestamp).to.be.a('number');",
+                  "    pm.expect(responseJson.transactions).to.be.an('array');",
+                  "    pm.expect(responseJson.previousHash).to.be.a('string');",
+                  "    pm.expect(responseJson.hash).to.be.a('string');",
+                  "    pm.expect(responseJson.nonce).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "X402 Payment",
+      "item": [
+        {
+          "name": "Create Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"merchantId\": \"{{merchantId}}\",\n  \"amount\": 99.99,\n  \"currency\": \"USD\",\n  \"description\": \"X402支付测试\",\n  \"returnUrl\": \"http://localhost:3000/payment/success\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/x402/pay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "x402",
+                "pay"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('创建支付成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.id).to.be.a('string');",
+                  "    pm.expect(responseJson.merchantId).to.equal(pm.environment.get('merchantId'));",
+                  "    pm.expect(responseJson.amount).to.equal(99.99);",
+                  "    pm.expect(responseJson.currency).to.equal('USD');",
+                  "    pm.expect(responseJson.status).to.be.a('string');",
+                  "    pm.expect(responseJson.createdAt).to.be.a('number');",
+                  "});",
+                  "",
+                  "// 保存支付ID",
+                  "pm.environment.set('paymentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Payment Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/x402/payment/{{paymentId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "x402",
+                "payment",
+                "{{paymentId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('获取支付状态成功', function () {",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.id).to.equal(pm.environment.get('paymentId'));",
+                  "    pm.expect(responseJson.status).to.be.a('string');",
+                  "    pm.expect(responseJson.amount).to.be.a('number');",
+                  "    pm.expect(responseJson.currency).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error Handling",
+      "item": [
+        {
+          "name": "Invalid Wallet",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/wallets/nonexistent_wallet",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "nonexistent_wallet"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('无效钱包返回404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.error).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Transaction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions/nonexistent_transaction",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions",
+                "nonexistent_transaction"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('无效交易返回404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.error).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid Block",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/blockchain/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "blockchain",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('无效区块返回404', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.error).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Missing Required Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"from\": \"wallet_1\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/transactions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('缺少必需字段返回400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    const responseJson = pm.response.json();",
+                  "    pm.expect(responseJson.error).to.be.a('string');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 全局预请求脚本",
+          "console.log('开始执行API测试...');"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 全局测试脚本",
+          "console.log('API测试完成');"
+        ]
+      }
+    }
+  ]
+}

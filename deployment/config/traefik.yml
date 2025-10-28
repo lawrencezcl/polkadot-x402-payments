@@ -1,0 +1,103 @@
+# Traefik配置 - 反向代理和负载均衡
+api:
+  dashboard: true
+  insecure: false
+
+entryPoints:
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entrypoint:
+          to: websecure
+          scheme: https
+
+  websecure:
+    address: ":443"
+
+  traefik:
+    address: ":8080"
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedByDefault: false
+    network: x402-network
+
+  file:
+    filename: /etc/traefik/traefik.yml
+    watch: true
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: admin@x402.example.com
+      storage: /etc/traefik/acme.json
+      httpChallenge:
+        entryPoint: web
+
+log:
+  level: INFO
+
+accessLog: {}
+
+metrics:
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true
+
+# 中间件配置
+http:
+  middlewares:
+    # 安全头
+    security-headers:
+      headers:
+        accessControlAllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+        accessControlAllowOriginList:
+          - "https://x402.example.com"
+          - "https://www.x402.example.com"
+        accessControlMaxAge: 100
+        hostsProxyHeaders:
+          - "X-Forwarded-Host"
+        referrerPolicy: "same-origin"
+        stsSeconds: 63072000
+        stsIncludeSubdomains: true
+        stsPreload: true
+        forceSTSHeader: true
+        frameDeny: true
+        contentTypeNosniff: true
+        browserXssFilter: true
+        customFrameOptionsValue: "SAMEORIGIN"
+
+    # 压缩
+    compression:
+      compress: {}
+
+    # 速率限制
+    rate-limit:
+      rateLimit:
+        burst: 100
+        average: 50
+
+    # 重定向到HTTPS
+    redirect-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+# 路由配置
+tcp:
+  routers:
+    x402-tcp:
+      rule: HostSNI(`*`)
+      service: x402-service
+
+  services:
+    x402-service:
+      loadBalancer:
+        servers:
+          - address: "x402-frontend:80"

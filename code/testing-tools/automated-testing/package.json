@@ -1,0 +1,29 @@
+{
+  "name": "x402-automated-testing",
+  "version": "1.0.0",
+  "description": "X402支付系统自动化测试套件",
+  "main": "test-runner.js",
+  "scripts": {
+    "test": "jest",
+    "test:e2e": "jest --config=e2e-jest.config.js",
+    "test:integration": "jest --config=integration-jest.config.js",
+    "test:unit": "jest --config=unit-jest.config.js",
+    "test:coverage": "jest --coverage",
+    "test:watch": "jest --watch",
+    "test:ci": "jest --ci --coverage --watchAll=false",
+    "run-all": "npm run test:unit && npm run test:integration && npm run test:e2e"
+  },
+  "dependencies": {
+    "jest": "^29.6.1",
+    "supertest": "^6.3.3",
+    "puppeteer": "^21.0.1",
+    "axios": "^1.4.0",
+    "ws": "^8.13.0",
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.3",
+    "moment": "^2.29.4"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.3"
+  }
+}
